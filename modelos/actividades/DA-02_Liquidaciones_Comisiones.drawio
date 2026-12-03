@@ -1,0 +1,466 @@
+<mxfile host="app.diagrams.net" agent="OpenAI">
+  <diagram id="DA-02" name="DA-02 Liquidación de comisiones">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1580" pageHeight="4330" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg" parent="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#D3DEE8;html=1;" value="" vertex="1">
+          <mxGeometry height="4285" width="1540" x="20" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontColor=#183B56;fontStyle=1;spacing=2;" value="DA-02 · Diagrama de actividades UML — Liquidación y pago de comisiones" vertex="1">
+          <mxGeometry height="40" width="1480" x="42" y="27" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#183B56;fontStyle=0;spacing=2;" value="SWGI · Grupo 3 · SRS v1.1 (24/11/2026) · HU-20 a HU-22 · RF-26 a RF-30 · AN-01 · I2" vertex="1">
+          <mxGeometry height="27" width="1480" x="42" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="u" parent="1" style="swimlane;html=1;horizontal=1;startSize=42;fillColor=#EAF3FC;swimlaneFillColor=#FFFFFF;strokeColor=#9CB1C3;fontColor=#183B56;fontSize=15;fontStyle=1;rounded=0;collapsible=0;" value="Usuario autorizado (ST-01 / ST-04)" vertex="1">
+          <mxGeometry height="3985" width="480" x="40" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" parent="u" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontColor=#183B56;fontStyle=1;spacing=2;" value="A · Informe mensual y cálculo (I2)" vertex="1">
+          <mxGeometry height="30" width="435" x="25" y="44" as="geometry" />
+        </mxCell>
+        <mxCell id="start" parent="u" style="ellipse;html=1;fillColor=#183B56;strokeColor=#183B56;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="228" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="select" parent="u" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EAF3FC;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Seleccionar propiedad de renta temporal, período mensual y plataforma del catálogo; adjuntar informe del administrador externo.&lt;br&gt;&lt;b&gt;RF-25, RF-26 · HU-20&lt;/b&gt;" vertex="1">
+          <mxGeometry height="82" width="350" x="65" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="review" parent="u" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EAF3FC;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Revisar datos y corregirlos si es necesario.&lt;br&gt;&lt;b&gt;ST-01 / ST-04&lt;/b&gt;" vertex="1">
+          <mxGeometry height="65" width="350" x="65" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="confirm" parent="u" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Confirma los datos?" vertex="1">
+          <mxGeometry height="84" width="180" x="150" y="869" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" parent="u" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="50" y="899" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_inner" parent="f2" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" parent="u" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontColor=#183B56;fontStyle=1;spacing=2;" value="B · Factura de comisión (I2)" vertex="1">
+          <mxGeometry height="30" width="435" x="25" y="1705" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice" parent="u" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EAF3FC;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Seleccionar liquidación de la propiedad y período; adjuntar factura emitida por administrador externo.&lt;br&gt;&lt;b&gt;RF-30 · HU-22&lt;/b&gt;" vertex="1">
+          <mxGeometry height="84" width="350" x="65" y="2080" as="geometry" />
+        </mxCell>
+        <mxCell id="review_invoice" parent="u" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EAF3FC;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Revisar y corregir los datos extraídos; verificar correspondencia con liquidación." vertex="1">
+          <mxGeometry height="70" width="350" x="65" y="2685" as="geometry" />
+        </mxCell>
+        <mxCell id="confirm_invoice" parent="u" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Confirma la factura?" vertex="1">
+          <mxGeometry height="84" width="180" x="150" y="2775" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" parent="u" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="50" y="2805" as="geometry" />
+        </mxCell>
+        <mxCell id="f5_inner" parent="f5" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="h3" parent="u" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontColor=#183B56;fontStyle=1;spacing=2;" value="C · Pago y respaldo (I2)" vertex="1">
+          <mxGeometry height="30" width="435" x="25" y="3145" as="geometry" />
+        </mxCell>
+        <mxCell id="pay" parent="u" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EAF3FC;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Realizar pago de comisión fuera del SWGI&lt;br&gt;&lt;b&gt;ST-01 · RN-18&lt;/b&gt;" vertex="1">
+          <mxGeometry height="76" width="350" x="65" y="3188" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_data" parent="u" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EAF3FC;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Registrar importe, fecha efectiva de desembolso y período de ingresos; adjuntar comprobante de transferencia.&lt;br&gt;&lt;b&gt;ST-01 / ST-04 · RF-30&lt;/b&gt;" vertex="1">
+          <mxGeometry height="84" width="350" x="65" y="3295" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_available" parent="u" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Factura disponible?" vertex="1">
+          <mxGeometry height="84" width="180" x="150" y="1750" as="geometry" />
+        </mxCell>
+        <mxCell id="wait_invoice" parent="u" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EAF3FC;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Esperar recepción de factura y retomar la liquidación existente.&lt;br&gt;&lt;b&gt;ST-01 / ST-04&lt;/b&gt;" vertex="1">
+          <mxGeometry height="75" width="350" x="65" y="1870" as="geometry" />
+        </mxCell>
+        <mxCell id="merge_invoice" parent="u" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="223" y="1980" as="geometry" />
+        </mxCell>
+        <mxCell id="s" parent="1" style="swimlane;html=1;horizontal=1;startSize=42;fillColor=#E8F4F0;swimlaneFillColor=#FFFFFF;strokeColor=#9CB1C3;fontColor=#183B56;fontSize=15;fontStyle=1;rounded=0;collapsible=0;" value="Sistema Web de Gestión Inmobiliaria (SWGI)" vertex="1">
+          <mxGeometry height="3985" width="635" x="520" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="check" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Verificar autenticación, permisos, propiedad asignada, período y formato admitido del informe." vertex="1">
+          <mxGeometry height="68" width="340" x="100" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="v" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Carga válida y autorizada?" vertex="1">
+          <mxGeometry height="84" width="180" x="180" y="335" as="geometry" />
+        </mxCell>
+        <mxCell id="reject" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Rechazar carga e informar el motivo." vertex="1">
+          <mxGeometry height="62" width="165" x="443" y="343" as="geometry" />
+        </mxCell>
+        <mxCell id="f0" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="513" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="f0_inner" parent="f0" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="send" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Enviar informe al servicio externo de IA." vertex="1">
+          <mxGeometry height="62" width="340" x="100" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="result" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Extracción disponible?" vertex="1">
+          <mxGeometry height="84" width="180" x="180" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="error" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Informar error; no registrar ingreso." vertex="1">
+          <mxGeometry height="60" width="165" x="443" y="576" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="513" y="665" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_inner" parent="f1" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="show" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Presentar datos extraídos para revisión del usuario.&lt;br&gt;&lt;b&gt;RF-27&lt;/b&gt;" vertex="1">
+          <mxGeometry height="65" width="340" x="100" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="register" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Registrar ingreso bruto y vincular informe a la propiedad y al período confirmados.&lt;br&gt;&lt;b&gt;RF-27 · HU-20&lt;/b&gt;" vertex="1">
+          <mxGeometry height="73" width="340" x="100" y="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="calc" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Obtener porcentaje pactado en el contrato aplicable al período.&lt;br&gt;&lt;b&gt;RN-01 · RN-07&lt;/b&gt;" vertex="1">
+          <mxGeometry height="65" width="340" x="100" y="1260" as="geometry" />
+        </mxCell>
+        <mxCell id="liquid" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#D6F0E0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Registrar liquidación y mostrar ingreso bruto, comisión e importe restante (ingreso bruto − comisión).&lt;br&gt;&lt;b&gt;RF-29 · HU-21&lt;/b&gt;" vertex="1">
+          <mxGeometry height="88" width="370" x="85" y="1605" as="geometry" />
+        </mxCell>
+        <mxCell id="validate_invoice" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Verificar permisos, existencia de liquidación y archivo admitido." vertex="1">
+          <mxGeometry height="65" width="340" x="100" y="2183" as="geometry" />
+        </mxCell>
+        <mxCell id="valid_invoice" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Factura válida para procesar?" vertex="1">
+          <mxGeometry height="84" width="180" x="180" y="2269" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_bad" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Rechazar carga; informar motivo." vertex="1">
+          <mxGeometry height="60" width="165" x="443" y="2280" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="513" y="2363" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_inner" parent="f3" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="send_invoice" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Enviar factura al servicio de IA." vertex="1">
+          <mxGeometry height="62" width="340" x="100" y="2385" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_result" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Extracción disponible?" vertex="1">
+          <mxGeometry height="84" width="180" x="180" y="2490" as="geometry" />
+        </mxCell>
+        <mxCell id="ia_bad" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Informar error; no vincular factura." vertex="1">
+          <mxGeometry height="60" width="165" x="443" y="2501" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="513" y="2587" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_inner" parent="f4" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="show_invoice" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Presentar los datos de la factura para revisión." vertex="1">
+          <mxGeometry height="62" width="340" x="100" y="2605" as="geometry" />
+        </mxCell>
+        <mxCell id="link_invoice" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Registrar factura confirmada y vincularla a la comisión calculada, sin duplicar el egreso.&lt;br&gt;&lt;b&gt;RF-30 · RN-19&lt;/b&gt;" vertex="1">
+          <mxGeometry height="72" width="340" x="100" y="3063" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_check" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Validar autorización, factura vinculada, importe, fecha y período de ingresos; comprobar que el pago no esté registrado." vertex="1">
+          <mxGeometry height="70" width="340" x="100" y="3405" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_valid" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Registro válido y no duplicado?" vertex="1">
+          <mxGeometry height="84" width="180" x="180" y="3500" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_bad" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Informar error o duplicidad; no crear movimiento." vertex="1">
+          <mxGeometry height="70" width="170" x="440" y="3511" as="geometry" />
+        </mxCell>
+        <mxCell id="f6" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="513" y="3605" as="geometry" />
+        </mxCell>
+        <mxCell id="f6_inner" parent="f6" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="record_pay" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#D6F0E0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Registrar pago con fecha efectiva de desembolso y período de ingresos. Vincular factura, comisión y comprobante sin generar egresos duplicados.&lt;br&gt;&lt;b&gt;RF-30 · RN-18 · RN-19&lt;/b&gt;" vertex="1">
+          <mxGeometry height="90" width="370" x="85" y="3815" as="geometry" />
+        </mxCell>
+        <mxCell id="end" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="258" y="3932" as="geometry" />
+        </mxCell>
+        <mxCell id="end_inner" parent="end" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="income_period" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Período de ingresos abierto?" vertex="1">
+          <mxGeometry height="94" width="220" x="160" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="income_period_bad" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Denegar registro. Período cerrado.&lt;br&gt;&lt;b&gt;RN-10 · RF-40&lt;/b&gt;" vertex="1">
+          <mxGeometry height="78" width="174" x="440" y="988" as="geometry" />
+        </mxCell>
+        <mxCell id="income_period_end" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="515" y="1090" as="geometry" />
+        </mxCell>
+        <mxCell id="income_period_end_inner" connectable="0" parent="income_period_end" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="percentage" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Porcentaje válido?&lt;br&gt;20 %, 25 % o 30 %" vertex="1">
+          <mxGeometry height="96" width="220" x="160" y="1350" as="geometry" />
+        </mxCell>
+        <mxCell id="percentage_bad" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Informar error. No generar liquidación.&lt;br&gt;&lt;b&gt;RN-01 · RF-28&lt;/b&gt;" vertex="1">
+          <mxGeometry height="80" width="174" x="440" y="1358" as="geometry" />
+        </mxCell>
+        <mxCell id="percentage_end" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="515" y="1462" as="geometry" />
+        </mxCell>
+        <mxCell id="percentage_end_inner" connectable="0" parent="percentage_end" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="commission" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E8F4F0;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Calcular comisión = ingreso bruto mensual × porcentaje pactado, sin descontar ningún concepto.&lt;br&gt;&lt;b&gt;RF-28 · RN-01 · RN-07 · RNF-02&lt;/b&gt;" vertex="1">
+          <mxGeometry height="88" width="340" x="100" y="1480" as="geometry" />
+        </mxCell>
+        <mxCell id="pending_invoice" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Conservar liquidación pendiente de factura. No continuar al pago.&lt;br&gt;&lt;b&gt;RN-19 · RF-30&lt;/b&gt;" vertex="1">
+          <mxGeometry height="84" width="340" x="100" y="1750" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_period" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="&amp;nbsp; &amp;nbsp; &amp;nbsp; ¿Registro de factura&lt;div&gt;&amp;nbsp;respeta períodos cerrados?&lt;/div&gt;" vertex="1">
+          <mxGeometry height="94" width="220" x="160" y="2883" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_period_bad" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Denegar registro si modifica un período cerrado.&lt;br&gt;&lt;b&gt;RN-10 · RF-40&lt;/b&gt;" vertex="1">
+          <mxGeometry height="78" width="174" x="440" y="2891" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_period_end" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="515" y="2993" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_period_end_inner" connectable="0" parent="invoice_period_end" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="pay_period" parent="s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#486581;fontColor=#183B56;fontSize=12;spacing=2;" value="¿Desembolso en período&amp;nbsp;&lt;div&gt;&amp;nbsp;abierto, sin modificar períodos cerrados?&lt;/div&gt;" vertex="1">
+          <mxGeometry height="94" width="220" x="160" y="3625" as="geometry" />
+        </mxCell>
+        <mxCell id="pay_period_bad" parent="s" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FDE8E7;strokeColor=#486581;fontColor=#183B56;fontSize=13;spacing=5;" value="Denegar registro que altere un período cerrado.&lt;br&gt;&lt;b&gt;RN-10 · RF-40&lt;/b&gt;" vertex="1">
+          <mxGeometry height="78" width="174" x="440" y="3633" as="geometry" />
+        </mxCell>
+        <mxCell id="pay_period_end" parent="s" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#183B56;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="515" y="3735" as="geometry" />
+        </mxCell>
+        <mxCell id="pay_period_end_inner" connectable="0" parent="pay_period_end" style="ellipse;html=1;fillColor=#183B56;strokeColor=none;movable=0;resizable=0;connectable=0;" value="" vertex="1">
+          <mxGeometry height="14" width="14" x="5" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="a" parent="1" style="swimlane;html=1;horizontal=1;startSize=42;fillColor=#EEE8FA;swimlaneFillColor=#FFFFFF;strokeColor=#9CB1C3;fontColor=#183B56;fontSize=15;fontStyle=1;rounded=0;collapsible=0;" value="Servicio externo de IA" vertex="1">
+          <mxGeometry height="3985" width="385" x="1155" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="extract" parent="a" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EEE8FA;strokeColor=#8C73B4;fontColor=#183B56;fontSize=13;spacing=5;" value="Extraer ingreso bruto e identificarlo como ingreso.&lt;br&gt;&lt;b&gt;RF-27&lt;/b&gt;" vertex="1">
+          <mxGeometry height="72" width="300" x="35" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="ia_invoice" parent="a" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EEE8FA;strokeColor=#8C73B4;fontColor=#183B56;fontSize=13;spacing=5;" value="Extraer datos de la factura e identificar información de egreso.&lt;br&gt;&lt;b&gt;RF-30&lt;/b&gt;" vertex="1">
+          <mxGeometry height="72" width="300" x="25" y="2380" as="geometry" />
+        </mxCell>
+        <mxCell id="note36" parent="a" style="shape=note;size=16;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#9CB1C3;fontColor=#183B56;fontSize=13;align=left;verticalAlign=middle;spacing=10;" value="&lt;b&gt;RF-36 · RN-03&lt;/b&gt;&lt;br&gt;La comisión se descuenta una sola vez de la utilidad neta del mes correspondiente. Importe restante ≠ utilidad neta." vertex="1">
+          <mxGeometry height="112" width="325" x="25" y="1593" as="geometry" />
+        </mxCell>
+        <mxCell id="note18" parent="a" style="shape=note;size=16;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#9CB1C3;fontColor=#183B56;fontSize=13;align=left;verticalAlign=middle;spacing=10;" value="&lt;b&gt;RN-18 · Imputación y flujo de caja&lt;/b&gt;&lt;br&gt;La comisión se imputa al mes del ingreso. El pago se registra en la fecha efectiva del desembolso; no se rechaza por el solo hecho de corresponder a ingresos de un mes anterior cerrado, si no altera sus movimientos." vertex="1">
+          <mxGeometry height="158" width="325" x="25" y="3620" as="geometry" />
+        </mxCell>
+        <mxCell id="note41" parent="a" style="shape=note;size=16;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#9CB1C3;fontColor=#183B56;fontSize=13;align=left;verticalAlign=middle;spacing=10;" value="&lt;b&gt;RF-41 · RN-10&lt;/b&gt;&lt;br&gt;Impedir el cierre mensual si falta algún informe requerido o hay ingresos, egresos o respaldos pendientes de validación. No se permite reabrir el período." vertex="1">
+          <mxGeometry height="124" width="325" x="25" y="3840" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" parent="1" style="rounded=1;fillColor=#F4F7FA;strokeColor=#CBD5DF;html=1;" value="" vertex="1">
+          <mxGeometry height="160" width="1500" x="40" y="4125" as="geometry" />
+        </mxCell>
+        <mxCell id="foot1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontColor=#183B56;fontStyle=0;spacing=2;" value="Precondiciones: administrador externo y propiedad temporal asociados (HU-18 / RF-24, I1); plataforma del catálogo (HU-19 / RF-25, I2); contrato de administración aplicable al período." vertex="1">
+          <mxGeometry height="24" width="1460" x="60" y="4133" as="geometry" />
+        </mxCell>
+        <mxCell id="foot2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontColor=#183B56;fontStyle=0;spacing=2;" value="Resultado: ingreso y comisión imputados al mes informado; desembolso en la fecha efectiva. Factura y comprobante respaldan una sola operación financiera (RN-18, RN-19)." vertex="1">
+          <mxGeometry height="24" width="1460" x="60" y="4157" as="geometry" />
+        </mxCell>
+        <mxCell id="foot3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=12;fontColor=#183B56;fontStyle=0;spacing=2;" value="Al faltar factura, se conserva la liquidación y se reanuda B al recibirla. El administrador externo no accede al SWGI. Formatos y campos documentales sujetos a PD-05; no se define tratamiento contable de RN-14." vertex="1">
+          <mxGeometry height="29" width="1460" x="60" y="4181" as="geometry" />
+        </mxCell>
+        <mxCell id="foot4" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=12;fontColor=#183B56;fontStyle=0;spacing=2;" value="Trazabilidad complementaria: RN-01, RN-02, RN-03, RN-07, RN-10, RN-13, RN-14, RN-18, RN-19 · RF-36, RF-40, RF-41 · RNF-02. Los procesos completos de reportes y cierre se analizan por separado." vertex="1">
+          <mxGeometry height="45" width="1460" x="60" y="4213" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="select" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="select" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" target="check" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="v" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="v" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="reject" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="reject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="f0" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="v" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="send" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="send" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="extract" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="extract" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="result" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1330" y="666" />
+              <mxPoint x="790" y="666" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="error" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="error" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="f1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="show" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="show" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" target="review" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="review" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="confirm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="confirm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="f2" value="[No / cancelar]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="confirm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" target="income_period" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="register" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="calc" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="calc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="percentage" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="liquid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" target="invoice_available" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" target="validate_invoice" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="validate_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="valid_invoice" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" edge="1" parent="1" source="valid_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="invoice_bad" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="invoice_bad" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="f3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="valid_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="send_invoice" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="send_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="ia_invoice" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" edge="1" parent="1" source="ia_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="invoice_result" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1330" y="2590" />
+              <mxPoint x="790" y="2590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="invoice_result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="ia_bad" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e26" edge="1" parent="1" source="ia_bad" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="f4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" edge="1" parent="1" source="invoice_result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="show_invoice" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" edge="1" parent="1" source="show_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" target="review_invoice" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" edge="1" parent="1" source="review_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="confirm_invoice" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e30" edge="1" parent="1" source="confirm_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="f5" value="[No / cancelar]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e31" edge="1" parent="1" source="confirm_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" target="invoice_period" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e32" edge="1" parent="1" source="link_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" target="pay" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e33" edge="1" parent="1" source="pay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="payment_data" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e34" edge="1" parent="1" source="payment_data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" target="payment_check" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e35" edge="1" parent="1" source="payment_check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="payment_valid" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e36" edge="1" parent="1" source="payment_valid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="payment_bad" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e37" edge="1" parent="1" source="payment_bad" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="f6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e38" edge="1" parent="1" source="payment_valid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="pay_period" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e39" edge="1" parent="1" source="record_pay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="income_period_yes" edge="1" parent="1" source="income_period" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="register" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="income_period_no" edge="1" parent="1" source="income_period" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="income_period_bad" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="income_period_stop" edge="1" parent="1" source="income_period_bad" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="income_period_end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="percent_yes" edge="1" parent="1" source="percentage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="commission" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="percent_no" edge="1" parent="1" source="percentage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="percentage_bad" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="percent_stop" edge="1" parent="1" source="percentage_bad" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="percentage_end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="percent_liquid" edge="1" parent="1" source="commission" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="liquid" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="available_no" edge="1" parent="1" source="invoice_available" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pending_invoice" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pending_wait" edge="1" parent="1" source="pending_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0;exitY=1;entryX=1;entryY=0.5;" target="wait_invoice" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="wait_merge" edge="1" parent="1" source="wait_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="merge_invoice" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="available_yes" edge="1" parent="1" source="invoice_available" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" target="merge_invoice" value="[Sí]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="75" y="1912" />
+              <mxPoint x="75" y="2117" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="merge_to_invoice" edge="1" parent="1" source="merge_invoice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="invoice" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_period_yes" edge="1" parent="1" source="invoice_period" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="link_invoice" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_period_no" edge="1" parent="1" source="invoice_period" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="invoice_period_bad" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="invoice_period_stop" edge="1" parent="1" source="invoice_period_bad" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="invoice_period_end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pay_period_yes" edge="1" parent="1" source="pay_period" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="record_pay" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pay_period_no" edge="1" parent="1" source="pay_period" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="pay_period_bad" value="[No]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pay_period_stop" edge="1" parent="1" source="pay_period_bad" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;strokeColor=#486581;fontSize=12;fontColor=#183B56;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="pay_period_end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note36_link" edge="1" parent="1" source="liquid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;startArrow=none;dashed=1;strokeColor=#9CB1C3;strokeWidth=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="note36" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note41_link" edge="1" parent="1" source="record_pay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=none;startArrow=none;dashed=1;strokeColor=#9CB1C3;strokeWidth=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="note41" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
