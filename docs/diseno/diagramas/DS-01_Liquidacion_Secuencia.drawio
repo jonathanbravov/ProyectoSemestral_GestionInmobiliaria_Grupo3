@@ -1,0 +1,753 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT" pages="2">
+  <diagram id="DS01_S1" name="01 - Liquidación mensual">
+    <mxGraphModel dx="3193" dy="1628" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1983" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="DS01_S1_2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#183550;" value="DS-01 · Liquidación mensual de administrador externo" vertex="1">
+          <mxGeometry height="42" width="1844" x="28" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#52677D;" value="Secuencia simplificada · Informe, extracción asistida, revisión humana y cálculo de comisión" vertex="1">
+          <mxGeometry height="28" width="1840" x="30" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_4" parent="1" style="rounded=0;html=1;fillColor=#D6E2ED;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="2" width="1844" x="28" y="94" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_5" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#EEF5FB;strokeColor=#8DAFCB;fontFamily=Arial;fontSize=11;fontColor=#24415F;align=left;verticalAlign=middle;" value="PRECONDICIÓN · Sesión y permisos verificados por COMP-09." vertex="1">
+          <mxGeometry height="48" width="1844" x="28" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_6" parent="1" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="30" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_7" parent="1" style="rounded=0;html=1;fillColor=#F1F6FA;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="241" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_8" parent="1" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="452" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_9" parent="1" style="rounded=0;html=1;fillColor=#F1F6FA;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="663" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_10" parent="1" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="874" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_11" parent="1" style="rounded=0;html=1;fillColor=#F1F6FA;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="1085" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_12" parent="1" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="1296" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_13" parent="1" style="rounded=0;html=1;fillColor=#F1F6FA;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="1507" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_14" parent="1" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="1633" width="150" x="1718" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_15" parent="1" style="shape=umlFrame;html=1;whiteSpace=wrap;fillColor=#FFFCF5;strokeColor=#C69A5C;strokeWidth=1.15;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#805A21;" value="alt  [archivo inválido o servicio de IA no disponible]" vertex="1">
+          <mxGeometry height="116" width="1850" x="25" y="624" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_16" parent="1" style="shape=umlFrame;html=1;whiteSpace=wrap;fillColor=#FFFCF5;strokeColor=#C69A5C;strokeWidth=1.15;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#805A21;" value="alt  [período cerrado, duplicado o contrato no vigente]" vertex="1">
+          <mxGeometry height="116" width="1850" x="25" y="1184" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_17" parent="1" style="shape=umlFrame;html=1;whiteSpace=wrap;fillColor=#FFFCF5;strokeColor=#C69A5C;strokeWidth=1.15;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#805A21;" value="alt  [fallo de persistencia]" vertex="1">
+          <mxGeometry height="116" width="1850" x="25" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_18" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="238" as="sourcePoint" />
+            <mxPoint x="105" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_19" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="Usuario&lt;br&gt;autorizado" vertex="1">
+          <mxGeometry height="60" width="144" x="33" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_20" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="238" as="sourcePoint" />
+            <mxPoint x="316" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_21" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="COMP-17 + COMP-22&lt;br&gt;Interfaz M2&lt;br&gt;y revisión" vertex="1">
+          <mxGeometry height="60" width="144" x="244" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_22" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="238" as="sourcePoint" />
+            <mxPoint x="527" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_23" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="COMP-08&lt;br&gt;Rutas Django" vertex="1">
+          <mxGeometry height="60" width="144" x="455" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_24" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="238" as="sourcePoint" />
+            <mxPoint x="738" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_25" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="COMP-02&lt;br&gt;Liquidaciones" vertex="1">
+          <mxGeometry height="60" width="144" x="666" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_26" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="949" y="238" as="sourcePoint" />
+            <mxPoint x="949" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_27" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="COMP-10&lt;br&gt;Procesamiento&lt;br&gt;documental" vertex="1">
+          <mxGeometry height="60" width="144" x="877" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_28" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="238" as="sourcePoint" />
+            <mxPoint x="1160" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_29" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="EXT-01&lt;br&gt;Servicio externo&lt;br&gt;de IA" vertex="1">
+          <mxGeometry height="60" width="144" x="1088" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_30" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1371" y="238" as="sourcePoint" />
+            <mxPoint x="1371" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_31" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="COMP-03&lt;br&gt;Contratos y&lt;br&gt;vigencia" vertex="1">
+          <mxGeometry height="60" width="144" x="1299" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_32" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1582" y="238" as="sourcePoint" />
+            <mxPoint x="1582" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_33" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="COMP-11 / 12&lt;br&gt;Persistencia&lt;br&gt;ORM + PostgreSQL" vertex="1">
+          <mxGeometry height="60" width="144" x="1510" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_34" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1793" y="238" as="sourcePoint" />
+            <mxPoint x="1793" y="1878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_35" parent="1" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" value="COMP-27&lt;br&gt;Auditoría" vertex="1">
+          <mxGeometry height="60" width="144" x="1721" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_36" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="300" as="sourcePoint" />
+            <mxPoint x="316" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_37" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="1. Selecciona propiedad, período y&lt;br&gt;carga el informe" vertex="1">
+          <mxGeometry height="32" width="284" x="68.5" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_38" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="354" as="sourcePoint" />
+            <mxPoint x="527" y="354" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_39" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="2. Envía archivo y parámetros" vertex="1">
+          <mxGeometry height="32" width="284" x="279.5" y="319" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_40" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="408" as="sourcePoint" />
+            <mxPoint x="738" y="408" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_41" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="3. Inicia la liquidación" vertex="1">
+          <mxGeometry height="32" width="284" x="490.5" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_42" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="462" as="sourcePoint" />
+            <mxPoint x="949" y="462" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_43" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="4. Gestiona el informe con COMP-24 y&lt;br&gt;solicita extracción" vertex="1">
+          <mxGeometry height="32" width="284" x="701.5" y="427" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_44" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="949" y="516" as="sourcePoint" />
+            <mxPoint x="1160" y="516" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_45" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="5. Solicita extracción de campos&lt;br&gt;mediante HTTPS" vertex="1">
+          <mxGeometry height="32" width="284" x="912.5" y="481" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_46" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="570" as="sourcePoint" />
+            <mxPoint x="949" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_47" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="6. Devuelve los datos extraídos" vertex="1">
+          <mxGeometry height="32" width="284" x="912.5" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_48" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="949" y="688" as="sourcePoint" />
+            <mxPoint x="527" y="688" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_49" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="A1. Informa el error y detiene el&lt;br&gt;proceso" vertex="1">
+          <mxGeometry height="32" width="284" x="596" y="653" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_50" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="949" y="752" as="sourcePoint" />
+            <mxPoint x="738" y="752" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_51" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="7. Entrega datos provisionales" vertex="1">
+          <mxGeometry height="32" width="284" x="701.5" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_52" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="806" as="sourcePoint" />
+            <mxPoint x="316" y="806" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_53" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="8. Presenta los datos para revisión" vertex="1">
+          <mxGeometry height="32" width="284" x="385" y="771" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_54" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="860" as="sourcePoint" />
+            <mxPoint x="105" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_55" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="9. Muestra campos y advertencias" vertex="1">
+          <mxGeometry height="32" width="284" x="68.5" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_56" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="914" as="sourcePoint" />
+            <mxPoint x="316" y="914" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_57" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="10. Corrige y confirma el informe" vertex="1">
+          <mxGeometry height="32" width="284" x="68.5" y="879" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_58" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="968" as="sourcePoint" />
+            <mxPoint x="527" y="968" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_59" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="11. Envía la confirmación" vertex="1">
+          <mxGeometry height="32" width="284" x="279.5" y="933" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_60" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="1022" as="sourcePoint" />
+            <mxPoint x="738" y="1022" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_61" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="12. Solicita confirmar la liquidación" vertex="1">
+          <mxGeometry height="32" width="284" x="490.5" y="987" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_62" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1076" as="sourcePoint" />
+            <mxPoint x="1371" y="1076" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_63" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="13. Consulta porcentaje y vigencia&lt;br&gt;contractual" vertex="1">
+          <mxGeometry height="32" width="284" x="912.5" y="1041" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_64" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1371" y="1130" as="sourcePoint" />
+            <mxPoint x="738" y="1130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_65" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="14. Devuelve condiciones vigentes" vertex="1">
+          <mxGeometry height="32" width="284" x="912.5" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_66" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1248" as="sourcePoint" />
+            <mxPoint x="527" y="1248" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_67" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="A1. Rechaza la operación y comunica el&lt;br&gt;motivo" vertex="1">
+          <mxGeometry height="32" width="284" x="490.5" y="1213" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_68" parent="1" style="rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#EAF4EC;strokeColor=#7EAD8B;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#245335;align=center;verticalAlign=middle;" value="Calcula comisión&lt;br&gt;e importe restante" vertex="1">
+          <mxGeometry height="48" width="144" x="666" y="1304" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_69" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1376" as="sourcePoint" />
+            <mxPoint x="1582" y="1376" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_70" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="15. Guarda la liquidación en&lt;br&gt;PostgreSQL" vertex="1">
+          <mxGeometry height="32" width="284" x="1018" y="1341" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_71" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1582" y="1494" as="sourcePoint" />
+            <mxPoint x="738" y="1494" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_72" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="A1. Informa el error; no confirma la&lt;br&gt;liquidación" vertex="1">
+          <mxGeometry height="32" width="284" x="1018" y="1459" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_73" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1558" as="sourcePoint" />
+            <mxPoint x="1793" y="1558" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_74" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="16. Registra el evento de auditoría" vertex="1">
+          <mxGeometry height="32" width="284" x="1123.5" y="1523" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_75" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1612" as="sourcePoint" />
+            <mxPoint x="527" y="1612" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_76" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="17. Devuelve el resultado" vertex="1">
+          <mxGeometry height="32" width="284" x="490.5" y="1577" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_77" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="1666" as="sourcePoint" />
+            <mxPoint x="316" y="1666" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_78" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="18. Actualiza el estado" vertex="1">
+          <mxGeometry height="32" width="284" x="279.5" y="1631" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_79" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="1720" as="sourcePoint" />
+            <mxPoint x="105" y="1720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S1_80" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" value="19. Muestra ingreso bruto, comisión e&lt;br&gt;importe restante" vertex="1">
+          <mxGeometry height="32" width="284" x="68.5" y="1685" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_81" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#F8FAFC;strokeColor=#AAB9C8;fontFamily=Arial;fontSize=10;fontColor=#334A60;align=left;verticalAlign=middle;" value="La comisión usa el porcentaje y la vigencia consultados en COMP-03. La extracción de IA es provisional hasta la confirmación humana." vertex="1">
+          <mxGeometry height="120" width="915" x="28" y="1798" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_82" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#F8FAFC;strokeColor=#AAB9C8;fontFamily=Arial;fontSize=10;fontColor=#334A60;align=left;verticalAlign=middle;" value="COMP-10 utiliza COMP-24 para gestionar archivos y el volumen COMP-13. COMP-11 accede a PostgreSQL 17 (COMP-12). COMP-09 valida sesión y permisos." vertex="1">
+          <mxGeometry height="120" width="915" x="957" y="1798" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S1_83" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Arial;fontSize=9;fontColor=#718196;" value="SWGI · Grupo 3  |  DS-01 · 01 - Liquidación mensual" vertex="1">
+          <mxGeometry height="20" width="1844" x="28" y="1941" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="DS01_S2" name="02 - Factura y pago">
+    <mxGraphModel dx="1900" dy="2371" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="2371" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="DS01_S2_2" value="DS-01 · Vinculación de factura y registro del pago" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#183550;" vertex="1" parent="1">
+          <mxGeometry x="28" y="16" width="1844" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_3" value="Secuencia simplificada · Validación documental, asociación de factura y registro del egreso" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#52677D;" vertex="1" parent="1">
+          <mxGeometry x="30" y="58" width="1840" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_4" value="" style="rounded=0;html=1;fillColor=#D6E2ED;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="28" y="94" width="1844" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_5" value="PRECONDICIÓN · Sesión y permisos verificados por COMP-09." style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#EEF5FB;strokeColor=#8DAFCB;fontFamily=Arial;fontSize=11;fontColor=#24415F;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="112" width="1844" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_6" value="" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="30.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_7" value="" style="rounded=0;html=1;fillColor=#F1F6FA;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="241.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_8" value="" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="452.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_9" value="" style="rounded=0;html=1;fillColor=#F1F6FA;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="663.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_10" value="" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="874.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_11" value="" style="rounded=0;html=1;fillColor=#F1F6FA;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1085.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_12" value="" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1296.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_13" value="" style="rounded=0;html=1;fillColor=#F1F6FA;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1507.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_14" value="" style="rounded=0;html=1;fillColor=#F8FAFC;strokeColor=#DCE5EE;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1718.0" y="245" width="150" height="2021" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_15" value="alt  [factura inválida, no confirmada, duplicada o extracción fallida]" style="shape=umlFrame;html=1;whiteSpace=wrap;fillColor=#FFFCF5;strokeColor=#C69A5C;strokeWidth=1.15;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#805A21;" vertex="1" parent="1">
+          <mxGeometry x="25" y="1012" width="1850" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_16" value="alt  [factura no vinculada o datos de pago inválidos]" style="shape=umlFrame;html=1;whiteSpace=wrap;fillColor=#FFFCF5;strokeColor=#C69A5C;strokeWidth=1.15;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#805A21;" vertex="1" parent="1">
+          <mxGeometry x="25" y="1636" width="1850" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_17" value="alt  [error al persistir los movimientos]" style="shape=umlFrame;html=1;whiteSpace=wrap;fillColor=#FFFCF5;strokeColor=#C69A5C;strokeWidth=1.15;align=left;verticalAlign=top;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#805A21;" vertex="1" parent="1">
+          <mxGeometry x="25" y="1818" width="1850" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_18" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="238" as="sourcePoint" />
+            <mxPoint x="105" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_19" value="Usuario&lt;br&gt;autorizado" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="33" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_20" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="238" as="sourcePoint" />
+            <mxPoint x="316" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_21" value="COMP-17 + COMP-22&lt;br&gt;Interfaz M2&lt;br&gt;y revisión" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="244" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_22" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="238" as="sourcePoint" />
+            <mxPoint x="527" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_23" value="COMP-08&lt;br&gt;Rutas Django" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="455" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_24" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="238" as="sourcePoint" />
+            <mxPoint x="738" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_25" value="COMP-02&lt;br&gt;Liquidaciones" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="666" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_26" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="949" y="238" as="sourcePoint" />
+            <mxPoint x="949" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_27" value="COMP-10&lt;br&gt;Procesamiento&lt;br&gt;documental" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="877" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_28" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="238" as="sourcePoint" />
+            <mxPoint x="1160" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_29" value="EXT-01&lt;br&gt;Servicio externo&lt;br&gt;de IA" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1088" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_30" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1371" y="238" as="sourcePoint" />
+            <mxPoint x="1371" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_31" value="COMP-05&lt;br&gt;Ingresos y&lt;br&gt;egresos" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1299" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_32" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1582" y="238" as="sourcePoint" />
+            <mxPoint x="1582" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_33" value="COMP-11 / 12&lt;br&gt;Persistencia&lt;br&gt;ORM + PostgreSQL" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_34" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1793" y="238" as="sourcePoint" />
+            <mxPoint x="1793" y="2266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_35" value="COMP-27&lt;br&gt;Auditoría" style="rounded=1;arcSize=9;html=1;whiteSpace=wrap;fillColor=#E7F0FA;strokeColor=#6E8CA8;strokeWidth=1.25;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#17324D;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1721" y="178" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_36" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="300" as="sourcePoint" />
+            <mxPoint x="316" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_37" value="1. Selecciona la comisión y carga la&lt;br&gt;factura" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="68.5" y="265" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_38" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="354" as="sourcePoint" />
+            <mxPoint x="527" y="354" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_39" value="2. Envía factura y referencia de&lt;br&gt;comisión" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="279.5" y="319" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_40" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="408" as="sourcePoint" />
+            <mxPoint x="738" y="408" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_41" value="3. Inicia la validación" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="490.5" y="373" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_42" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="462" as="sourcePoint" />
+            <mxPoint x="949" y="462" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_43" value="4. Gestiona la factura con COMP-24 y&lt;br&gt;solicita extracción" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="701.5" y="427" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_44" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="949" y="516" as="sourcePoint" />
+            <mxPoint x="1160" y="516" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_45" value="5. Solicita extracción de datos&lt;br&gt;mediante HTTPS" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="912.5" y="481" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_46" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="570" as="sourcePoint" />
+            <mxPoint x="949" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_47" value="6. Devuelve los datos extraídos" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="912.5" y="535" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_48" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="949" y="624" as="sourcePoint" />
+            <mxPoint x="738" y="624" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_49" value="7. Entrega datos provisionales" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="701.5" y="589" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_50" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="678" as="sourcePoint" />
+            <mxPoint x="316" y="678" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_51" value="8. Presenta la factura para revisión" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="385.0" y="643" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_52" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="732" as="sourcePoint" />
+            <mxPoint x="105" y="732" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_53" value="9. Muestra los datos extraídos" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="68.5" y="697" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_54" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="786" as="sourcePoint" />
+            <mxPoint x="316" y="786" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_55" value="10. Corrige y confirma la factura" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="68.5" y="751" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_56" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="840" as="sourcePoint" />
+            <mxPoint x="527" y="840" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_57" value="11. Envía la confirmación" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="279.5" y="805" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_58" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="894" as="sourcePoint" />
+            <mxPoint x="738" y="894" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_59" value="12. Solicita vinculación" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="490.5" y="859" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_60" value="Valida propiedad, importe,&lt;br&gt;período y duplicidad" style="rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#EAF4EC;strokeColor=#7EAD8B;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#245335;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="666" y="940" width="144" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_61" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1076" as="sourcePoint" />
+            <mxPoint x="527" y="1076" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_62" value="A1. No vincula la factura; el pago&lt;br&gt;queda pendiente" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="490.5" y="1041" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_63" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1140" as="sourcePoint" />
+            <mxPoint x="1582" y="1140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_64" value="13. Guarda la asociación factura-&lt;br&gt;comisión" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="1018.0" y="1105" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_65" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1194" as="sourcePoint" />
+            <mxPoint x="1793" y="1194" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_66" value="14. Audita la vinculación" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="1123.5" y="1159" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_67" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1248" as="sourcePoint" />
+            <mxPoint x="316" y="1248" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_68" value="15. Muestra factura vinculada; pago&lt;br&gt;pendiente" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="385.0" y="1213" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_69" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="1302" as="sourcePoint" />
+            <mxPoint x="316" y="1302" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_70" value="16. Registra el pago ya realizado y&lt;br&gt;adjunta comprobante" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="68.5" y="1267" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_71" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="1356" as="sourcePoint" />
+            <mxPoint x="527" y="1356" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_72" value="17. Envía importe, fecha y comprobante" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="279.5" y="1321" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_73" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="1410" as="sourcePoint" />
+            <mxPoint x="1371" y="1410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_74" value="18. Solicita registrar pago y egreso" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="807.0" y="1375" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_75" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1371" y="1464" as="sourcePoint" />
+            <mxPoint x="738" y="1464" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_76" value="19. Verifica comisión y factura&lt;br&gt;vinculada" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="912.5" y="1429" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_77" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="1518" as="sourcePoint" />
+            <mxPoint x="1371" y="1518" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_78" value="20. Confirma el estado de la comisión&lt;br&gt;y factura" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="912.5" y="1483" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_79" value="Valida importe, período&lt;br&gt;y duplicidad" style="rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#EAF4EC;strokeColor=#7EAD8B;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#245335;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1299" y="1564" width="144" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_80" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1371" y="1700" as="sourcePoint" />
+            <mxPoint x="527" y="1700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_81" value="A1. Rechaza el registro; no genera el&lt;br&gt;egreso" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="807.0" y="1665" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_82" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1371" y="1764" as="sourcePoint" />
+            <mxPoint x="1582" y="1764" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_83" value="21. Guarda pago y egreso en una&lt;br&gt;transacción" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="1334.5" y="1729" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_84" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1582" y="1882" as="sourcePoint" />
+            <mxPoint x="1371" y="1882" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_85" value="A1. Revierte pago y egreso; no&lt;br&gt;confirma el registro" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="1334.5" y="1847" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_86" value="" style="html=1;rounded=0;strokeColor=#28445F;strokeWidth=1.45;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1371" y="1946" as="sourcePoint" />
+            <mxPoint x="1793" y="1946" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_87" value="22. Audita pago y egreso" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="1440.0" y="1911" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_88" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1371" y="2000" as="sourcePoint" />
+            <mxPoint x="527" y="2000" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_89" value="23. Devuelve el resultado" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="807.0" y="1965" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_90" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="527" y="2054" as="sourcePoint" />
+            <mxPoint x="316" y="2054" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_91" value="24. Actualiza el estado" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="279.5" y="2019" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_92" value="" style="html=1;rounded=0;strokeColor=#667B8F;strokeWidth=1.35;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="316" y="2108" as="sourcePoint" />
+            <mxPoint x="105" y="2108" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DS01_S2_93" value="25. Muestra pago y egreso registrados" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;fillOpacity=92;align=center;verticalAlign=bottom;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#243A55;" vertex="1" parent="1">
+          <mxGeometry x="68.5" y="2073" width="284" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_94" value="El sistema registra una transferencia ya realizada; no ejecuta transferencias bancarias. El pago requiere una factura validada y vinculada." style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#F8FAFC;strokeColor=#AAB9C8;fontFamily=Arial;fontSize=10;fontColor=#334A60;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="28" y="2186" width="915" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_95" value="COMP-24 gestiona informe, factura y comprobante. COMP-11 accede a PostgreSQL 17 (COMP-12); COMP-09 valida sesión y permisos." style="shape=note;whiteSpace=wrap;html=1;size=12;fillColor=#F8FAFC;strokeColor=#AAB9C8;fontFamily=Arial;fontSize=10;fontColor=#334A60;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="957" y="2186" width="915" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="DS01_S2_96" value="SWGI · Grupo 3  |  DS-01 · 02 - Factura y pago" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Arial;fontSize=9;fontColor=#718196;" vertex="1" parent="1">
+          <mxGeometry x="28" y="2329" width="1844" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
