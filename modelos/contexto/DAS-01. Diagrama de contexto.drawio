@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="page-1">
+    <mxGraphModel dx="2076" dy="1406" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1460" pageHeight="1070" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=25;fontStyle=1;fontColor=#223B62;" value="DAS-01 · Diagrama global del contexto operativo y actores" vertex="1">
+          <mxGeometry height="42" width="1035" x="210" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=center;fontFamily=Arial;fontSize=15;fontColor=#56667D;" value="Sistema Web de Gestión Inmobiliaria (SWGI) · SRS v1.1" vertex="1">
+          <mxGeometry height="25" width="670" x="390" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="external_people" parent="1" style="text;html=1;align=center;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#A66C18;" value="ACTORES SIN ACCESO DIRECTO" vertex="1">
+          <mxGeometry height="26" width="300" x="40" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="direct" parent="1" style="text;html=1;align=center;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#3B65A5;" value="ACTORES CON ACCESO AL SISTEMA" vertex="1">
+          <mxGeometry height="26" width="295" x="570" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="manager" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFF4D9;strokeColor=#C69D4D;strokeWidth=1.7;fontSize=16;fontFamily=Arial;fontColor=#503D20;spacing=10;" value="&lt;b&gt;Administradores externos&lt;/b&gt;&lt;br&gt;&lt;small&gt;ST-02 · Renta temporal&lt;br&gt;Entregan informes y facturas&lt;br&gt;Sin acceso directo&lt;/small&gt;" vertex="1">
+          <mxGeometry height="106" width="264" x="52" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="owner" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EAF1FC;strokeColor=#6485B9;strokeWidth=1.7;fontSize=17;fontFamily=Arial;fontColor=#193858;spacing=10;" value="&lt;b&gt;Propietario&lt;/b&gt;&lt;br&gt;&lt;small&gt;ST-01 · Usuario autenticado&lt;br&gt;Gestiona y valida&lt;/small&gt;" vertex="1">
+          <mxGeometry height="106" width="264" x="586" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="tenant" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFF4D9;strokeColor=#C69D4D;strokeWidth=1.7;fontSize=16;fontFamily=Arial;fontColor=#503D20;spacing=10;" value="&lt;b&gt;Inquilinos tradicionales&lt;/b&gt;&lt;br&gt;&lt;small&gt;ST-03 · Renta tradicional&lt;br&gt;Pagan canon; reciben recibos&lt;br&gt;Sin acceso directo&lt;/small&gt;" vertex="1">
+          <mxGeometry height="106" width="264" x="1120" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="accountant" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EAF1FC;strokeColor=#6485B9;strokeWidth=1.7;fontSize=16;fontFamily=Arial;fontColor=#193858;spacing=10;" value="&lt;b&gt;Contador / asistente&lt;/b&gt;&lt;br&gt;&lt;small&gt;ST-04 · Permisos limitados&lt;br&gt;Consulta, carga y confirma&lt;/small&gt;" vertex="1">
+          <mxGeometry height="96" width="264" x="52" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="sysadmin" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EAF1FC;strokeColor=#6485B9;strokeWidth=1.7;fontSize=16;fontFamily=Arial;fontColor=#193858;spacing=10;" value="&lt;b&gt;Administrador del sistema&lt;/b&gt;&lt;br&gt;&lt;small&gt;ST-05 · Acceso global&lt;br&gt;Acceso y configuración&lt;/small&gt;" vertex="1">
+          <mxGeometry height="96" width="264" x="1120" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="system" parent="1" style="swimlane;startSize=45;rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#F5F8FE;swimlaneFillColor=#F7F9FE;strokeColor=#31588F;strokeWidth=2.3;horizontal=1;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#1D3C68;" value="LÍMITE DEL SWGI" vertex="1">
+          <mxGeometry height="365" width="552" x="442" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="swgi" parent="system" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#E0EBFC;strokeColor=#83A2D2;strokeWidth=1.3;fontFamily=Arial;fontSize=18;fontColor=#1F3F6D;spacing=14;" value="&lt;b&gt;Sistema Web de Gestión Inmobiliaria&lt;/b&gt;&lt;br&gt;&lt;small&gt;Propiedades y modalidades · Contratos PDF&lt;br&gt;Ingresos y egresos · Administradores y comisiones&lt;br&gt;Inventario valorizado · Reportes y cierre mensual&lt;br&gt;Autenticación, permisos y respaldos documentales&lt;/small&gt;" vertex="1">
+          <mxGeometry height="167" width="498" x="27" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="validation" parent="system" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#E8F6EC;strokeColor=#7CB591;strokeWidth=1.2;fontFamily=Arial;fontSize=16;fontColor=#24543A;spacing=9;" value="&lt;b&gt;Regla de registro&lt;/b&gt;&lt;br&gt;&lt;small&gt;Los datos extraídos por IA solo se guardan&lt;br&gt;tras revisión y confirmación del usuario.&lt;/small&gt;" vertex="1">
+          <mxGeometry height="77" width="498" x="27" y="259" as="geometry" />
+        </mxCell>
+        <mxCell id="external_title" parent="1" style="text;html=1;align=center;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#8054BB;" value="SERVICIO EXTERNO" vertex="1">
+          <mxGeometry height="25" width="250" x="593" y="817" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F0E8FD;strokeColor=#9672C9;strokeWidth=1.7;fontFamily=Arial;fontSize=16;fontColor=#4C3375;spacing=10;" value="&lt;b&gt;Servicio externo de IA&lt;/b&gt;&lt;br&gt;&lt;small&gt;Extrae y clasifica datos&lt;br&gt;de documentos financieros&lt;/small&gt;" vertex="1">
+          <mxGeometry height="92" width="264" x="586" y="856" as="geometry" />
+        </mxCell>
+        <mxCell id="leg1" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#334965;" value="Línea continua: interacción directa / integración API" vertex="1">
+          <mxGeometry height="24" width="490" x="58" y="983" as="geometry" />
+        </mxCell>
+        <mxCell id="leg2" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#9B6A20;" value="Línea discontinua: intercambio externo mediado por propietario" vertex="1">
+          <mxGeometry height="24" width="610" x="58" y="1011" as="geometry" />
+        </mxCell>
+        <mxCell id="e_manager" edge="1" parent="1" source="manager" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#C59B54;strokeWidth=2;dashed=1;dashPattern=8 5;endArrow=classic;endFill=1;fontSize=14;fontColor=#7B541B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;verticalAlign=bottom;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="owner" value="Informes / facturas">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_tenant" edge="1" parent="1" source="tenant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#C59B54;strokeWidth=2;dashed=1;dashPattern=8 5;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontSize=14;fontColor=#7B541B;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;verticalAlign=bottom;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="owner" value="Canon / recibos">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_owner" edge="1" parent="1" source="owner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5273A3;strokeWidth=2;endArrow=classic;endFill=1;fontSize=14;fontColor=#244D7F;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="system" value="Gestión">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_acct" edge="1" parent="1" source="accountant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5273A3;strokeWidth=2;endArrow=classic;endFill=1;fontSize=14;fontColor=#244D7F;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.46;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="system" value="Consulta y carga">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="379" y="548" />
+              <mxPoint x="379" y="548" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_admin" edge="1" parent="1" source="sysadmin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5273A3;strokeWidth=2;endArrow=classic;endFill=1;fontSize=14;fontColor=#244D7F;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.46;verticalAlign=bottom;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="system" value="Administración">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1049" y="548" />
+              <mxPoint x="1049" y="548" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ai" edge="1" parent="1" source="system" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8C65BF;strokeWidth=2;startArrow=classic;startFill=1;endArrow=classic;endFill=1;fontSize=14;fontColor=#65469A;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelPlacement=auto;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;" target="ai" value="API: documentos / datos">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
