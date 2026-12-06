@@ -1,0 +1,13 @@
+{% extends 'movimientos/formulario_doc.html' %}{% load static %}
+{% block avisos %}
+{% if es_reposicion %}<div class="alert alert-info">Completa y registra el egreso para finalizar la reposición y volver al inventario de esta propiedad.</div>{% endif %}
+{% if pend %}
+{% if not pend.categoria %}<p class="small text-secondary mb-2">El documento no tiene una categoría sugerida compatible. Selecciona una categoría antes de guardar.</p>{% endif %}
+<div class="alert alert-info py-2 small">¿No es un gasto o ingreso general?
+  Use este mismo documento para <a href="{% url 'movimientos:pago_canon' %}{{ consulta_flujo }}">registrar el cobro de un canon</a>
+  o <a href="{% url 'movimientos:devolucion' %}{{ consulta_flujo }}">registrar una devolución de pago en exceso</a>.
+  {% if sugiere_canon %}<b>Parece un comprobante de un pago recibido: si es el alquiler de un inquilino, use el cobro de canon.</b>{% endif %}</div>
+{% endif %}{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/registrar-movimiento.js' %}"></script>
+{% endblock %}

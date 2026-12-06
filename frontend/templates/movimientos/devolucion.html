@@ -1,0 +1,10 @@
+{% extends 'movimientos/formulario_doc.html' %}{% load static %}
+{% block resumen %}
+<section class="card card-body my-3"><h2 class="h5">Resumen de la devolución</h2>
+  <label for="monto-devolucion">Excedente pendiente a devolver</label>
+  <output class="form-control mt-1" id="monto-devolucion" for="id_pago" aria-live="polite">Selecciona el pago original.</output>
+  <p class="small text-secondary mt-2 mb-0">Al confirmar se registrará este importe como egreso. No se ejecuta una transferencia.</p>
+</section>
+{% endblock %}
+{% block extra %}{{ montos|json_script:"montos-devolucion" }}{% endblock %}
+{% block scripts %}<script src="{% static 'js/devolucion.js' %}" defer></script>{% endblock %}

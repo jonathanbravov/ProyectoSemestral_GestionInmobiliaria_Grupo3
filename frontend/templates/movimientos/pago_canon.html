@@ -1,0 +1,9 @@
+{% extends 'movimientos/formulario_doc.html' %}{% load static %}
+{% block resumen %}
+<section class="card card-body my-3" id="previa-canon" data-url="{% url 'movimientos:resumen_canon' %}{{ consulta_flujo }}">
+  <h2 class="h5">Resumen del cobro</h2>
+  <p role="status" class="mb-1" id="estado-canon">Selecciona el contrato, la fecha y el importe.</p>
+  <dl class="swgi-resumen mb-0" id="datos-canon"></dl>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/pago-canon.js' %}" defer></script>{% endblock %}
