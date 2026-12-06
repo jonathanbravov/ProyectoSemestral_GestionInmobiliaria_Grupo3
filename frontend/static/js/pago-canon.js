@@ -1,0 +1,58 @@
+(() => {
+    const panel = document.getElementById("previa-canon");
+    const estado = document.getElementById("estado-canon");
+    const datos = document.getElementById("datos-canon");
+    const contrato = document.getElementById("id_contrato");
+    const fecha = document.getElementById("id_fecha_pago");
+    const importe = document.getElementById("id_importe_pagado");
+    const tratamiento = document.getElementById("id_tratamiento");
+    const grupo = tratamiento.closest(".mb-3");
+    const guardar = tratamiento.form.querySelector('button.btn-primary');
+    let solicitud, timer;
+    const usd = v => new Intl.NumberFormat("es-EC", {style:"currency", currency:"USD"}).format(v);
+    function actualizar() {
+        clearTimeout(timer);
+        solicitud?.abort();
+        guardar.disabled = true;
+        datos.replaceChildren();
+        grupo.hidden = true;
+        tratamiento.required = false;
+        if (!contrato.value || !fecha.value || !importe.value) {
+            estado.textContent = "Selecciona el contrato, la fecha y el importe.";
+            return;
+        }
+        estado.textContent = "Calculando el importe pendiente…";
+        timer = setTimeout(async () => {
+            const actual = new AbortController();
+            solicitud = actual;
+            const url = new URL(panel.dataset.url, location.href);
+            for (const campo of [contrato, fecha, importe]) {
+                url.searchParams.set(({contrato:"contrato", fecha_pago:"fecha", importe_pagado:"importe"})[campo.name], campo.value);
+            }
+            try {
+                const r = await fetch(url, {signal:actual.signal});
+                const d = await r.json();
+                if (actual.signal.aborted) return;
+                if (!r.ok) { estado.textContent = d.error; return; }
+                const filas = [["Canon mensual", d.canon], ["Pendiente antes del cobro", d.pendiente_antes],
+                    ["Saldo anterior aplicado", d.saldo_aplicado], ["Importe por cubrir en efectivo", d.pendiente_en_efectivo],
+                    ["Importe recibido", d.recibido], ["Excedente", d.excedente], ["Pendiente después del cobro", d.pendiente_final]];
+                for (const [clave, valor] of filas) {
+                    const dt = document.createElement("dt"), dd = document.createElement("dd");
+                    dt.textContent = clave; dd.textContent = usd(valor); datos.append(dt, dd);
+                }
+                const excedente = Number(d.excedente) > 0;
+                grupo.hidden = !excedente;
+                tratamiento.required = excedente;
+                if (!excedente) tratamiento.value = "";
+                estado.textContent = excedente ? "Elige el tratamiento del excedente antes de registrar." : "";
+                guardar.disabled = excedente && !tratamiento.value;
+            } catch (error) {
+                if (error.name !== "AbortError") estado.textContent = "No se pudo calcular el resumen. Cambia un campo para reintentar.";
+            }
+        }, 150);
+    }
+    [contrato, fecha, importe].forEach(campo => campo.addEventListener("input", actualizar));
+    tratamiento.addEventListener("change", () => { guardar.disabled = tratamiento.required && !tratamiento.value; });
+    actualizar();
+})();

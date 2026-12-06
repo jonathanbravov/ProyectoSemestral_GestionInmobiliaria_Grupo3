@@ -1,0 +1,29 @@
+{% extends 'nucleo/base.html' %}{% load static %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3">{{ titulo }}</h1>
+{% if ayuda %}<p>{{ ayuda }}</p>{% endif %}
+{% if persona_url and perm.personas_editar %}<p><a class="btn btn-outline-secondary" href="{{ persona_url }}">{{ persona_texto }}</a></p>{% endif %}
+<form method="post" enctype="multipart/form-data" id="form-contrato" class="swgi-form">{% csrf_token %}
+  {% include 'nucleo/_campos.html' %}
+  <button class="btn btn-primary">Revisar contrato</button>
+  <a class="btn btn-link" href="{{ volver_url }}">Regresar</a>
+  <noscript><p>Activa JavaScript para revisar el PDF y confirmar el registro.</p></noscript>
+</form>
+<dialog id="revision-contrato" class="swgi-modal-revision" aria-labelledby="titulo-revision">
+  <h2 class="h4" id="titulo-revision">Revisar contrato antes de registrar</h2>
+  <p class="alert alert-danger">Una vez registrada, la información de este contrato no se podrá modificar.</p>
+  <div class="swgi-revision">
+    <dl class="swgi-resumen" id="resumen-contrato"></dl>
+    <div class="swgi-previa">
+      <iframe id="pdf-revision" title="Vista previa del contrato PDF"></iframe>
+      <a id="abrir-pdf-revision" target="_blank" rel="noopener">Abrir PDF en otra pestaña</a>
+    </div>
+  </div>
+  <p class="d-flex flex-wrap gap-2 mt-3 mb-0">
+    <button type="button" class="btn btn-primary" id="confirmar-contrato">Confirmar y registrar</button>
+    <button type="button" class="btn btn-outline-primary" id="volver-contrato">Volver al formulario</button>
+  </p>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/revision-contrato.js' %}" defer></script>{% endblock %}

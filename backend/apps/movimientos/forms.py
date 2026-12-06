@@ -1,0 +1,169 @@
+from django import forms
+from django.utils.timezone import localdate
+
+from apps.nucleo.models import Categoria, ContratoArrendamiento, PagoArrendamiento
+from apps.nucleo.permisos import propiedades_visibles
+from apps.nucleo.servicios import archivos, documentos as srv_documentos, ia
+
+from . import servicios
+
+FECHA = forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
+
+
+class FechaEfectiva(forms.DateField):
+    def clean(self, valor):
+        fecha = super().clean(valor)
+        if fecha and fecha > localdate():
+            raise forms.ValidationError('La fecha del movimiento no puede ser posterior a hoy.')
+        return fecha
+EXT_COMPROBANTE = archivos.EXT_COMPROBANTE
+
+
+def _validar_comprobante(archivo):
+    errores = srv_documentos.validar_subida(archivo, EXT_COMPROBANTE, archivos.LIMITE_DOCUMENTO)
+    if errores:
+        raise forms.ValidationError(errores)
+    return archivo
+
+
+def _agregar_archivo(form, con_documento, requerido=False):
+    """Si ya hay un documento cargado (pendiente) no se pide otro; si no, se ofrece adjuntarlo (opcional)."""
+    if not con_documento:
+        form.fields['archivo'] = forms.FileField(
+            label='Documento (opcional): PDF o imagen, máx. 10 MB', required=requerido)
+
+
+def _propiedades(usuario, propiedad=None):
+    visibles = propiedades_visibles(usuario).filter(estado__nombre_estado='Activa').order_by('nombre_propiedad')
+    return visibles.filter(pk=propiedad.pk) if propiedad else visibles
+
+
+class _ConArchivo:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo in self.fields.values():
+            if isinstance(campo, FechaEfectiva):
+                campo.widget.attrs['max'] = localdate().isoformat()
+
+    def clean_archivo(self):
+        a = self.cleaned_data.get('archivo')
+        return _validar_comprobante(a) if a else a
+
+
+class FormularioPagoCanon(_ConArchivo, forms.Form):
+    contrato = forms.ModelChoiceField(label='Contrato de arrendamiento', queryset=ContratoArrendamiento.objects.none())
+    fecha_pago = FechaEfectiva(label='Fecha de pago', widget=FECHA, initial=localdate)
+    importe_pagado = forms.DecimalField(label='Importe recibido', max_digits=14, decimal_places=2, min_value=0.01)
+    tratamiento = forms.ChoiceField(label='¿Qué hacer con el excedente?', required=False, choices=[
+        ('', 'Selecciona una opción'), ('SALDO', 'Guardar como saldo a favor'), ('DEVOLUCION', 'Devolver al arrendatario'),
+    ])
+
+    def __init__(self, *args, usuario, con_documento=False, propiedad=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        _agregar_archivo(self, con_documento)
+        self.fields['contrato'].queryset = (ContratoArrendamiento.objects
+                                            .select_related('contrato__estado', 'contrato__documento__propiedad',
+                                                           'inquilino__usuario_externo__persona')
+                                            .filter(contrato__documento__propiedad__in=_propiedades(usuario, propiedad),
+                                                    contrato__estado__nombre_estado__in=['Vigente', 'Vencido'])
+                                            .order_by('contrato__documento__propiedad__nombre_propiedad'))
+        self.fields['contrato'].label_from_instance = lambda c: (
+            f'{c.contrato.documento.propiedad} — {c.inquilino.usuario_externo} (canon {c.pago_mensual})')
+
+
+class FormularioMovimiento(_ConArchivo, forms.Form):
+    """Ingreso o egreso general (RF-20, RF-21), con o sin documento. El canon y la devolución tienen su propio formulario."""
+    tipo = forms.ChoiceField(label='Tipo de movimiento', choices=[('EGRESO', 'Egreso (gasto)'), ('INGRESO', 'Ingreso')], initial='EGRESO')
+    propiedad = forms.ModelChoiceField(label='Propiedad', queryset=None)
+    categoria = forms.ModelChoiceField(label='Categoría', queryset=Categoria.objects.none())
+    fecha_efectiva = FechaEfectiva(label='Fecha', widget=FECHA, initial=localdate)
+    monto = forms.DecimalField(label='Importe', max_digits=14, decimal_places=2, min_value=0.01)
+    descripcion = forms.CharField(label='Descripción', max_length=250, required=False)
+    tipo_documento = forms.ChoiceField(label='Tipo de documento', required=False, initial='FACTURA',
+                                       choices=[(k, v) for k, v in ia.TIPOS_DOCUMENTO.items()],
+                                       help_text='Con un documento cargado lo identifica la IA; corríjalo si no es correcto.')
+    permitir_duplicado = forms.BooleanField(label='Registrar aunque ya exista uno igual', required=False)
+
+    def __init__(self, *args, usuario, con_documento=False, propiedad=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['propiedad'].queryset = _propiedades(usuario, propiedad)
+        if propiedad:
+            self.fields['propiedad'].initial = propiedad
+            self.fields['propiedad'].disabled = True
+        self.fields['categoria'].queryset = servicios.categorias_libres()
+        self.fields['categoria'].label_from_instance = lambda c: (
+            f'{"Egreso" if c.entidad_categoria == "EGRESO" else "Ingreso"} · {c.nombre_categoria}')
+        _agregar_archivo(self, con_documento)
+
+    def clean(self):
+        d = super().clean()
+        cat, tipo = d.get('categoria'), d.get('tipo')
+        if cat and tipo and cat.entidad_categoria != tipo:
+            self.add_error('categoria', 'La categoría no corresponde al tipo de movimiento elegido.')
+        return d
+
+
+class FormularioDevolucion(_ConArchivo, forms.Form):
+    pago = forms.ModelChoiceField(label='Pago original', queryset=PagoArrendamiento.objects.none())
+    fecha = FechaEfectiva(label='Fecha de la devolución', widget=FECHA, initial=localdate)
+    observacion = forms.CharField(label='Observación', max_length=120, required=False)
+
+    def __init__(self, *args, usuario, con_documento=False, propiedad=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        _agregar_archivo(self, con_documento)
+        self.fields['pago'].queryset = (PagoArrendamiento.objects
+                                        .select_related('movimiento', 'contrato_arrendamiento__inquilino__usuario_externo__persona')
+                                        .filter(movimiento__propiedad__in=_propiedades(usuario, propiedad),
+                                                movimiento__estado__nombre_estado='Activo',
+                                                movimiento__descripcion_movimiento__contains='[reembolso_pendiente=').order_by('-fecha_pago'))
+        disponibles = [p.pk for p in self.fields['pago'].queryset if servicios.pendiente_devolucion(p) > 0]
+        self.fields['pago'].queryset = self.fields['pago'].queryset.filter(pk__in=disponibles)
+        self.fields['pago'].label_from_instance = lambda p: (
+            f'{p.numero_recibo} — {p.contrato_arrendamiento.inquilino.usuario_externo} — {p.fecha_pago} — {p.importe_pagado}')
+
+
+class FormularioAnulacion(forms.Form):
+    motivo = forms.CharField(label='Motivo de la anulación', max_length=250, widget=forms.Textarea(attrs={'rows': 3}))
+    confirmar = forms.BooleanField(label='Confirmo que deseo anular este movimiento y excluirlo de los totales.')
+
+
+class FormularioReactivacion(forms.Form):
+    motivo = forms.CharField(label='Motivo de la reactivación', max_length=250, widget=forms.Textarea(attrs={'rows': 3}))
+    confirmar = forms.BooleanField(label='Confirmo que deseo volver a incluir este movimiento en los totales.')
+
+
+class FormularioCategoria(forms.Form):
+    entidad = forms.ChoiceField(label='Tipo', choices=[('EGRESO', 'Egreso'), ('INGRESO', 'Ingreso'), ('INVENTARIO', 'Inventario (tipo de bien)')])
+    nombre = forms.CharField(label='Nombre de la categoría', max_length=80)
+    descripcion = forms.CharField(label='Descripción (opcional)', max_length=200, required=False)
+
+    def clean(self):
+        d = super().clean()
+        if d.get('nombre') and d.get('entidad') and Categoria.objects.filter(
+                entidad_categoria=d['entidad'], nombre_categoria__iexact=d['nombre'].strip()).exists():
+            raise forms.ValidationError('Ya existe una categoría con ese nombre en ese tipo.')
+        return d
+
+
+class FormularioCategoriaEdicion(forms.Form):
+    """Renombra una categoría. El tipo no se cambia para no descuadrar los movimientos o ítems que ya la usan."""
+    nombre = forms.CharField(label='Nombre de la categoría', max_length=80)
+    descripcion = forms.CharField(label='Descripción (opcional)', max_length=200, required=False)
+
+    def __init__(self, *args, categoria, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.categoria = categoria
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if Categoria.objects.filter(entidad_categoria=self.categoria.entidad_categoria, nombre_categoria__iexact=nombre
+                                    ).exclude(pk=self.categoria.pk).exists():
+            raise forms.ValidationError('Ya existe otra categoría con ese nombre en ese tipo.')
+        return nombre
+
+
+class FormularioSubida(forms.Form):
+    archivo = forms.FileField(label='Factura, comprobante o recibo: PDF, foto o captura (PNG, JPG, JPEG, WEBP; máx. 10 MB)')
+
+    def clean_archivo(self):
+        return _validar_comprobante(self.cleaned_data['archivo'])

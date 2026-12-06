@@ -1,0 +1,552 @@
+"""Modelos del SWGI.
+
+Generado a partir del script SQL db/Modelo_Fisico_PostgreSQL_Inmobiliaria.sql (modelo físico de referencia).
+Todos los modelos son managed=False: Django NO crea ni altera estas tablas; el esquema lo crea el script SQL
+(en Docker, al iniciar la base de datos por primera vez). Si se cambia una tabla, se cambia el script y este archivo.
+
+Convención: el campo de clave primaria se llama `id` (columna id_<tabla>); las claves foráneas se llaman como la
+columna sin el prefijo `id_` (p. ej. columna id_rol -> campo `rol`, atributo `rol_id`).
+"""
+import datetime
+from decimal import Decimal
+
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.db import models
+from django.utils import timezone
+
+
+class Rol(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_rol')
+    nombre_roles = models.CharField(max_length=50)
+    descripcion_roles = models.CharField(max_length=200, null=True, blank=True)
+
+    class Meta:
+        db_table = 'roles'
+        managed = False
+
+    def __str__(self):
+        return self.nombre_roles
+
+
+class Persona(models.Model):
+    """Tabla personas: datos de identidad (CI/RUC, correo, nombre, apellido) de usuarios y de personas externas."""
+    id = models.AutoField(primary_key=True, db_column='id_persona')
+    ci_ruc = models.CharField(max_length=20, null=True, blank=True)
+    email = models.CharField(max_length=150, null=True, blank=True)
+    nombre_persona = models.CharField(max_length=100)
+    apellido = models.CharField(max_length=100, null=True, blank=True)
+
+    class Meta:
+        db_table = 'personas'
+        managed = False
+
+    def __str__(self):
+        return f'{self.nombre_persona} {self.apellido or ""}'.strip()
+
+
+class UsuarioManager(BaseUserManager):
+    def create_user(self, email, password=None, nombre_usuario=None, ci_ruc=None, **extra):
+        """Crea la persona (correo, nombre) y el usuario que la referencia. El correo se guarda en minúsculas."""
+        if not email:
+            raise ValueError('El correo es obligatorio')
+        email = self.normalize_email(email).lower()
+        persona = Persona.objects.create(email=email, ci_ruc=ci_ruc or None,
+                                         nombre_persona=nombre_usuario or email.split('@')[0])
+        usuario = self.model(persona=persona, nombre_usuario=persona.nombre_persona, **extra)
+        usuario.set_password(password)
+        usuario.save(using=self._db)
+        return usuario
+
+
+class Usuario(AbstractBaseUser):
+    """Tabla usuarios. La contraseña se guarda como hash de Django en la columna `contrasena`.
+    El correo (con el que se inicia sesión) vive en la tabla personas (relación 1:1)."""
+    id = models.AutoField(primary_key=True, db_column='id_usuario')
+    rol = models.ForeignKey('Rol', db_column='id_rol', on_delete=models.PROTECT, related_name='+')
+    persona = models.OneToOneField('Persona', db_column='id_persona', on_delete=models.PROTECT, related_name='+')
+    nombre_usuario = models.CharField(max_length=100)
+    password = models.CharField(max_length=255, db_column='contrasena')
+    last_login = None  # la tabla no tiene esa columna
+
+    objects = UsuarioManager()
+    USERNAME_FIELD = 'nombre_usuario'  # el inicio de sesión usa el correo mediante apps.nucleo.autenticacion.CorreoBackend
+    REQUIRED_FIELDS = []
+
+    class Meta:
+        db_table = 'usuarios'
+        managed = False
+
+    @property
+    def email_usuario(self):
+        return self.persona.email
+
+    def __str__(self):
+        return self.nombre_usuario
+
+    def get_full_name(self):
+        return self.nombre_usuario
+
+    def get_short_name(self):
+        return self.nombre_usuario
+
+
+
+class AccionAuditoria(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_accion')
+    auditoria = models.ForeignKey('Auditoria', db_column='id_auditoria', on_delete=models.PROTECT, related_name='+')
+    accion = models.CharField(max_length=50)
+
+    class Meta:
+        db_table = 'accion_auditorias'
+        managed = False
+
+    def __str__(self):
+        return f'AccionAuditoria {self.pk}'
+
+
+class AdministradorExterno(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_administrador_externo')
+    # La columna se llama id_usuario_externo en el modelo lógico y referencia a usuarios_externos.id_externo.
+    usuario_externo = models.OneToOneField('UsuarioExterno', db_column='id_usuario_externo', on_delete=models.PROTECT, related_name='+')
+
+    class Meta:
+        db_table = 'administradores_externos'
+        managed = False
+
+    def __str__(self):
+        return str(self.usuario_externo)
+
+
+class Auditoria(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_auditoria')
+    usuario = models.ForeignKey('Usuario', db_column='id_usuario', on_delete=models.PROTECT, related_name='+')
+    descripcion_auditoria = models.TextField(null=True, blank=True)
+    fecha_cambio = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'auditorias'
+        managed = False
+
+    def __str__(self):
+        return f'Auditoria {self.pk}'
+
+
+class Categoria(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_categoria')
+    nombre_categoria = models.CharField(max_length=80)
+    descripcion_categoria = models.CharField(max_length=200, null=True, blank=True)
+    entidad_categoria = models.CharField(max_length=20)
+
+    class Meta:
+        db_table = 'categorias'
+        managed = False
+
+    def __str__(self):
+        return self.nombre_categoria
+
+
+class Comision(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_comision')
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+')
+    informe = models.OneToOneField('InformeMensual', db_column='id_informe', on_delete=models.PROTECT, related_name='+')
+    contrato_administracion = models.ForeignKey('ContratoAdministracion', db_column='id_contrato_administracion', on_delete=models.PROTECT, related_name='+')
+    importe_comision = models.DecimalField(max_digits=14, decimal_places=2)
+    importe_restante = models.DecimalField(max_digits=14, decimal_places=2)
+    porcentaje_aplicado = models.DecimalField(max_digits=5, decimal_places=2)
+
+    class Meta:
+        db_table = 'comisiones'
+        managed = False
+
+    def __str__(self):
+        return f'Comision {self.pk}'
+
+
+class ContratoAdministracion(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_contrato_administracion')
+    contrato = models.OneToOneField('Contrato', db_column='id_contrato', on_delete=models.PROTECT, related_name='+')
+    administrador_externo = models.ForeignKey('AdministradorExterno', db_column='id_administrador_externo', on_delete=models.PROTECT, related_name='+')
+    penalizacion = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    porcentaje_comision = models.DecimalField(max_digits=5, decimal_places=2)
+
+    class Meta:
+        db_table = 'contrato_administracion'
+        managed = False
+
+    def __str__(self):
+        return f'ContratoAdministracion {self.pk}'
+
+
+class ContratoArrendamiento(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_contrato_arrendamiento')
+    contrato = models.OneToOneField('Contrato', db_column='id_contrato', on_delete=models.PROTECT, related_name='+')
+    inquilino = models.ForeignKey('Inquilino', db_column='id_inquilino', on_delete=models.PROTECT, related_name='+')
+    garantia = models.DecimalField(max_digits=14, decimal_places=2)
+    pago_mensual = models.DecimalField(max_digits=14, decimal_places=2)
+    dia_pago = models.SmallIntegerField()
+
+    class Meta:
+        db_table = 'contrato_arrendamiento'
+        managed = False
+
+    def __str__(self):
+        return f'ContratoArrendamiento {self.pk}'
+
+
+class Contrato(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_contrato')
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+')
+    documento = models.ForeignKey('Documento', db_column='id_documento', on_delete=models.PROTECT, related_name='+')
+    contrato_renueva = models.ForeignKey('self', db_column='id_contrato_renueva', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    fecha_firma = models.DateField()
+    fecha_inicio = models.DateField()
+    fecha_fin = models.DateField()
+    dias_alerta = models.IntegerField(null=True, blank=True)
+    renueva = models.BooleanField(default=False)
+    salida_justificada = models.BooleanField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'contratos'
+        managed = False
+
+    def __str__(self):
+        return f'Contrato {self.pk}'
+
+
+class Documento(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_documento')
+    propiedad = models.ForeignKey('Propiedad', db_column='id_propiedad', on_delete=models.PROTECT, related_name='+')
+    fecha_carga = models.DateTimeField(default=timezone.now)
+    ruta = models.CharField(max_length=500)
+    tamano = models.BigIntegerField()
+
+    class Meta:
+        db_table = 'documentos'
+        managed = False
+
+    def __str__(self):
+        return f'Documento {self.pk}'
+
+
+class Estado(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_estado')
+    nombre_estado = models.CharField(max_length=50)
+    entidad_estados = models.CharField(max_length=20)
+    descripcion_estado = models.CharField(max_length=200, null=True, blank=True)
+
+    class Meta:
+        db_table = 'estados'
+        managed = False
+
+    def __str__(self):
+        return self.nombre_estado
+
+
+class FacturaAdministrador(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_factura')
+    administrador_externo = models.ForeignKey('AdministradorExterno', db_column='id_administrador_externo', on_delete=models.PROTECT, related_name='+')
+    documento = models.ForeignKey('Documento', db_column='id_documento', on_delete=models.PROTECT, related_name='+')
+    numero_factura = models.CharField(max_length=50)
+    fecha_emision = models.DateField()
+    importe_facturas = models.DecimalField(max_digits=14, decimal_places=2)
+
+    class Meta:
+        db_table = 'facturas_administrador'
+        managed = False
+
+    def __str__(self):
+        return f'FacturaAdministrador {self.pk}'
+
+
+class HistorialInventario(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_historial_inventario')
+    item = models.ForeignKey('ItemInventario', db_column='id_item', on_delete=models.PROTECT, related_name='+')
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+')
+    usuario = models.ForeignKey('Usuario', db_column='id_usuario', on_delete=models.PROTECT, related_name='+')
+    fecha_cambio = models.DateTimeField(default=timezone.now)
+    observaciones_historial = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'historial_inventario'
+        managed = False
+
+    def __str__(self):
+        return f'HistorialInventario {self.pk}'
+
+
+class InformeMensual(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_informe')
+    plataforma = models.ForeignKey('Plataforma', db_column='id_plataforma', on_delete=models.PROTECT, related_name='+')
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+')
+    periodo = models.ForeignKey('PeriodoMensual', db_column='id_periodo', on_delete=models.PROTECT, related_name='+')
+    administrador_externo = models.ForeignKey('AdministradorExterno', db_column='id_administrador_externo', on_delete=models.PROTECT, related_name='+')
+    documento = models.ForeignKey('Documento', db_column='id_documento', on_delete=models.PROTECT, related_name='+')
+    propiedad = models.ForeignKey('Propiedad', db_column='id_propiedad', on_delete=models.PROTECT, related_name='+')
+    fecha_generacion = models.DateField(default=datetime.date.today)
+    ingresos_brutos = models.DecimalField(max_digits=14, decimal_places=2)
+
+    class Meta:
+        db_table = 'informes_mensuales'
+        managed = False
+
+    def __str__(self):
+        return f'InformeMensual {self.pk}'
+
+
+class Inquilino(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_inquilino')
+    usuario_externo = models.OneToOneField('UsuarioExterno', db_column='id_externo', on_delete=models.PROTECT, related_name='+')
+
+    class Meta:
+        db_table = 'inquilinos'
+        managed = False
+
+    def __str__(self):
+        return str(self.usuario_externo)
+
+
+class ItemInventario(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_item')
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+')
+    propiedad = models.ForeignKey('Propiedad', db_column='id_propiedad', on_delete=models.PROTECT, related_name='+')
+    categoria = models.ForeignKey('Categoria', db_column='id_categoria', on_delete=models.PROTECT, related_name='+')
+    item_remplazo = models.ForeignKey('self', db_column='id_item_remplazo', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    descripcion_item = models.CharField(max_length=250)
+    observaciones_item = models.TextField(null=True, blank=True)
+    cantidad = models.IntegerField()
+    valor_unitario = models.DecimalField(max_digits=14, decimal_places=2)
+    fecha_registro = models.DateField(default=datetime.date.today)
+
+    @property
+    def fecha_incorporacion(self):
+        from .registros import metadatos_item
+        return metadatos_item(self)[0]
+
+    @property
+    def item_origen_id(self):
+        from .registros import metadatos_item
+        return metadatos_item(self)[1]
+
+    class Meta:
+        db_table = 'items_inventario'
+        managed = False
+
+    def __str__(self):
+        return self.descripcion_item
+
+
+class ModalidadRenta(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_modalidad')
+    nombre_modalidad = models.CharField(max_length=50)
+
+    class Meta:
+        db_table = 'modalidad_renta'
+        managed = False
+
+    def __str__(self):
+        return self.nombre_modalidad
+
+
+class MovimientoFinanciero(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_movimiento')
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+')
+    periodo = models.ForeignKey('PeriodoMensual', db_column='id_periodo', on_delete=models.PROTECT, related_name='+')
+    propiedad = models.ForeignKey('Propiedad', db_column='id_propiedad', on_delete=models.PROTECT, related_name='+')
+    categoria = models.ForeignKey('Categoria', db_column='id_categoria', on_delete=models.PROTECT, related_name='+')
+    documento = models.ForeignKey('Documento', db_column='id_documento', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    tipo_movimiento = models.CharField(max_length=10)
+    descripcion_movimiento = models.CharField(max_length=250, null=True, blank=True)
+    fecha_efectiva = models.DateField()
+    fecha_anulacion = models.DateTimeField(null=True, blank=True)
+    motivo_anulacion = models.CharField(max_length=250, null=True, blank=True)
+    monto = models.DecimalField(max_digits=14, decimal_places=2)
+
+    class Meta:
+        db_table = 'movimientos_financieros'
+        managed = False
+
+    def __str__(self):
+        return f'MovimientoFinanciero {self.pk}'
+
+
+class PagoArrendamiento(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_pago_arrendamiento')
+    movimiento = models.OneToOneField('MovimientoFinanciero', db_column='id_movimiento', on_delete=models.PROTECT, related_name='+')
+    contrato_arrendamiento = models.ForeignKey('ContratoArrendamiento', db_column='id_contrato_arrendamiento', on_delete=models.PROTECT, related_name='+')
+    numero_recibo = models.CharField(max_length=30)
+    fecha_pago = models.DateField()
+    importe_pagado = models.DecimalField(max_digits=14, decimal_places=2)
+
+    class Meta:
+        db_table = 'pago_arrendamiento'
+        managed = False
+
+    def __str__(self):
+        return f'PagoArrendamiento {self.pk}'
+
+
+class PagoComision(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_pago_comision')
+    movimiento = models.OneToOneField('MovimientoFinanciero', db_column='id_movimiento', on_delete=models.PROTECT, related_name='+')
+    factura = models.OneToOneField('FacturaAdministrador', db_column='id_factura', on_delete=models.PROTECT, related_name='+')
+    comision = models.OneToOneField('Comision', db_column='id_comision', on_delete=models.PROTECT, related_name='+')
+    fecha_desembolso = models.DateField()
+    importe_pago = models.DecimalField(max_digits=14, decimal_places=2)
+
+    class Meta:
+        db_table = 'pago_comision'
+        managed = False
+
+    def __str__(self):
+        return f'PagoComision {self.pk}'
+
+
+class PeriodoMensual(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_periodo')
+    anio = models.SmallIntegerField()
+    mes = models.SmallIntegerField()
+    fecha_cierre = models.DateField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'periodos_mensuales'
+        managed = False
+
+    def __str__(self):
+        return f'{self.anio}-{self.mes:02d}'
+
+
+class Plataforma(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_plataforma')
+    nombre_plataforma = models.CharField(max_length=80)
+
+    class Meta:
+        db_table = 'plataformas'
+        managed = False
+
+    def __str__(self):
+        return self.nombre_plataforma
+
+
+class PropiedadModalidadRenta(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_propiedad_modalidad')
+    modalidad = models.ForeignKey('ModalidadRenta', db_column='id_modalidad', on_delete=models.PROTECT, related_name='+')
+    propiedad = models.ForeignKey('Propiedad', db_column='id_propiedad', on_delete=models.PROTECT, related_name='+')
+    fecha_inicio = models.DateField()
+    fecha_fin = models.DateField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'propiedad_modalidad_renta'
+        managed = False
+
+    def __str__(self):
+        return f'PropiedadModalidadRenta {self.pk}'
+
+
+class Propiedad(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_propiedad')
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+')
+    tipo_inmueble = models.ForeignKey('TipoInmueble', db_column='id_tipo_inmueble', on_delete=models.PROTECT, related_name='+')
+    usuario = models.ForeignKey('Usuario', db_column='id_usuario', on_delete=models.PROTECT, related_name='+')
+    nombre_propiedad = models.CharField(max_length=120)
+    descripcion_propiedad = models.TextField(null=True, blank=True)
+    provincia = models.CharField(max_length=80, null=True, blank=True)
+    ciudad = models.CharField(max_length=80, null=True, blank=True)
+    parroquia = models.CharField(max_length=80, null=True, blank=True)
+    calle_principal = models.CharField(max_length=120, null=True, blank=True)
+    calle_secundaria = models.CharField(max_length=120, null=True, blank=True)
+    direccion = models.CharField(max_length=250, null=True, blank=True)
+
+    class Meta:
+        db_table = 'propiedades'
+        managed = False
+
+    def __str__(self):
+        return self.nombre_propiedad
+
+
+class ResumenMensual(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_resumen')
+    propiedad = models.ForeignKey('Propiedad', db_column='id_propiedad', on_delete=models.PROTECT, related_name='+')
+    periodo = models.ForeignKey('PeriodoMensual', db_column='id_periodo', on_delete=models.PROTECT, related_name='+')
+    total_ingresos = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0'))
+    total_comisiones = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0'))
+    total_egresos = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0'))
+    utilidad_neta = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0'))
+    ingresos_saldos = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0'))
+    fecha_generacion = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'resumenes_mensuales'
+        managed = False
+
+    def __str__(self):
+        return f'ResumenMensual {self.pk}'
+
+
+class SaldoFavor(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_saldo')
+    pago_arrendamiento = models.OneToOneField('PagoArrendamiento', db_column='id_pago_arrendamiento', on_delete=models.PROTECT, related_name='+')
+    importe_favor = models.DecimalField(max_digits=14, decimal_places=2)
+    importe_aplicado = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0'))
+
+    class Meta:
+        db_table = 'saldos_favor'
+        managed = False
+
+    def __str__(self):
+        return f'SaldoFavor {self.pk}'
+
+
+class TelefonoUsuarioExterno(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_telefono')
+    persona = models.ForeignKey('Persona', db_column='id_persona', on_delete=models.PROTECT, related_name='+')
+    telefono = models.CharField(max_length=20)
+
+    class Meta:
+        db_table = 'telefonos_usuarios_externos'
+        managed = False
+
+    def __str__(self):
+        return f'TelefonoUsuarioExterno {self.pk}'
+
+
+class TipoInmueble(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_tipo_inmueble')
+    nombre_tipo = models.CharField(max_length=50)
+    descripcion_inmueble = models.CharField(max_length=200, null=True, blank=True)
+
+    class Meta:
+        db_table = 'tipos_inmueble'
+        managed = False
+
+    def __str__(self):
+        return self.nombre_tipo
+
+
+class UsuarioExterno(models.Model):
+    """Persona externa (inquilino o administrador externo). Sus datos de identidad están en `persona` (1:1)."""
+    id = models.AutoField(primary_key=True, db_column='id_externo')
+    persona = models.OneToOneField('Persona', db_column='id_persona', on_delete=models.PROTECT, related_name='+')
+
+    class Meta:
+        db_table = 'usuarios_externos'
+        managed = False
+
+    def __str__(self):
+        return str(self.persona)
+
+
+class Visita(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_visita')
+    usuario = models.ForeignKey('Usuario', db_column='id_usuario', on_delete=models.PROTECT, related_name='+')
+    propiedad = models.ForeignKey('Propiedad', db_column='id_propiedad', on_delete=models.PROTECT, related_name='+')
+    fecha_visita = models.DateField()
+    observaciones_visitas = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'visitas'
+        managed = False
+
+    def __str__(self):
+        return f'Visita {self.pk}'
+

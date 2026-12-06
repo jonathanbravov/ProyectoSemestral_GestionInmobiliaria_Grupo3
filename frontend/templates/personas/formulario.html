@@ -1,0 +1,10 @@
+{% extends 'nucleo/base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">{{ titulo }}</h1>
+<p class="text-secondary">Los datos personales se guardan una sola vez. Marque el tipo que corresponde.</p>
+<form method="post" novalidate class="swgi-form">{% csrf_token %}
+  {% include 'nucleo/_campos.html' %}
+  <button class="btn btn-primary">Guardar</button> <a class="btn btn-link" href="{{ volver_url }}">Regresar</a>
+</form>
+{% endblock %}

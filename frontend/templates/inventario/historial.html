@@ -1,0 +1,10 @@
+{% extends 'nucleo/base.html' %}
+{% block titulo %}Historial del ítem{% endblock %}
+{% block contenido %}
+<p>Registro: {{ item.fecha_registro|date:'d/m/Y' }} · Incorporación: {{ item.fecha_incorporacion|date:'d/m/Y' }}</p>
+{% if item.item_origen_id %}<p><a href="{% url 'inventario:historial' item.item_origen_id %}">Consultar el lote original</a></p>{% endif %}
+<h1 class="h3 mb-1">Historial: {{ item.descripcion_item }}</h1>
+<p class="text-secondary"><a href="{% url 'inventario:propiedad' item.propiedad_id %}">Regresar al inventario de {{ item.propiedad }}</a></p>
+<table class="table bg-white"><thead><tr><th>Fecha</th><th>Estado</th><th>Usuario</th><th>Observaciones</th></tr></thead><tbody>
+{% for c in cambios %}<tr><td>{{ c.fecha_cambio|date:'d/m/Y H:i' }}</td><td>{{ c.estado }}</td><td>{{ c.usuario }}</td><td>{{ c.observaciones_historial|default:'' }}</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

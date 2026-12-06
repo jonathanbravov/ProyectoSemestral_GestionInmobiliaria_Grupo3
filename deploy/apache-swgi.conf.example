@@ -1,0 +1,14 @@
+# Ejemplo para Apache2 (activar mod_proxy, mod_proxy_http, mod_headers y mod_ssl). Apache sigue en 80/443 (RNF-11)
+# y solo reenvía a 127.0.0.1:8080, donde escucha el contenedor frontend.
+<VirtualHost *:443>
+    ServerName swgi.midominio.com
+    SSLEngine on
+    SSLCertificateFile    /etc/letsencrypt/live/swgi.midominio.com/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/swgi.midominio.com/privkey.pem
+
+    LimitRequestBody 12582912
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+    ProxyPass        / http://127.0.0.1:8080/
+    ProxyPassReverse / http://127.0.0.1:8080/
+</VirtualHost>

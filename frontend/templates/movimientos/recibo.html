@@ -1,0 +1,22 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Recibo {{ pago.numero_recibo }}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Recibo {{ pago.numero_recibo }}</h1>
+<div class="card mb-3" style="max-width:640px"><dl class="row m-0 p-3">
+  <dt class="col-6">Propiedad</dt><dd class="col-6">{{ pago.movimiento.propiedad }}</dd>
+  <dt class="col-6">Inquilino</dt><dd class="col-6">{{ pago.contrato_arrendamiento.inquilino.usuario_externo }}</dd>
+  <dt class="col-6">Fecha de pago</dt><dd class="col-6">{{ pago.fecha_pago|date:'d/m/Y' }}</dd>
+  <dt class="col-6">Canon</dt><dd class="col-6">{{ pago.contrato_arrendamiento.pago_mensual|dinero }}</dd>
+  <dt class="col-6">Importe recibido</dt><dd class="col-6">{{ pago.importe_pagado|dinero }}</dd>
+  <dt class="col-6">Saldo a favor aplicado</dt><dd class="col-6">{{ aplicado|dinero }}</dd>
+  <dt class="col-6">Excedente guardado como saldo a favor</dt><dd class="col-6">{% if saldo %}{{ saldo.importe_favor|dinero }}{% else %}$ 0.00{% endif %}</dd>
+  {% if importe_devolucion %}
+  <dt class="col-6">Excedente asignado a devolución</dt><dd class="col-6">{{ importe_devolucion|dinero }}</dd>
+  <dt class="col-6">Pendiente de devolver</dt><dd class="col-6">{{ pendiente_devolucion|dinero }}</dd>
+  {% endif %}
+  <dt class="col-6">Pendiente del canon</dt><dd class="col-6">{{ pendiente|dinero }}</dd>
+</dl></div>
+<a class="btn btn-primary" href="?pdf=1" target="_blank">Ver / imprimir PDF</a>
+<a class="btn btn-link" href="{% url 'movimientos:lista' %}{{ consulta_flujo|default:'?' }}{% if consulta_flujo %}&amp;{% endif %}{{ consulta_periodo }}">Volver</a>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Movimientos financieros{% endblock %}
+{% block contenido %}
+{% if propiedad_flujo %}<a class="btn btn-outline-secondary mb-3" href="{% url 'propiedades:ficha' propiedad_flujo.pk %}">Regresar a la ficha</a>{% endif %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><div><h1 class="h3 mb-1">Movimientos financieros</h1><p class="swgi-sub mb-0">Ingresos, egresos y pagos de arrendamiento.</p></div>
+  {% if perm.movimientos_registrar %}<a class="btn btn-primary" href="{% url 'movimientos:nuevo' %}{{ consulta_flujo }}">+ Registrar movimiento</a>{% endif %}</div>
+{% include 'movimientos/_tabs.html' with activa='movimientos' %}
+<form class="row g-2 mb-3" method="get">{% if propiedad_flujo %}<input type="hidden" name="desde_propiedad" value="{{ propiedad_flujo.pk }}">{% endif %}
+  <div class="col-auto"><select {% if propiedad_flujo %}disabled{% endif %} name="propiedad" class="form-select"><option value="">Todas las propiedades</option>
+    {% for p in propiedades %}<option value="{{ p.pk }}" {% if f_prop == p.pk|stringformat:'s' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><select name="mes" class="form-select">{% for m in meses %}<option value="{{ m }}" {% if m == mes %}selected{% endif %}>{{ m|stringformat:'02d' }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><select name="anio" class="form-select">{% for a in anios %}<option value="{{ a }}" {% if a == anio %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><select name="tipo" class="form-select"><option value="">Ingresos y egresos</option>
+    <option value="INGRESO" {% if f_tipo == 'INGRESO' %}selected{% endif %}>Solo ingresos</option><option value="EGRESO" {% if f_tipo == 'EGRESO' %}selected{% endif %}>Solo egresos</option></select></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Consultar</button></div>
+</form>
+{% if cerrado %}<div class="alert alert-secondary">El período {{ anio }}-{{ mes|stringformat:'02d' }} está cerrado: no admite nuevos movimientos ni anulaciones.</div>{% endif %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card swgi-kpi"><div class="card-body"><div class="small text-secondary">Ingresos</div><div class="fs-4">{{ ingresos|dinero }}</div></div></div></div>
+  <div class="col-md-4"><div class="card swgi-kpi"><div class="card-body"><div class="small text-secondary">Egresos</div><div class="fs-4">{{ egresos|dinero }}</div></div></div></div>
+  <div class="col-md-4"><div class="card swgi-kpi"><div class="card-body"><div class="small text-secondary">Diferencia</div><div class="fs-4">{{ balance|dinero }}</div></div></div></div>
+</div>
+<table class="table table-hover bg-white"><thead><tr><th>Fecha</th><th>Propiedad</th><th>Tipo</th><th>Categoría</th><th>Descripción</th><th>Documento</th><th class="text-end">Importe</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for m in movs %}<tr class="{% if m.estado.nombre_estado == 'Anulado' %}text-decoration-line-through text-secondary{% endif %}">
+  <td>{{ m.fecha_efectiva|date:'d/m/Y' }}</td><td>{{ m.propiedad }}</td><td>{{ m.tipo_movimiento|title }}</td><td>{{ m.categoria }}</td>
+  <td>{{ m.descripcion_movimiento|descripcion_visible }}
+    {% if m.excedente_por_devolver %}<div class="small text-secondary">Excedente por devolver: {{ m.excedente_por_devolver|dinero }}</div>{% endif %}
+    {% if m.saldo_aplicado_visible %}<div class="small text-secondary">Saldo aplicado: {{ m.saldo_aplicado_visible|dinero }}</div>{% endif %}
+  </td>
+  <td class="small">{% if m.documento_id %}{% if perm.documentos_descargar %}<a href="{% url 'documento_descargar' m.documento_id %}">📎 {{ m.documento.ruta|tipo_documento }}</a>{% else %}{{ m.documento.ruta|tipo_documento }}{% endif %}{% else %}<span class="text-secondary">—</span>{% endif %}</td>
+  <td class="text-end">{{ m.monto|dinero }}</td>
+  <td><span class="badge text-bg-{{ m.estado.nombre_estado|clase_estado }}">{{ m.estado }}</span>{% if m.motivo_anulacion %}<div class="small">{{ m.motivo_anulacion }}</div>{% endif %}</td>
+  <td class="text-end">{% if m.pago_recibo_id %}<a class="btn btn-sm btn-outline-primary" href="{% url 'movimientos:recibo' m.pago_recibo_id %}{{ consulta_flujo }}">Ver recibo</a> {% endif %}{% if m.estado.nombre_estado == 'Activo' and perm.movimientos_anular and not cerrado %}<a class="btn btn-sm btn-outline-danger" href="{% url 'movimientos:anular' m.pk %}{{ consulta_flujo }}">Anular</a>{% elif m.estado.nombre_estado == 'Anulado' and perm.movimientos_anular and not cerrado %}<a class="btn btn-sm btn-outline-primary" href="{% url 'movimientos:reactivar' m.pk %}{{ consulta_flujo }}">Reactivar</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="9" class="text-secondary">No hay movimientos en este período.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}
