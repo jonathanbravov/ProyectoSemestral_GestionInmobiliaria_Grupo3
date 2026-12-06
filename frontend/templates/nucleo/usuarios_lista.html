@@ -1,0 +1,10 @@
+{% extends 'nucleo/base.html' %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3">Usuarios y roles</h1>
+  <a class="btn btn-primary" href="{% url 'usuario_nuevo' %}">Nuevo usuario</a></div>
+<table class="table table-hover bg-white"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody>
+{% for u in usuarios %}<tr><td>{{ u.nombre_usuario }}</td><td>{{ u.email_usuario }}</td><td>{{ u.rol }}</td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'usuario_editar' u.pk %}">Editar</a></td></tr>
+{% endfor %}</tbody></table>
+{% endblock %}

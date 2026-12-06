@@ -1,0 +1,19 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Propiedades{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">Propiedades</h1><p class="swgi-sub mb-0">Registro y consulta de inmuebles.</p></div>
+  {% if perm.propiedades_editar %}<a class="btn btn-primary" href="{% url 'propiedades:crear' %}">+ Nueva propiedad</a>{% endif %}</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><select name="modalidad" class="form-select"><option value="">Todas las modalidades</option>
+    {% for m in modalidades %}<option value="{{ m.pk }}" {% if f_mod == m.pk|stringformat:'s' %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><select name="tipo" class="form-select"><option value="">Todos los tipos</option>
+    {% for t in tipos %}<option value="{{ t.pk }}" {% if f_tipo == t.pk|stringformat:'s' %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filtrar</button> <a class="btn btn-link" href="{% url 'propiedades:lista' %}">Limpiar</a></div>
+</form>
+<table class="table table-hover bg-white"><thead><tr><th>Nombre</th><th>Tipo</th><th>Modalidad actual</th><th>Ciudad</th><th>Estado</th></tr></thead><tbody>
+{% for p in propiedades %}<tr><td><a href="{% url 'propiedades:ficha' p.pk %}">{{ p.nombre_propiedad }}</a></td><td>{{ p.tipo_inmueble }}</td>
+  <td>{{ p.modalidad_actual|default:'—' }}</td><td>{{ p.ciudad|default:'—' }}</td><td><span class="badge text-bg-{{ p.estado.nombre_estado|clase_estado }}">{{ p.estado }}</span></td></tr>
+{% empty %}<tr><td colspan="5" class="text-secondary">No hay propiedades que mostrar.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

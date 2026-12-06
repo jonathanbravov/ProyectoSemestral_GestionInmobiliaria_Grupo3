@@ -1,0 +1,46 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}{{ p.nombre_propiedad }}{% endblock %}
+{% block contenido %}
+<a class="btn btn-outline-secondary mb-3" href="{% url 'propiedades:lista' %}">Regresar a propiedades</a>
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+  <div><h1 class="h3 mb-0">{{ p.nombre_propiedad }}</h1>
+    <span class="text-secondary">{{ p.tipo_inmueble }} · <span class="badge text-bg-{{ p.estado.nombre_estado|clase_estado }}">{{ p.estado }}</span></span></div>
+  <div class="d-flex gap-2 flex-wrap swgi-acciones-ficha">
+    {% if perm.propiedades_editar %}<a class="btn btn-outline-primary" href="{% url 'propiedades:editar' p.pk %}">Editar</a>
+      <a class="btn btn-outline-primary" href="{% url 'propiedades:modalidad' p.pk %}">Modalidad</a>{% endif %}
+    {% if perm.inventario_ver %}<a class="btn btn-outline-primary" href="{% url 'inventario:propiedad' p.pk %}">Inventario</a>{% endif %}
+    {% if perm.movimientos_ver %}<a class="btn btn-outline-primary" href="{% url 'movimientos:lista' %}?desde_propiedad={{ p.pk }}">Movimientos</a>{% endif %}
+    {% if perm.contratos_cargar and vigente.modalidad.nombre_modalidad == 'Tradicional' %}<a class="btn btn-outline-primary" href="{% url 'contratos:crear' 'arrendamiento' %}?propiedad={{ p.pk }}">Añadir contrato</a>{% endif %}
+    {% if perm.contratos_cargar and vigente.modalidad.nombre_modalidad == 'Temporal' %}<a class="btn btn-outline-primary" href="{% url 'contratos:crear' 'administracion' %}?propiedad={{ p.pk }}">Añadir contrato</a>{% endif %}
+    {% if perm.propiedades_editar %}<a class="btn btn-outline-primary" href="{% url 'propiedades:crear' %}">Registrar otra propiedad</a>{% endif %}
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header">Datos principales</div>
+    <dl class="row m-0 p-3">
+      <dt class="col-5">Descripción</dt><dd class="col-7">{{ p.descripcion_propiedad|default:'—' }}</dd>
+      <dt class="col-5">Provincia / ciudad</dt><dd class="col-7">{{ p.provincia|default:'—' }} / {{ p.ciudad|default:'—' }}</dd>
+      <dt class="col-5">Parroquia</dt><dd class="col-7">{{ p.parroquia|default:'—' }}</dd>
+      <dt class="col-5">Calles</dt><dd class="col-7">{{ p.calle_principal|default:'—' }} y {{ p.calle_secundaria|default:'—' }}</dd>
+      <dt class="col-5">Referencia</dt><dd class="col-7">{{ p.direccion|default:'—' }}</dd>
+    </dl></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Modalidad de renta</div><div class="card-body">
+    <p class="mb-1">Vigente: <b>{{ vigente.modalidad|default:'—' }}</b>{% if vigente %} (desde {{ vigente.fecha_inicio|date:'d/m/Y' }}){% endif %}</p>
+    {% if pendiente %}<div class="alert alert-info py-2">Cambio programado a <b>{{ pendiente.modalidad }}</b> desde {{ pendiente.fecha_inicio|date:'d/m/Y' }}.
+      {% if perm.propiedades_editar %}<form method="post" action="{% url 'propiedades:cancelar_cambio' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-link p-0">Cancelar cambio</button></form>{% endif %}</div>{% endif %}
+    <table class="table table-sm mb-0"><thead><tr><th>Modalidad</th><th>Desde</th><th>Hasta</th></tr></thead><tbody>
+    {% for h in historial %}<tr><td>{{ h.modalidad }}</td><td>{{ h.fecha_inicio|date:'d/m/Y' }}</td><td>{{ h.fecha_fin|date:'d/m/Y'|default:'vigente' }}</td></tr>{% endfor %}</tbody></table>
+  </div></div></div>
+  <div class="col-12"><div class="card"><div class="card-header">Contratos</div>
+    <table class="table table-sm mb-0"><thead><tr><th>Tipo</th><th>Con</th><th>Inicio</th><th>Fin</th><th>Estado</th><th></th></tr></thead><tbody>
+    {% for c in contratos_arr %}<tr><td>Arrendamiento</td><td>{{ c.inquilino.usuario_externo }}</td><td>{{ c.contrato.fecha_inicio|date:'d/m/Y' }}</td><td>{{ c.contrato.fecha_fin|date:'d/m/Y' }}</td>
+      <td><span class="badge text-bg-{{ c.contrato.estado.nombre_estado|clase_estado }}">{{ c.contrato.estado }}</span></td>
+      <td>{% if perm.contratos_ver %}<a href="{% url 'contratos:detalle' c.contrato_id %}">Ver</a>{% endif %}</td></tr>{% endfor %}
+    {% for c in contratos_adm %}<tr><td>Administración</td><td>{{ c.administrador_externo.usuario_externo }} ({{ c.porcentaje_comision|floatformat:0 }} %)</td><td>{{ c.contrato.fecha_inicio|date:'d/m/Y' }}</td><td>{{ c.contrato.fecha_fin|date:'d/m/Y' }}</td>
+      <td><span class="badge text-bg-{{ c.contrato.estado.nombre_estado|clase_estado }}">{{ c.contrato.estado }}</span></td>
+      <td>{% if perm.contratos_ver %}<a href="{% url 'contratos:detalle' c.contrato_id %}">Ver</a>{% endif %}</td></tr>{% endfor %}
+    {% if not contratos_arr and not contratos_adm %}<tr><td colspan="6" class="text-secondary">Sin contratos registrados.</td></tr>{% endif %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

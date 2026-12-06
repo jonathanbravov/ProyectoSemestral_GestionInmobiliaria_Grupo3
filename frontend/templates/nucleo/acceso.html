@@ -1,0 +1,16 @@
+{% extends 'nucleo/base_acceso.html' %}
+{% load swgi_extras %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<h1>Iniciar sesión</h1>
+<p class="swgi-acceso-sub">Accede con tu correo y contraseña.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% for campo in form %}
+    <div class="mb-3"><label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {{ campo|campo_css }}
+      {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>
+  {% endfor %}
+  <button class="btn btn-primary px-4">Ingresar</button>
+</form>
+{% if registro_abierto %}<p class="swgi-acceso-nota mt-4">¿No tienes cuenta? <a href="{% url 'registro' %}">Crear una cuenta</a></p>{% endif %}
+{% endblock %}

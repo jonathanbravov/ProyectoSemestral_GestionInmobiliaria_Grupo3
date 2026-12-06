@@ -1,0 +1,52 @@
+{% extends 'nucleo/base.html' %}{% load static %}
+{% load swgi_extras %}
+{% block titulo %}Rentabilidad mensual{% endblock %}
+{% block contenido %}
+<h1>Rentabilidad mensual</h1>
+<p class="swgi-sub">Consulta de indicadores{% if ver_finanzas %} y cierre por período{% endif %}.</p>
+{% if ver_finanzas %}
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador"><div class="etiqueta">Ingresos brutos</div><div class="valor">{{ tot.ingresos|dinero }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador"><div class="etiqueta">Egresos</div><div class="valor">{{ tot.egresos|dinero }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador"><div class="etiqueta">Comisiones</div><div class="valor">{{ tot.comision|dinero }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador"><div class="etiqueta">Utilidad neta</div><div class="valor">{{ tot.utilidad|dinero }}</div></div></div>
+</div>
+<div class="swgi-tarjeta">
+  <form method="get" class="swgi-filtros">
+    <div><label class="form-label" for="periodo">Período</label>
+      <select class="form-select" id="periodo" name="periodo">{% for p in periodos %}<option value="{{ p.valor }}" {% if p.valor == periodo_valor %}selected{% endif %}>{{ p.texto }}</option>{% endfor %}</select></div>
+    <div><label class="form-label" for="propiedad">Propiedad</label>
+      <select class="form-select" id="propiedad" name="propiedad"><option value="">Todas las propiedades</option>
+        {% for p in propiedades %}<option value="{{ p.pk }}" {% if p.pk == propiedad_valor %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    <div><button class="btn btn-primary px-4">Consultar</button></div>
+  </form>
+  <h2>Ingresos y egresos por propiedad</h2>
+  {% if grafico.etiquetas %}
+  <div class="swgi-grafico" style="height: {{ altura_grafico }}px"><canvas id="graf" role="img" aria-label="Ingresos y egresos por propiedad en {{ periodo_texto }}"></canvas></div>
+  {{ grafico|json_script:"datos-grafico" }}
+  <div class="swgi-leyenda">Verde: ingresos · Gris: egresos · {{ periodo_texto }}</div>
+  {% else %}
+  <p class="text-secondary">No hay movimientos registrados en {{ periodo_texto }}{% if propiedad_valor %} para la propiedad seleccionada{% endif %}.</p>
+  {% endif %}
+</div>
+<div class="swgi-tarjeta">
+  {% if cerrado %}<div class="swgi-banner cerrado">Período cerrado{% if fecha_cierre %} el {{ fecha_cierre|date:'d/m/Y' }}{% endif %} · No admite nuevos movimientos ni anulaciones.</div>
+  {% else %}<div class="swgi-banner">Período abierto · {{ periodo_texto }}</div>{% endif %}
+</div>
+{% else %}
+<div class="swgi-tarjeta"><div class="swgi-banner cerrado">Su rol no incluye indicadores financieros. Use el menú para gestionar usuarios y roles.</div></div>
+{% endif %}
+{% if alertas %}
+<div class="swgi-tarjeta"><h2>Contratos próximos a vencer</h2>
+{% for c in alertas %}<div class="swgi-alerta-item">
+  <span>{{ c.documento.propiedad }} — contrato {{ c.pk }}, vence el {{ c.fecha_fin|date:'d/m/Y' }}</span>
+  <span class="badge text-bg-warning">{{ c.faltan }} día{{ c.faltan|pluralize }}</span></div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if grafico.etiquetas %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/rentabilidad.js' %}"></script>
+{% endif %}
+{% endblock %}
