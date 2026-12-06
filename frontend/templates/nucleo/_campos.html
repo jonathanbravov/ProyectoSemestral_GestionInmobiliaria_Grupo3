@@ -1,0 +1,24 @@
+{% load swgi_extras %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+{% for campo in form %}
+  <div class="mb-3">
+    {% if campo.is_hidden %}
+      {{ campo }}
+      {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    {% elif campo.field.widget.input_type == 'radio' %}
+      <fieldset class="swgi-opciones">
+        <legend class="form-label">{{ campo.label }}{% if campo.field.required %} *{% endif %}</legend>
+        {% for opcion in campo %}
+          <div class="form-check">{{ opcion.tag }} <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label></div>
+        {% endfor %}
+      </fieldset>
+    {% elif campo.field.widget.input_type == 'checkbox' %}
+      <div class="form-check">{{ campo|campo_css }} <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label></div>
+    {% else %}
+      <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} *{% endif %}</label>
+      {{ campo|campo_css }}
+    {% endif %}
+    {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+{% endfor %}

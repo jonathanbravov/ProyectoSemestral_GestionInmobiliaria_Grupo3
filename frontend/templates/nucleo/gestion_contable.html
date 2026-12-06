@@ -1,0 +1,20 @@
+{% extends 'nucleo/base.html' %}
+{% block titulo %}Gestión contable{% endblock %}
+{% block contenido %}
+<a class="btn btn-outline-secondary mb-3" href="{% url 'inicio' %}">Regresar</a>
+{% if form %}
+<h1 class="h3">Acceso de contadores</h1>
+<form method="post" class="card card-body mb-3">{% csrf_token %}{% include 'nucleo/_campos.html' %}<button class="btn btn-primary align-self-start">Autorizar acceso</button></form>
+{% for vinculo in vinculos %}
+<div class="card card-body mb-2 d-flex flex-row justify-content-between gap-2"><span>{{ vinculo.contador }} · {{ vinculo.contador.email_usuario }}</span>
+<form method="post" action="{% url 'revocar_contador' vinculo.pk %}">{% csrf_token %}<button class="btn btn-outline-danger">Revocar acceso</button></form></div>
+{% empty %}<p>Todavía no hay contadores autorizados.</p>{% endfor %}
+{% else %}
+<h1 class="h3">Elegir propietario</h1>
+{% for propietario in opciones %}
+<form method="post" action="{% url 'seleccionar_propietario' propietario.pk %}" class="card card-body mb-2 d-flex flex-row justify-content-between gap-2">
+  {% csrf_token %}<span>{{ propietario }} · {{ propietario.email_usuario }}</span><button class="btn btn-primary">Gestionar</button>
+</form>
+{% empty %}<p>Pide a un propietario que autorice tu correo desde su cuenta.</p>{% endfor %}
+{% endif %}
+{% endblock %}
