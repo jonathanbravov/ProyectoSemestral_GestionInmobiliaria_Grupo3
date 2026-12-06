@@ -1,0 +1,59 @@
+# SWGI — 3 contenedores (DADS/DD-01): frontend (Nginx), backend (Django + Gunicorn) y db (PostgreSQL 17).
+# Solo el frontend publica un puerto, y únicamente en 127.0.0.1:8080: Apache2 (80/443) queda intacto (RNF-11)
+# y reenvía a este puerto (ver deploy/apache-swgi.conf.example).
+# Presupuesto de memoria (RNF): 300 + 300 + 64 = 664 MB (< 700 MB).
+name: swgi
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-inmobiliaria}
+      POSTGRES_USER: ${DB_USER:-swgi}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en el archivo .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # El script SQL solo se ejecuta la PRIMERA vez (cuando el volumen pgdata está vacío).
+      - ./db/Modelo_Fisico_PostgreSQL_Inmobiliaria.sql:/docker-entrypoint-initdb.d/01_modelo_fisico.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 300m
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30", "-c", "work_mem=4MB"]
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-inmobiliaria}
+      DB_USER: ${DB_USER:-swgi}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DOCUMENTOS_DIR: /data/documentos
+    volumes:
+      - documentos:/data/documentos       # volumen persistente de PDF/comprobantes, fuera de la base de datos
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 300m
+
+  frontend:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+    mem_limit: 64m
+
+volumes:
+  pgdata:
+  documentos:
