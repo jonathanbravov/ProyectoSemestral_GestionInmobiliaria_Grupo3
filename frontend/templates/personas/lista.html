@@ -1,0 +1,29 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Inquilinos y administradores{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><div><h1 class="h3 mb-1">Contratos</h1>
+  <p class="swgi-sub mb-0">Inquilinos y administradores externos: personas con las que se firman contratos. Una persona puede tener los dos tipos.</p></div>
+  {% if perm.personas_editar %}<a class="btn btn-primary" href="{% url 'personas:nueva' %}">+ Nuevo inquilino / administrador</a>{% endif %}</div>
+{% include 'contratos/_tabs.html' with activa='personas' %}
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><select name="tipo" class="form-select">{% for v, t in filtros %}<option value="{{ v }}" {% if tipo == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por nombre, cédula/RUC o correo"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filtrar</button></div>
+</form>
+<table class="table table-hover bg-white"><thead><tr><th>Persona</th><th>Tipo</th><th>Contacto</th><th>Propiedades (contrato vigente)</th><th class="text-end">Saldo a favor</th><th></th></tr></thead><tbody>
+{% for f in filas %}<tr>
+  <td>{{ f }}<div class="small text-secondary">{{ f.persona.ci_ruc|default:'' }}</div></td>
+  <td>{% if f.es_inquilino %}<span class="badge text-bg-primary">Inquilino</span> {% endif %}{% if f.es_administrador %}<span class="badge text-bg-info">Administrador externo</span>{% endif %}
+      {% if not f.es_inquilino and not f.es_administrador %}<span class="text-secondary">Sin tipo</span>{% endif %}</td>
+  <td class="small">{{ f.persona.email|default:'—' }}<div class="text-secondary">{{ f.telefonos|default:'' }}</div></td>
+  <td class="small">{% if f.como_inquilino %}<div>Arrienda: {% for p in f.como_inquilino %}<a href="{% url 'propiedades:ficha' p.pk %}">{{ p }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+      {% if f.como_administrador %}<div>Administra: {% for p in f.como_administrador %}<a href="{% url 'propiedades:ficha' p.pk %}">{{ p }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+      {% if not f.como_inquilino and not f.como_administrador %}<span class="text-secondary">—</span>{% endif %}</td>
+  <td class="text-end small">{% if f.saldo_inquilino is not None %}<div>Inquilino: {{ f.saldo_inquilino|dinero }}</div>{% endif %}
+      {% if f.saldo_administrador is not None and 'liquidaciones' in mods %}<div>Administrador: {{ f.saldo_administrador|dinero }}
+        {% if f.saldo_administrador < 0 %}<div class="text-secondary">(se le debe)</div>{% endif %}</div>{% endif %}</td>
+  <td class="text-end">{% if perm.personas_editar %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'personas:editar' f.pk %}">Editar</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-secondary">No hay personas que coincidan.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

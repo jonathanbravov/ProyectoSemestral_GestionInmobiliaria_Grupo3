@@ -1,0 +1,37 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Contrato {{ c.pk }}{% endblock %}
+{% block contenido %}
+<a class="btn btn-outline-secondary mb-3" href="{% url 'propiedades:ficha' c.documento.propiedad_id %}">Regresar a la ficha</a>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div><h1 class="h3 mb-0">Contrato de {% if arr %}arrendamiento{% else %}administración{% endif %} N.º {{ c.pk }}</h1>
+    <span class="text-secondary"><a href="{% url 'propiedades:ficha' c.documento.propiedad_id %}">{{ c.documento.propiedad }}</a> ·
+    <span class="badge text-bg-{{ c.estado.nombre_estado|clase_estado }}">{{ c.estado }}</span></span></div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if perm.documentos_descargar %}<a class="btn btn-outline-primary" href="{% url 'documento_descargar' c.documento_id %}">Descargar PDF</a>{% endif %}
+    {% if perm.contratos_cargar and puede_renovar %}<a class="btn btn-outline-primary" href="{% url 'contratos:renovar' c.pk %}">Renovar o modificar condiciones</a>{% endif %}
+  </div>
+</div>
+{% if alerta %}<div class="alert alert-warning">Este contrato vence en {{ faltan }} día{{ faltan|pluralize }}.</div>{% endif %}
+<div class="card mb-3"><dl class="row m-0 p-3">
+  <dt class="col-sm-4">Fecha de firma</dt><dd class="col-sm-8">{{ c.fecha_firma|date:'d/m/Y' }}</dd>
+  <dt class="col-sm-4">Vigencia</dt><dd class="col-sm-8">{{ c.fecha_inicio|date:'d/m/Y' }} → {{ c.fecha_fin|date:'d/m/Y' }}</dd>
+  <dt class="col-sm-4">Alerta de vencimiento</dt><dd class="col-sm-8">{% if c.dias_alerta %}{{ c.dias_alerta }} días antes{% else %}No definida{% endif %}</dd>
+  {% if arr %}
+  <dt class="col-sm-4">Inquilino</dt><dd class="col-sm-8">{{ arr.inquilino.usuario_externo }}</dd>
+  <dt class="col-sm-4">Canon mensual</dt><dd class="col-sm-8">{{ arr.pago_mensual|dinero }} (día de pago: {{ arr.dia_pago }})</dd>
+  <dt class="col-sm-4">Garantía</dt><dd class="col-sm-8">{{ arr.garantia|dinero }}</dd>
+  {% endif %}
+  {% if adm %}
+  <dt class="col-sm-4">Administrador externo</dt><dd class="col-sm-8">{{ adm.administrador_externo.usuario_externo }}</dd>
+  <dt class="col-sm-4">Comisión</dt><dd class="col-sm-8">{{ adm.porcentaje_comision|floatformat:0 }} %</dd>
+  <dt class="col-sm-4">Penalización pactada</dt><dd class="col-sm-8">{% if adm.penalizacion != None %}{{ adm.penalizacion|dinero }}{% else %}—{% endif %}</dd>
+  {% if c.salida_justificada != None %}<dt class="col-sm-4">Terminación anticipada</dt><dd class="col-sm-8">{% if c.salida_justificada %}Con justificación{% else %}Sin justificación{% endif %}</dd>{% endif %}
+  {% endif %}
+</dl></div>
+{% if anteriores or posteriores %}
+<div class="card"><div class="card-header">Historial de renovaciones</div><ul class="list-group list-group-flush">
+  {% for a in anteriores %}<li class="list-group-item">Anterior: <a href="{% url 'contratos:detalle' a.pk %}">contrato {{ a.pk }}</a> ({{ a.fecha_inicio|date:'d/m/Y' }} → {{ a.fecha_fin|date:'d/m/Y' }}, {{ a.estado }})</li>{% endfor %}
+  {% for a in posteriores %}<li class="list-group-item">Renovado por: <a href="{% url 'contratos:detalle' a.pk %}">contrato {{ a.pk }}</a> ({{ a.fecha_inicio|date:'d/m/Y' }} → {{ a.fecha_fin|date:'d/m/Y' }})</li>{% endfor %}
+</ul></div>{% endif %}
+{% endblock %}
