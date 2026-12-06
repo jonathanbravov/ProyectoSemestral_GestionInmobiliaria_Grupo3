@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="DAS03-UC" name="DAS-03 · Casos de uso">
-    <mxGraphModel dx="1872" dy="1194" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="3375" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1400" pageHeight="3375" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -385,7 +385,66 @@
         <mxCell id="e-31-P" edge="1" parent="1" source="actor-4-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-31">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="6VuWqstxZ9nCT7NcC4yX-1" edge="1" parent="1" source="actor-3-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-26">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1175" y="1918" as="sourcePoint" />
+            <mxPoint x="908" y="1807" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6VuWqstxZ9nCT7NcC4yX-2" edge="1" parent="1" source="actor-3-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uc-27">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1363" y="1790" as="sourcePoint" />
+            <mxPoint x="1070" y="1817" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="L1ibcQtqKQQ1ZDQZQ1P7-1" edge="1" parent="1" source="actor-4-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;exitDx=0;exitDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1175" y="2160" as="sourcePoint" />
+            <mxPoint x="908" y="2108" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
+  <diagram id="CR04-e5c03f8a1f" name="DAS-03 · Gestión de categorías (CR-04)">
+  <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1400" pageHeight="740" math="0" shadow="0">
+    <root>
+      <mxCell id="0"/>
+      <mxCell id="1" parent="0"/>
+      <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontColor=#18364D;fontSize=26;fontStyle=1;" value="DAS-03 · Gestión de categorías" vertex="1">
+        <mxGeometry x="35" y="20" width="1330" height="40" as="geometry"/>
+      </mxCell>
+      <mxCell id="subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontColor=#18364D;fontSize=14;" value="SWGI · Grupo 3 · I1 · CR-04 propuesto · ID de caso de uso pendiente de asignar" vertex="1">
+        <mxGeometry x="35" y="63" width="1330" height="27" as="geometry"/>
+      </mxCell>
+      <mxCell id="boundary" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#335A78;strokeWidth=2;fontSize=19;fontStyle=1;align=center;verticalAlign=top;spacingTop=12;fontColor=#17384B;container=0;" value="Sistema Web de Gestión Inmobiliaria (SWGI)" vertex="1">
+        <mxGeometry x="330" y="105" width="740" height="440" as="geometry"/>
+      </mxCell>
+      <mxCell id="module" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#F5F9FC;strokeColor=#B8CBD9;strokeWidth=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=14;fontSize=15;fontStyle=1;fontColor=#234A68;container=0;" value="M5 · Ingresos y egresos / catálogo compartido con M4" vertex="1">
+        <mxGeometry x="350" y="153" width="700" height="370" as="geometry"/>
+      </mxCell>
+      <mxCell id="uc" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;Gestionar categorías&lt;/b&gt;&lt;br&gt;Consultar, crear, editar y eliminar&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;CR-04 · RF-20, RF-31, RNF-14 · HU-14, HU-23&lt;/span&gt;" vertex="1">
+        <mxGeometry x="455" y="250" width="490" height="112" as="geometry"/>
+      </mxCell>
+      <mxCell id="p" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Propietario&lt;br&gt;&lt;b&gt;ST-01&lt;/b&gt;" vertex="1">
+        <mxGeometry x="95" y="210" width="95" height="76" as="geometry"/>
+      </mxCell>
+      <mxCell id="c" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Contador / asistente&lt;br&gt;&lt;b&gt;ST-04&lt;/b&gt;" vertex="1">
+        <mxGeometry x="95" y="370" width="95" height="76" as="geometry"/>
+      </mxCell>
+      <mxCell id="link-p" parent="1" source="p" target="uc" value="" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" edge="1">
+        <mxGeometry relative="1" as="geometry"/>
+      </mxCell>
+      <mxCell id="link-c" parent="1" source="c" target="uc" value="" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" edge="1">
+        <mxGeometry relative="1" as="geometry"/>
+      </mxCell>
+      <mxCell id="restr" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4F8;strokeColor=#B8CBD9;fontFamily=Arial;fontSize=13;fontColor=#17384B;align=left;verticalAlign=middle;spacing=12;" value="&lt;b&gt;Restricciones.&lt;/b&gt; Catálogo de ingresos, egresos e inventario. Solo se editan nombre y descripción de categorías personalizadas; se conserva su tipo. Solo se eliminan categorías no reservadas sin movimientos ni ítems asociados. No incluye desactivación." vertex="1">
+        <mxGeometry x="385" y="395" width="630" height="105" as="geometry"/>
+      </mxCell>
+      <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4F8;strokeColor=#B8CBD9;fontFamily=Arial;fontSize=13;fontColor=#17384B;align=left;verticalAlign=middle;spacing=12;" value="&lt;b&gt;Alcance y permisos.&lt;/b&gt; Vista complementaria del DAS-03; no sustituye los casos existentes. En el código actual, ST-01 y ST-04 acceden con movimientos.ver y modifican con movimientos.registrar. El acceso de ST-05 según el SRS y los permisos definitivos del catálogo quedan pendientes de revisión. CR-04 pendiente de aprobación." vertex="1">
+        <mxGeometry x="35" y="565" width="1330" height="115" as="geometry"/>
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
 </mxfile>
