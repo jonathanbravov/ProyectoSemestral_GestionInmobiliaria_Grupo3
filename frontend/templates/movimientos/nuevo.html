@@ -1,0 +1,43 @@
+{% extends 'nucleo/base.html' %}{% load static %}
+{% block titulo %}Registrar movimiento{% endblock %}
+{% block contenido %}
+<a class="btn btn-outline-secondary mb-3" href="{% url 'movimientos:lista' %}{{ consulta_flujo }}">Regresar a movimientos</a>
+{% if propiedad_flujo %}<p class="text-secondary">Propiedad: <strong>{{ propiedad_flujo }}</strong></p>{% endif %}
+<h1 class="h3 mb-1">Registrar movimiento</h1>
+<p class="swgi-sub">Cargue el documento y el sistema identifica qué es; usted confirma antes de que se registre algo.</p>
+{% if pend %}<div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <span>Tiene un documento sin registrar: <b>{{ pend.nombre }}</b>{% if tipo_leido %} ({{ tipo_leido }}){% endif %}.</span>
+  <span><a class="btn btn-sm btn-primary" href="{% url 'movimientos:registrar' %}{{ consulta_flujo }}">Continuar</a></span></div>{% endif %}
+<div class="card mb-3"><div class="card-body">
+  <h2 class="h5">Tengo un documento (factura, comprobante o recibo)</h2>
+  <p class="text-secondary mb-3">La IA lee el archivo, identifica si es una <b>factura</b>, un <b>comprobante de pago</b> o un <b>recibo</b>, si es un <b>gasto o un ingreso</b>,
+    y sugiere el importe, la fecha y la categoría. Después podrá usarlo como gasto/ingreso, cobro de canon o devolución.</p>
+  <form method="post" enctype="multipart/form-data" novalidate class="swgi-form" id="lectura-documento">{% csrf_token %}
+    {% include 'nucleo/_campos.html' %}
+    <button class="btn btn-primary">Leer documento</button>
+  </form>
+</div></div>
+<h2 class="h6 text-secondary mt-4">O registre sin documento</h2>
+{% url 'movimientos:registrar' as registrar %}
+<div class="row g-3">
+  <div class="col-md-6"><section class="card h-100"><div class="card-body">
+    <h2 class="h5">Ingresos</h2><div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'movimientos:pago_canon' %}{{ consulta_flujo }}">Cobro de canon</a>
+      <a class="btn btn-outline-secondary" href="{{ registrar }}{{ consulta_flujo|default:'?' }}{% if consulta_flujo %}&amp;{% endif %}tipo=INGRESO">Otro ingreso</a>
+    </div></div></section></div>
+  <div class="col-md-6"><section class="card h-100"><div class="card-body">
+    <h2 class="h5">Egresos</h2><div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{{ registrar }}{{ consulta_flujo|default:'?' }}{% if consulta_flujo %}&amp;{% endif %}tipo=EGRESO">Gasto</a>
+      <a class="btn btn-outline-secondary" href="{% url 'movimientos:devolucion' %}{{ consulta_flujo }}">Devolución de pago en exceso</a>
+    </div></div></section></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<dialog id="dialogo-lectura" class="swgi-espera-lectura" aria-labelledby="titulo-lectura">
+  <span class="spinner-border text-primary mb-3" aria-hidden="true"></span>
+  <h2 class="h5" id="titulo-lectura">Leyendo documento</h2>
+  <p id="estado-lectura" class="mb-2" role="status">Enviando el archivo…</p>
+  <p class="small text-secondary mb-0">Al terminar podrás revisar y corregir los datos.</p>
+</dialog>
+<script src="{% static 'js/lectura-documento.js' %}" defer></script>
+{% endblock %}

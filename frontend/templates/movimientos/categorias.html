@@ -1,0 +1,31 @@
+{% extends 'nucleo/base.html' %}
+{% block titulo %}Categorías{% endblock %}
+{% block contenido %}
+{% if propiedad_flujo %}<a class="btn btn-outline-secondary mb-3" href="{% url 'movimientos:lista' %}{{ consulta_flujo }}">Regresar a los movimientos de {{ propiedad_flujo }}</a>{% endif %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><div><h1 class="h3 mb-1">Movimientos financieros</h1>
+  <p class="swgi-sub mb-0">Las categorías ordenan los ingresos, egresos e ítems de inventario.</p></div></div>
+{% include 'movimientos/_tabs.html' with activa='categorias' %}
+<div class="row g-4">
+  <div class="col-lg-8">
+  {% for g in grupos %}
+    <h2 class="h6 text-secondary mb-2">{{ g.titulo }}</h2>
+    <table class="table table-sm bg-white mb-4"><thead><tr><th>Categoría</th><th>Descripción</th><th class="text-end">En uso</th><th></th></tr></thead><tbody>
+    {% for f in g.filas %}<tr>
+      <td>{{ f.c.nombre_categoria }}{% if f.sistema %} <span class="badge text-bg-secondary">Sistema</span>{% endif %}</td>
+      <td class="small text-secondary">{{ f.nota|default:f.c.descripcion_categoria|default:'' }}</td>
+      <td class="text-end">{{ f.usos }}</td>
+      <td><div class="d-flex flex-wrap justify-content-end gap-2">{% if perm.movimientos_registrar and not f.sistema %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'movimientos:categoria_editar' f.c.pk %}{{ consulta_flujo }}">Editar</a>
+        {% if f.eliminable %}<form method="post" action="{% url 'movimientos:categoria_eliminar' f.c.pk %}{{ consulta_flujo }}" class="d-inline">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar la categoría?')">Eliminar</button></form>{% endif %}{% endif %}</div></td></tr>
+    {% empty %}<tr><td colspan="4" class="text-secondary">Todavía no hay categorías de este tipo.</td></tr>{% endfor %}
+    </tbody></table>
+  {% endfor %}
+  </div>
+  {% if perm.movimientos_registrar %}<div class="col-lg-4"><div class="card"><div class="card-body">
+    <h2 class="h6">Nueva categoría</h2>
+    <form method="post" novalidate class="swgi-form">{% csrf_token %}{% include 'nucleo/_campos.html' %}<button class="btn btn-primary">Crear categoría</button></form>
+    <p class="small text-secondary mt-3 mb-0">«En uso» cuenta los movimientos o ítems que la usan. Las categorías en uso o del sistema no se eliminan.</p>
+  </div></div></div>{% endif %}
+</div>
+{% endblock %}
