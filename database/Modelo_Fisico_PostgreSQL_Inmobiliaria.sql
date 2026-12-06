@@ -1,6 +1,10 @@
+-- Este archivo esta en UTF-8. La siguiente linea evita errores de codificacion
+-- con psql en Windows (que usa WIN1252 por defecto). Debe ir antes de cualquier tilde.
+SET client_encoding = 'UTF8';
+
 -- =====================================================================
 --  Sistema Web de Gestión Inmobiliaria — MODELO FÍSICO (PostgreSQL)
---  Basado en: Modelo_Logico_Corregido.drawio (versión 5) y SRS v1.x
+--  Basado en: Modelo_Logico.drawio (versión corregida con la tabla Personas) y SRS v1.x
 --  Probado en PostgreSQL 16; compatible con PostgreSQL 17.
 --
 --  Cómo ejecutarlo (se recomienda una base de datos nueva o vacía;
@@ -22,13 +26,14 @@
 BEGIN;
 
 -- ---------------------------------------------------------------------
--- 0. LIMPIEZA: borra las 31 tablas de este proyecto si ya existen, para que
+-- 0. LIMPIEZA: borra las 32 tablas de este proyecto si ya existen, para que
 --    el script se pueda volver a ejecutar sin el error "la relación ya existe".
 --    ATENCIÓN: elimina también los datos que tengan esas tablas.
 --    No toca ninguna otra tabla de la base.
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS
     roles,
+    personas,
     usuarios,
     tipos_inmueble,
     estados,
@@ -73,16 +78,39 @@ CREATE TABLE roles (
     CONSTRAINT uq_roles_nombre UNIQUE (nombre_roles)
 );
 
+-- Datos de identidad compartidos por los usuarios del sistema y por las
+-- personas externas (inquilinos y administradores externos).
+-- [PROPUESTO] ci_ruc admite NULL porque un usuario del sistema que se registra
+-- no siempre tiene su cédula cargada; para las personas externas la
+-- aplicación la exige. UNIQUE no se rompe con varios NULL en PostgreSQL.
+-- [PROPUESTO] email es UNIQUE (antes lo era usuarios.email_usuario) porque
+-- identifica al usuario al iniciar sesión; admite NULL para personas externas
+-- sin correo.
+CREATE TABLE personas (
+    id_persona     INTEGER GENERATED ALWAYS AS IDENTITY,
+    ci_ruc         VARCHAR(20),             -- en el diagrama: "ci/ruc"
+    email          VARCHAR(150),
+    nombre_persona VARCHAR(100) NOT NULL,
+    apellido       VARCHAR(100),            -- puede ser vacío si es empresa (RUC)
+    CONSTRAINT pk_personas PRIMARY KEY (id_persona),
+    CONSTRAINT uq_personas_ci_ruc UNIQUE (ci_ruc),
+    CONSTRAINT uq_personas_email UNIQUE (email)
+);
+
+-- Datos de la persona (nombre, apellido, correo, CI/RUC): ver tabla personas.
+-- Relación 1:1 usuarios — personas (UNIQUE en la FK). El correo para iniciar
+-- sesión se toma de personas.email.
 CREATE TABLE usuarios (
     id_usuario     INTEGER GENERATED ALWAYS AS IDENTITY,
     id_rol         INTEGER      NOT NULL,
+    id_persona     INTEGER      NOT NULL,
     nombre_usuario VARCHAR(100) NOT NULL,
-    email_usuario  VARCHAR(150) NOT NULL,
     -- Se guarda el HASH de la contraseña (RNF-15), nunca el texto plano.
     contrasena     VARCHAR(255) NOT NULL,
     CONSTRAINT pk_usuarios PRIMARY KEY (id_usuario),
-    CONSTRAINT uq_usuarios_email UNIQUE (email_usuario),
-    CONSTRAINT fk_usuarios_roles FOREIGN KEY (id_rol) REFERENCES roles (id_rol)
+    CONSTRAINT uq_usuarios_persona UNIQUE (id_persona),
+    CONSTRAINT fk_usuarios_roles FOREIGN KEY (id_rol) REFERENCES roles (id_rol),
+    CONSTRAINT fk_usuarios_personas FOREIGN KEY (id_persona) REFERENCES personas (id_persona)
 );
 
 CREATE TABLE tipos_inmueble (
@@ -147,46 +175,51 @@ CREATE TABLE periodos_mensuales (
 );
 
 -- ---------------------------------------------------------------------
--- 2. PERSONAS EXTERNAS (inquilinos y administradores externos)
+-- 2. PERSONAS Y PERSONAS EXTERNAS (inquilinos y administradores externos)
 -- ---------------------------------------------------------------------
 
+-- Persona externa (inquilino o administrador externo). Relación 1:1 con
+-- personas (UNIQUE en la FK): los datos de identidad viven en personas.
 CREATE TABLE usuarios_externos (
-    id_usuario_externo INTEGER GENERATED ALWAYS AS IDENTITY,
-    ci_ruc             VARCHAR(20)  NOT NULL,   -- en el diagrama: "ci/ruc"
-    nombre_externo     VARCHAR(100) NOT NULL,
-    apellido           VARCHAR(100),            -- puede ser vacío si es empresa (RUC)
-    email_externo      VARCHAR(150),
-    CONSTRAINT pk_usuarios_externos PRIMARY KEY (id_usuario_externo),
-    CONSTRAINT uq_usuarios_externos_ci_ruc UNIQUE (ci_ruc)
+    id_externo INTEGER GENERATED ALWAYS AS IDENTITY,
+    id_persona INTEGER NOT NULL,
+    CONSTRAINT pk_usuarios_externos PRIMARY KEY (id_externo),
+    CONSTRAINT uq_usuarios_externos_persona UNIQUE (id_persona),
+    CONSTRAINT fk_usuarios_externos_personas FOREIGN KEY (id_persona)
+        REFERENCES personas (id_persona)
 );
 
+-- Los teléfonos pertenecen a la persona (usuario del sistema o externo).
 CREATE TABLE telefonos_usuarios_externos (
-    id_telefono        INTEGER GENERATED ALWAYS AS IDENTITY,
-    id_usuario_externo INTEGER     NOT NULL,
-    telefono           VARCHAR(20) NOT NULL,
+    id_telefono INTEGER GENERATED ALWAYS AS IDENTITY,
+    id_persona  INTEGER     NOT NULL,
+    telefono    VARCHAR(20) NOT NULL,
     CONSTRAINT pk_telefonos_usuarios_externos PRIMARY KEY (id_telefono),
-    CONSTRAINT uq_telefonos_usuario_telefono UNIQUE (id_usuario_externo, telefono),
-    CONSTRAINT fk_telefonos_usuarios_externos FOREIGN KEY (id_usuario_externo)
-        REFERENCES usuarios_externos (id_usuario_externo)
+    CONSTRAINT uq_telefonos_persona_telefono UNIQUE (id_persona, telefono),
+    CONSTRAINT fk_telefonos_personas FOREIGN KEY (id_persona)
+        REFERENCES personas (id_persona)
 );
 
 -- Relación 1:1 con usuarios_externos (UNIQUE en la FK).
 CREATE TABLE inquilinos (
-    id_inquilino       INTEGER GENERATED ALWAYS AS IDENTITY,
-    id_usuario_externo INTEGER NOT NULL,
+    id_inquilino INTEGER GENERATED ALWAYS AS IDENTITY,
+    id_externo   INTEGER NOT NULL,
     CONSTRAINT pk_inquilinos PRIMARY KEY (id_inquilino),
-    CONSTRAINT uq_inquilinos_usuario_externo UNIQUE (id_usuario_externo),
-    CONSTRAINT fk_inquilinos_usuarios_externos FOREIGN KEY (id_usuario_externo)
-        REFERENCES usuarios_externos (id_usuario_externo)
+    CONSTRAINT uq_inquilinos_externo UNIQUE (id_externo),
+    CONSTRAINT fk_inquilinos_usuarios_externos FOREIGN KEY (id_externo)
+        REFERENCES usuarios_externos (id_externo)
 );
 
+-- Relación 1:1 con usuarios_externos (UNIQUE en la FK). La columna se llama
+-- id_usuario_externo como en el modelo lógico, aunque referencia a
+-- usuarios_externos.id_externo (en inquilinos la misma FK se llama id_externo).
 CREATE TABLE administradores_externos (
     id_administrador_externo INTEGER GENERATED ALWAYS AS IDENTITY,
     id_usuario_externo       INTEGER NOT NULL,
     CONSTRAINT pk_administradores_externos PRIMARY KEY (id_administrador_externo),
     CONSTRAINT uq_administradores_usuario_externo UNIQUE (id_usuario_externo),
     CONSTRAINT fk_administradores_usuarios_externos FOREIGN KEY (id_usuario_externo)
-        REFERENCES usuarios_externos (id_usuario_externo)
+        REFERENCES usuarios_externos (id_externo)
 );
 
 -- ---------------------------------------------------------------------
@@ -264,6 +297,8 @@ CREATE TABLE items_inventario (
     cantidad           INTEGER        NOT NULL,
     valor_unitario     NUMERIC(14,2)  NOT NULL,
     fecha_registro     DATE           NOT NULL DEFAULT CURRENT_DATE,
+    fecha_incorporacion DATE          NOT NULL DEFAULT CURRENT_DATE,
+    id_item_origen     INTEGER REFERENCES items_inventario (id_item),
     CONSTRAINT pk_items_inventario PRIMARY KEY (id_item),
     CONSTRAINT fk_items_estados FOREIGN KEY (id_estado) REFERENCES estados (id_estado),
     CONSTRAINT fk_items_propiedades FOREIGN KEY (id_propiedad) REFERENCES propiedades (id_propiedad),
@@ -633,7 +668,7 @@ INSERT INTO estados (entidad_estados, nombre_estado) VALUES
     ('COMISION',   'Calculada'),
     ('COMISION',   'Pagada');
 
--- Categorías de egreso según RF-20; la de comisión se agrega por RN-19.
+-- Categorías de egreso según RF-20; la de comisión se agrega por RN-19 y la de devolución es de uso del sistema (RF-20).
 INSERT INTO categorias (entidad_categoria, nombre_categoria) VALUES
     ('EGRESO',     'Luz'),
     ('EGRESO',     'Agua potable'),
@@ -641,9 +676,12 @@ INSERT INTO categorias (entidad_categoria, nombre_categoria) VALUES
     ('EGRESO',     'Internet'),
     ('EGRESO',     'Reparación o mantenimiento'),
     ('EGRESO',     'Reposición de inventario'),
+    ('EGRESO',     'Devolución de pago en exceso'),
+    ('EGRESO',     'Otros gastos'),
     ('EGRESO',     'Comisión de administrador'),
     ('INGRESO',    'Canon de arrendamiento'),
     ('INGRESO',    'Ingreso de renta temporal'),
+    ('INGRESO',    'Otros ingresos'),
     ('INVENTARIO', 'Mobiliario'),
     ('INVENTARIO', 'Equipamiento');
 
