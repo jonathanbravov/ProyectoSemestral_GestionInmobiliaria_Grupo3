@@ -1,17 +1,14 @@
-<mxfile host="app.diagrams.net">
-  <diagram id="DAS03-UC" name="DAS-03 · Casos de uso">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1400" pageHeight="3375" math="0" shadow="0">
+<mxfile host="app.diagrams.net" pages="2">
+  <diagram name="DAS-03 · Casos de uso" id="fqRkjZIEtZDfgwuCKDHc">
+    <mxGraphModel dx="1251" dy="825" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="3870" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontColor=#18364D;fontSize=26;fontStyle=1;" value="DAS-03 · Diagrama UML de casos de uso" vertex="1">
           <mxGeometry height="40" width="1330" x="35" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontColor=#18364D;fontSize=14;" value="SWGI · Grupo 3 · SRS v1.1 (24/11/2026) · 6 módulos y acceso transversal · versión propuesta 0.3" vertex="1">
-          <mxGeometry height="27" width="1330" x="35" y="63" as="geometry" />
-        </mxCell>
         <mxCell id="boundary" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#335A78;strokeWidth=2;fontSize=19;fontStyle=1;align=center;verticalAlign=top;spacingTop=12;fontColor=#17384B;container=0;" value="Sistema Web de Gestión Inmobiliaria (SWGI)" vertex="1">
-          <mxGeometry height="3071" width="740" x="330" y="105" as="geometry" />
+          <mxGeometry height="3522" width="740" x="330" y="105" as="geometry" />
         </mxCell>
         <mxCell id="mod-0" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#F5F9FC;strokeColor=#B8CBD9;strokeWidth=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=14;fontSize=15;fontStyle=1;fontColor=#234A68;container=0;" value="M1 · Propiedades y renta" vertex="1">
           <mxGeometry height="444" width="700" x="350" y="153" as="geometry" />
@@ -70,9 +67,6 @@
         <mxCell id="e-11-P" edge="1" parent="1" source="actor-0-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-11">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-11-A" edge="1" parent="1" source="actor-0-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-11">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="mod-1" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#F5F9FC;strokeColor=#B8CBD9;strokeWidth=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=14;fontSize=15;fontStyle=1;fontColor=#234A68;container=0;" value="M2 · Liquidaciones y comisiones" vertex="1">
           <mxGeometry height="522" width="700" x="350" y="606" as="geometry" />
         </mxCell>
@@ -88,16 +82,13 @@
         <mxCell id="actor-1-I" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Servicio externo de IA&lt;br&gt;&lt;b&gt;Sistema externo&lt;/b&gt;" vertex="1">
           <mxGeometry height="76" width="95" x="1175" y="940" as="geometry" />
         </mxCell>
-        <mxCell id="uc-20" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-20&lt;/b&gt; · Registrar y asignar administradores externos&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-24 · HU-18&lt;/span&gt;" vertex="1">
+        <mxCell id="uc-20" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-20&lt;/b&gt; · Registrar contactos externos y asignar administradores por contrato&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-24 · HU-18 · sin acceso directo&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="645" as="geometry" />
         </mxCell>
         <mxCell id="e-20-P" edge="1" parent="1" source="actor-1-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-20">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-20-A" edge="1" parent="1" source="actor-1-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-20">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="uc-21" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-21&lt;/b&gt; · Mantener catálogo de plataformas&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-25 · HU-19&lt;/span&gt;" vertex="1">
+        <mxCell id="uc-21" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-21&lt;/b&gt; · Mantener catálogo de plataformas&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-25 · HU-19 · I2 (CR-12 pendiente)&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="723" as="geometry" />
         </mxCell>
         <mxCell id="e-21-P" edge="1" parent="1" source="actor-1-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-21">
@@ -124,16 +115,10 @@
         <mxCell id="e-04-P" edge="1" parent="1" source="actor-1-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-04">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-04-A" edge="1" parent="1" source="actor-1-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-04">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="uc-23" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-23&lt;/b&gt; · Procesar factura de comisión mediante IA y vincularla&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-30 · HU-22&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="957" as="geometry" />
         </mxCell>
         <mxCell id="e-23-P" edge="1" parent="1" source="actor-1-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-23">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e-23-C" edge="1" parent="1" source="actor-1-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-23">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e-23-I" edge="1" parent="1" source="actor-1-I" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-23">
@@ -145,9 +130,6 @@
         <mxCell id="e-24-P" edge="1" parent="1" source="actor-1-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-24">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-24-C" edge="1" parent="1" source="actor-1-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-24">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="mod-2" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#F5F9FC;strokeColor=#B8CBD9;strokeWidth=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=14;fontSize=15;fontStyle=1;fontColor=#234A68;container=0;" value="M3 · Gestión de contratos PDF" vertex="1">
           <mxGeometry height="444" width="700" x="350" y="1137" as="geometry" />
         </mxCell>
@@ -157,16 +139,10 @@
         <mxCell id="actor-2-C" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Contador / asistente&lt;br&gt;&lt;b&gt;ST-04&lt;/b&gt;" vertex="1">
           <mxGeometry height="76" width="95" x="95" y="1415" as="geometry" />
         </mxCell>
-        <mxCell id="actor-2-A" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Administrador del sistema&lt;br&gt;&lt;b&gt;ST-05&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="95" x="1175" y="1317" as="geometry" />
-        </mxCell>
         <mxCell id="uc-02" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#2F6B9A;strokeWidth=2;fillColor=#DDEDFC;" value="&lt;b&gt;UC-02&lt;/b&gt; · Registrar contrato PDF (arrendamiento o administración)&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-08–10 · HU-06/07&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="1176" as="geometry" />
         </mxCell>
         <mxCell id="e-02-P" edge="1" parent="1" source="actor-2-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-02">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e-02-A" edge="1" parent="1" source="actor-2-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-02">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e-02-C" edge="1" parent="1" source="actor-2-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;fontSize=11;fontFamily=Arial;fontColor=#405B70;labelBackgroundColor=#FFFFFF;" target="uc-02" value="Carga y datos autorizados (HU-06)">
@@ -178,9 +154,6 @@
         <mxCell id="e-12-P" edge="1" parent="1" source="actor-2-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-12">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-12-A" edge="1" parent="1" source="actor-2-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-12">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="e-12-C" edge="1" parent="1" source="actor-2-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-12">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -190,16 +163,10 @@
         <mxCell id="e-13-P" edge="1" parent="1" source="actor-2-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-13">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-13-A" edge="1" parent="1" source="actor-2-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-13">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="uc-14" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-14&lt;/b&gt; · Renovar o modificar contrato&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-14, RF-15 · HU-10&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="1410" as="geometry" />
         </mxCell>
         <mxCell id="e-14-P" edge="1" parent="1" source="actor-2-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-14">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e-14-A" edge="1" parent="1" source="actor-2-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-14">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="uc-15" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-15&lt;/b&gt; · Registrar terminación anticipada y penalidad si aplica&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-16, RF-17 · HU-11&lt;/span&gt;" vertex="1">
@@ -212,10 +179,7 @@
           <mxGeometry height="366" width="700" x="350" y="1590" as="geometry" />
         </mxCell>
         <mxCell id="actor-3-P" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Propietario&lt;br&gt;&lt;b&gt;ST-01&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="95" x="95" y="1731" as="geometry" />
-        </mxCell>
-        <mxCell id="actor-3-A" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Administrador del sistema&lt;br&gt;&lt;b&gt;ST-05&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="95" x="1175" y="1731" as="geometry" />
+          <mxGeometry height="76" width="95" x="95" y="1660" as="geometry" />
         </mxCell>
         <mxCell id="uc-05" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#2F6B9A;strokeWidth=2;fillColor=#DDEDFC;" value="&lt;b&gt;UC-05&lt;/b&gt; · Registrar bien de inventario&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-31 · HU-23&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="1629" as="geometry" />
@@ -223,16 +187,10 @@
         <mxCell id="e-05-P" edge="1" parent="1" source="actor-3-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-05">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-05-A" edge="1" parent="1" source="actor-3-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-05">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="uc-25" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-25&lt;/b&gt; · Actualizar estado, dar de baja o reponer bien&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-32, RF-33 · HU-24&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="1707" as="geometry" />
         </mxCell>
         <mxCell id="e-25-P" edge="1" parent="1" source="actor-3-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-25">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e-25-A" edge="1" parent="1" source="actor-3-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-25">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="uc-26" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-26&lt;/b&gt; · Consultar valor del inventario activo&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-34 · HU-25&lt;/span&gt;" vertex="1">
@@ -256,9 +214,6 @@
         <mxCell id="actor-4-C" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Contador / asistente&lt;br&gt;&lt;b&gt;ST-04&lt;/b&gt;" vertex="1">
           <mxGeometry height="76" width="95" x="95" y="2243" as="geometry" />
         </mxCell>
-        <mxCell id="actor-4-A" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Administrador del sistema&lt;br&gt;&lt;b&gt;ST-05&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="95" x="1175" y="2047" as="geometry" />
-        </mxCell>
         <mxCell id="actor-4-I" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Servicio externo de IA&lt;br&gt;&lt;b&gt;Sistema externo&lt;/b&gt;" vertex="1">
           <mxGeometry height="76" width="95" x="1175" y="2243" as="geometry" />
         </mxCell>
@@ -268,16 +223,13 @@
         <mxCell id="e-03-P" edge="1" parent="1" source="actor-4-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-03">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-03-A" edge="1" parent="1" source="actor-4-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-03">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="uc-16" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-16&lt;/b&gt; · Registrar egreso o devolución&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-20 · HU-14&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="2082" as="geometry" />
         </mxCell>
         <mxCell id="e-16-P" edge="1" parent="1" source="actor-4-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-16">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="uc-17" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-17&lt;/b&gt; · Procesar documento financiero mediante IA y confirmar&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-21 · HU-15&lt;/span&gt;" vertex="1">
+        <mxCell id="uc-17" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="UC-17 · Procesar documento con IA y confirmar; adjuntar respaldo posterior&amp;nbsp; · RF-21 · HU-15" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="2160" as="geometry" />
         </mxCell>
         <mxCell id="e-17-P" edge="1" parent="1" source="actor-4-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-17">
@@ -295,7 +247,7 @@
         <mxCell id="e-18-P" edge="1" parent="1" source="actor-4-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-18">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="uc-19" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-19&lt;/b&gt; · Anular movimiento con trazabilidad&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-23 · HU-17&lt;/span&gt;" vertex="1">
+        <mxCell id="uc-19" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="UC-19 · Anular movimiento y reactivar bajo condiciones&amp;nbsp; · RF-23 · HU-17" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="2316" as="geometry" />
         </mxCell>
         <mxCell id="e-19-P" edge="1" parent="1" source="actor-4-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-19">
@@ -310,16 +262,10 @@
         <mxCell id="actor-5-C" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Contador / asistente&lt;br&gt;&lt;b&gt;ST-04&lt;/b&gt;" vertex="1">
           <mxGeometry height="76" width="95" x="95" y="2718" as="geometry" />
         </mxCell>
-        <mxCell id="actor-5-A" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Administrador del sistema&lt;br&gt;&lt;b&gt;ST-05&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="95" x="1175" y="2637" as="geometry" />
-        </mxCell>
         <mxCell id="uc-06" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#2F6B9A;strokeWidth=2;fillColor=#DDEDFC;" value="&lt;b&gt;UC-06&lt;/b&gt; · Consultar rentabilidad por propiedad&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-36 · HU-26&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="2535" as="geometry" />
         </mxCell>
         <mxCell id="e-06-P" edge="1" parent="1" source="actor-5-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-06">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e-06-A" edge="1" parent="1" source="actor-5-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-06">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e-06-C" edge="1" parent="1" source="actor-5-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-06">
@@ -337,9 +283,6 @@
         <mxCell id="e-29-P" edge="1" parent="1" source="actor-5-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-29">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-29-A" edge="1" parent="1" source="actor-5-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-29">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="e-29-C" edge="1" parent="1" source="actor-5-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-29">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -350,16 +293,16 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="mod-6" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#F5F9FC;strokeColor=#B8CBD9;strokeWidth=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=14;fontSize=15;fontStyle=1;fontColor=#234A68;container=0;" value="Transversal · Acceso y seguridad" vertex="1">
-          <mxGeometry height="288" width="700" x="350" y="2871" as="geometry" />
+          <mxGeometry height="739" width="700" x="350" y="2871" as="geometry" />
         </mxCell>
         <mxCell id="actor-6-P" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Propietario&lt;br&gt;&lt;b&gt;ST-01&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="95" x="95" y="2895" as="geometry" />
+          <mxGeometry height="76" width="95" x="95" y="3080" as="geometry" />
         </mxCell>
         <mxCell id="actor-6-C" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Contador / asistente&lt;br&gt;&lt;b&gt;ST-04&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="95" x="95" y="3050" as="geometry" />
+          <mxGeometry height="76" width="95" x="95" y="3330" as="geometry" />
         </mxCell>
         <mxCell id="actor-6-A" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Administrador del sistema&lt;br&gt;&lt;b&gt;ST-05&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="95" x="1175" y="2972" as="geometry" />
+          <mxGeometry height="76" width="95" x="1175" y="3060" as="geometry" />
         </mxCell>
         <mxCell id="uc-07" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#2F6B9A;strokeWidth=2;fillColor=#DDEDFC;" value="&lt;b&gt;UC-07&lt;/b&gt; · Iniciar sesión y acceder según rol&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-42 · HU-30&lt;/span&gt;" vertex="1">
           <mxGeometry height="62" width="430" x="485" y="2979" as="geometry" />
@@ -373,10 +316,7 @@
         <mxCell id="e-07-C" edge="1" parent="1" source="actor-6-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-07">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4F8;strokeColor=#B8CBD9;fontFamily=Arial;fontSize=13;fontColor=#17384B;align=left;verticalAlign=middle;spacing=12;" value="&lt;b&gt;Convenciones.&lt;/b&gt; Óvalo azul: casos prioritarios UC-01 a UC-07 (con ficha). Óvalo blanco: caso complementario. Línea continua: asociación actor–caso, no secuencia. Los actores se repiten por módulo para facilitar la lectura. ST-02 y ST-03 son participantes indirectos, sin acceso al SWGI. Las asociaciones muestran la participación descrita en las HU; no constituyen una matriz exhaustiva de permisos: ST-05 tiene acceso global según §2.3. ST-04 participa en contratos solo con los permisos autorizados (HU-06 y HU-10), sin cambiar condiciones reservadas al propietario. La IA interviene en informes, facturas y comprobantes financieros; no en contratos ni en el comprobante de comisión usado solo como respaldo (DA-02). La liquidación (RF-28) se calcula automáticamente al procesar el informe confirmado en UC-22; UC-04 permite consultar sus resultados (RF-29) al propietario y al administrador del sistema (acceso global, §2.3). La autenticación y autorización son precondiciones, sin forzar «include». UC-31 explicita la consulta de recibos de HU-13; no añade un RF." vertex="1">
-          <mxGeometry height="172" width="1330" x="35" y="3183" as="geometry" />
-        </mxCell>
-        <mxCell id="e-14-C" edge="1" parent="1" source="actor-2-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;fontSize=11;fontFamily=Arial;fontColor=#405B70;labelBackgroundColor=#FFFFFF;" target="uc-14" value="Solo carga PDF autorizada">
+        <mxCell id="e-14-C" edge="1" parent="1" source="actor-2-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;fontSize=11;fontFamily=Arial;fontColor=#405B70;labelBackgroundColor=#FFFFFF;" target="uc-14" value="Registra la renovación con su PDF">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="uc-31" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-31&lt;/b&gt; · Consultar, descargar o imprimir recibo PDF existente&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;HU-13 · asociado a RF-19&lt;/span&gt;" vertex="1">
@@ -385,66 +325,132 @@
         <mxCell id="e-31-P" edge="1" parent="1" source="actor-4-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-31">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="6VuWqstxZ9nCT7NcC4yX-1" edge="1" parent="1" source="actor-3-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc-26">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1175" y="1918" as="sourcePoint" />
-            <mxPoint x="908" y="1807" as="targetPoint" />
-          </mxGeometry>
+        <mxCell id="e-20-C" edge="1" parent="1" source="actor-1-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-20" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="6VuWqstxZ9nCT7NcC4yX-2" edge="1" parent="1" source="actor-3-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uc-27">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1363" y="1790" as="sourcePoint" />
-            <mxPoint x="1070" y="1817" as="targetPoint" />
-          </mxGeometry>
+        <mxCell id="e-21-C" edge="1" parent="1" source="actor-1-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-21" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="L1ibcQtqKQQ1ZDQZQ1P7-1" edge="1" parent="1" source="actor-4-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=1;exitPerimeter=0;entryX=1;entryY=0.36;entryPerimeter=1;rounded=0;exitDx=0;exitDy=0;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1175" y="2160" as="sourcePoint" />
-            <mxPoint x="908" y="2108" as="targetPoint" />
-          </mxGeometry>
+        <mxCell id="e-13-C" edge="1" parent="1" source="actor-2-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-13" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-3-C" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Contador / asistente&lt;br&gt;&lt;b&gt;ST-04&lt;/b&gt;" vertex="1">
+          <mxGeometry height="76" width="95" x="95" y="1830" as="geometry" />
+        </mxCell>
+        <mxCell id="e-05-C" edge="1" parent="1" source="actor-3-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-05" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-25-C" edge="1" parent="1" source="actor-3-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-25" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-26-C" edge="1" parent="1" source="actor-3-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-26" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-27-C" edge="1" parent="1" source="actor-3-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-27" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-03-C" edge="1" parent="1" source="actor-4-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-03" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-16-C" edge="1" parent="1" source="actor-4-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-16" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-18-C" edge="1" parent="1" source="actor-4-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-18" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-19-C" edge="1" parent="1" source="actor-4-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-19" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-31-C" edge="1" parent="1" source="actor-4-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-31" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-32" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="UC-32 · Gestionar cuentas internas: crear, editar, activar/desactivar y asignar roles Propietario, Contador/Asistente o Administrador del sistema · RF-42" vertex="1">
+          <mxGeometry height="62" width="430" x="485" y="3057" as="geometry" />
+        </mxCell>
+        <mxCell id="e-32-A" edge="1" parent="1" source="actor-6-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.5;entryPerimeter=1;rounded=0;" target="uc-32" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-33" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="UC-33 · Gestionar catálogos y atender solicitudes de soporte · RNF-14" vertex="1">
+          <mxGeometry height="62" width="430" x="485" y="3135" as="geometry" />
+        </mxCell>
+        <mxCell id="e-33-A" edge="1" parent="1" source="actor-6-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.5;entryPerimeter=1;rounded=0;" target="uc-33" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-34" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-34&lt;/b&gt; · Revisar correo y lanzar avisos de contratos&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-13 · apoyo&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="430" x="485" y="3213" as="geometry" />
+        </mxCell>
+        <mxCell id="e-34-A" edge="1" parent="1" source="actor-6-A" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=0;exitY=0.42;exitPerimeter=1;entryX=1;entryY=0.5;entryPerimeter=1;rounded=0;" target="uc-34" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-35" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-35&lt;/b&gt; · Autorizar o revocar acceso del contador&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-42 · acceso contable&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="430" x="485" y="3291" as="geometry" />
+        </mxCell>
+        <mxCell id="e-35-P" edge="1" parent="1" source="actor-6-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-35" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-36" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-36&lt;/b&gt; · Elegir propietario con quien trabajar&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;RF-42 · acceso contable&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="430" x="485" y="3369" as="geometry" />
+        </mxCell>
+        <mxCell id="e-36-C" edge="1" parent="1" source="actor-6-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-36" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-37" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-37&lt;/b&gt; · Solicitar nueva opción de catálogo&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;Soporte&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="430" x="485" y="3447" as="geometry" />
+        </mxCell>
+        <mxCell id="e-37-P" edge="1" parent="1" source="actor-6-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-37" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-37-C" edge="1" parent="1" source="actor-6-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-37" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-38" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;UC-38&lt;/b&gt; · Crear cuenta (Propietario o Contador)&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;Registro · extensión&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="430" x="485" y="3525" as="geometry" />
+        </mxCell>
+        <mxCell id="e-38-P" edge="1" parent="1" source="actor-6-P" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-38" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-38-C" edge="1" parent="1" source="actor-6-C" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.64;entryPerimeter=1;rounded=0;" target="uc-38" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4F8;strokeColor=#B8CBD9;fontFamily=Arial;fontSize=13;fontColor=#17384B;align=left;verticalAlign=middle;spacing=12;" value="Inquilino y administrador externo son contactos sin cuenta ni acceso. Solo Propietario, Contador/Asistente y Administrador del sistema se autentican. ST-05 gestiona cuentas internas, propiedades, catálogos y soporte; ST-01/ST-04 operan según permisos. CR aplicables aprobados; CR-03 cerrado y CR-07 retirado. I2 sigue como diseño objetivo." vertex="1">
+          <mxGeometry height="205" width="1330" x="35" y="3640" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram id="CR04-e5c03f8a1f" name="DAS-03 · Gestión de categorías (CR-04)">
-  <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1400" pageHeight="740" math="0" shadow="0">
-    <root>
-      <mxCell id="0"/>
-      <mxCell id="1" parent="0"/>
-      <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontColor=#18364D;fontSize=26;fontStyle=1;" value="DAS-03 · Gestión de categorías" vertex="1">
-        <mxGeometry x="35" y="20" width="1330" height="40" as="geometry"/>
-      </mxCell>
-      <mxCell id="subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontColor=#18364D;fontSize=14;" value="SWGI · Grupo 3 · I1 · CR-04 propuesto · ID de caso de uso pendiente de asignar" vertex="1">
-        <mxGeometry x="35" y="63" width="1330" height="27" as="geometry"/>
-      </mxCell>
-      <mxCell id="boundary" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#335A78;strokeWidth=2;fontSize=19;fontStyle=1;align=center;verticalAlign=top;spacingTop=12;fontColor=#17384B;container=0;" value="Sistema Web de Gestión Inmobiliaria (SWGI)" vertex="1">
-        <mxGeometry x="330" y="105" width="740" height="440" as="geometry"/>
-      </mxCell>
-      <mxCell id="module" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#F5F9FC;strokeColor=#B8CBD9;strokeWidth=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=14;fontSize=15;fontStyle=1;fontColor=#234A68;container=0;" value="M5 · Ingresos y egresos / catálogo compartido con M4" vertex="1">
-        <mxGeometry x="350" y="153" width="700" height="370" as="geometry"/>
-      </mxCell>
-      <mxCell id="uc" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;Gestionar categorías&lt;/b&gt;&lt;br&gt;Consultar, crear, editar y eliminar&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;CR-04 · RF-20, RF-31, RNF-14 · HU-14, HU-23&lt;/span&gt;" vertex="1">
-        <mxGeometry x="455" y="250" width="490" height="112" as="geometry"/>
-      </mxCell>
-      <mxCell id="p" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Propietario&lt;br&gt;&lt;b&gt;ST-01&lt;/b&gt;" vertex="1">
-        <mxGeometry x="95" y="210" width="95" height="76" as="geometry"/>
-      </mxCell>
-      <mxCell id="c" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Contador / asistente&lt;br&gt;&lt;b&gt;ST-04&lt;/b&gt;" vertex="1">
-        <mxGeometry x="95" y="370" width="95" height="76" as="geometry"/>
-      </mxCell>
-      <mxCell id="link-p" parent="1" source="p" target="uc" value="" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" edge="1">
-        <mxGeometry relative="1" as="geometry"/>
-      </mxCell>
-      <mxCell id="link-c" parent="1" source="c" target="uc" value="" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" edge="1">
-        <mxGeometry relative="1" as="geometry"/>
-      </mxCell>
-      <mxCell id="restr" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4F8;strokeColor=#B8CBD9;fontFamily=Arial;fontSize=13;fontColor=#17384B;align=left;verticalAlign=middle;spacing=12;" value="&lt;b&gt;Restricciones.&lt;/b&gt; Catálogo de ingresos, egresos e inventario. Solo se editan nombre y descripción de categorías personalizadas; se conserva su tipo. Solo se eliminan categorías no reservadas sin movimientos ni ítems asociados. No incluye desactivación." vertex="1">
-        <mxGeometry x="385" y="395" width="630" height="105" as="geometry"/>
-      </mxCell>
-      <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4F8;strokeColor=#B8CBD9;fontFamily=Arial;fontSize=13;fontColor=#17384B;align=left;verticalAlign=middle;spacing=12;" value="&lt;b&gt;Alcance y permisos.&lt;/b&gt; Vista complementaria del DAS-03; no sustituye los casos existentes. En el código actual, ST-01 y ST-04 acceden con movimientos.ver y modifican con movimientos.registrar. El acceso de ST-05 según el SRS y los permisos definitivos del catálogo quedan pendientes de revisión. CR-04 pendiente de aprobación." vertex="1">
-        <mxGeometry x="35" y="565" width="1330" height="115" as="geometry"/>
-      </mxCell>
-    </root>
-  </mxGraphModel>
-</diagram>
+  <diagram name="DAS-03 · Gestión de categorías (CR-04)" id="PAjmroKkS8DiKJvxWPo0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1400" pageHeight="740" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontColor=#18364D;fontSize=26;fontStyle=1;" value="DAS-03 · Gestión de categorías" vertex="1">
+          <mxGeometry height="40" width="1330" x="35" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontColor=#18364D;fontSize=14;" value="SWGI · Grupo 3 · I1 · UC-33 · CR-04 aprobado" vertex="1">
+          <mxGeometry height="27" width="1330" x="35" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#335A78;strokeWidth=2;fontSize=19;fontStyle=1;align=center;verticalAlign=top;spacingTop=12;fontColor=#17384B;container=0;" value="Sistema Web de Gestión Inmobiliaria (SWGI)" vertex="1">
+          <mxGeometry height="440" width="740" x="330" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="module" parent="1" style="rounded=0;html=1;whiteSpace=wrap;fillColor=#F5F9FC;strokeColor=#B8CBD9;strokeWidth=1;align=left;verticalAlign=top;spacingTop=8;spacingLeft=14;fontSize=15;fontStyle=1;fontColor=#234A68;container=0;" value="M5 · Ingresos y egresos / catálogo compartido con M4" vertex="1">
+          <mxGeometry height="370" width="700" x="350" y="153" as="geometry" />
+        </mxCell>
+        <mxCell id="uc" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#17384B;strokeColor=#8BA6B9;strokeWidth=1.1;fillColor=#FFFFFF;" value="&lt;b&gt;Gestionar categorías&lt;/b&gt;&lt;br&gt;Consultar, crear, editar y eliminar&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#405B70&quot;&gt;CR-04 · RF-20, RF-31, RNF-14 · HU-14, HU-23&lt;/span&gt;" vertex="1">
+          <mxGeometry height="112" width="490" x="455" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="p" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E7EFF6;strokeColor=#254A65;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#17384B;labelWidth=175;align=center;" value="Administrador del sistema&lt;br&gt;&lt;b&gt;ST-05&lt;/b&gt;" vertex="1">
+          <mxGeometry height="76" width="95" x="95" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="link-p" edge="1" parent="1" source="p" style="endArrow=none;startArrow=none;html=1;strokeColor=#71859A;strokeWidth=1.2;exitX=1;exitY=0.42;exitPerimeter=1;entryX=0;entryY=0.36;entryPerimeter=1;rounded=0;" target="uc" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="restr" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4F8;strokeColor=#B8CBD9;fontFamily=Arial;fontSize=13;fontColor=#17384B;align=left;verticalAlign=middle;spacing=12;" value="Restricciones: conservar tipo e identificador al editar; eliminar solo cuando no existan referencias. No alterar categorías utilizadas en registros históricos. Las categorías automáticas se recrean cuando corresponde." vertex="1">
+          <mxGeometry height="105" width="630" x="385" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4F8;strokeColor=#B8CBD9;fontFamily=Arial;fontSize=13;fontColor=#17384B;align=left;verticalAlign=middle;spacing=12;" value="Solo ST-05 gestiona el catálogo; ST-01 y ST-04 seleccionan categorías en las operaciones autorizadas. CR-04 aprobado: alta, consulta, edición y eliminación controlada de categorías tipadas, con validación de referencias y auditoría." vertex="1">
+          <mxGeometry height="115" width="1330" x="35" y="565" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 </mxfile>
