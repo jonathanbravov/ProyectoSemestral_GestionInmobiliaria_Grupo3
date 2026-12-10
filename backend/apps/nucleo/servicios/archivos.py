@@ -80,3 +80,10 @@ def etiqueta_tipo(ruta):
         if ruta.startswith(carpeta + '/'):
             return etiqueta
     return 'Documento'
+
+
+def firma_numero(numero):
+    """Forma comparable de un número de factura, recibo o transacción: sin guiones, puntos, barras ni espacios, en mayúsculas
+    y sin ceros a la izquierda. «001-001-000000123» y «001001000000123» son el mismo número; «FAC-0012» y «FAC 12», también."""
+    limpio = re.sub(r'[^0-9A-Za-z]', '', numero or '').upper()
+    return re.sub(r'(?<=[A-Z])0+(?=[0-9])', '', limpio).lstrip('0')

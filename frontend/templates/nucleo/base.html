@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static %}{% load swgi_extras %}<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -13,24 +13,32 @@
 {% if user.is_authenticated %}
 <div class="swgi-shell">
   <aside class="swgi-side">
-    <a href="{% url 'inicio' %}" class="swgi-marca">SWGI</a>
+    <div class="swgi-menu-cabecera">
+      <a href="{% url 'inicio' %}" class="swgi-marca">SWGI</a>
+      <button type="button" class="swgi-menu-control" aria-expanded="false" aria-controls="menu-swgi">Menú</button>
+    </div>
+    <div class="swgi-menu-contenido" id="menu-swgi">
     <div class="swgi-lema">Gestión inmobiliaria</div>
     <div class="swgi-seccion">Espacio de trabajo</div>
-    <nav class="swgi-menu">
-      <a class="swgi-item {% if seccion == '' %}activo{% endif %}" href="{% url 'inicio' %}">{% if perm.movimientos_ver %}Rentabilidad{% else %}Inicio{% endif %}</a>
-      {% if perm.propiedades_ver %}<a class="swgi-item {% if seccion == 'propiedades' %}activo{% endif %}" href="{% url 'propiedades:lista' %}">Propiedades</a>{% endif %}
-      {% if perm.contratos_ver %}<a class="swgi-item {% if seccion == 'contratos' %}activo{% endif %}" href="{% url 'contratos:lista' %}">Contratos</a>{% endif %}
-      {% if perm.movimientos_ver %}<a class="swgi-item {% if seccion == 'movimientos' %}activo{% endif %}" href="{% url 'movimientos:lista' %}">Movimientos</a>{% endif %}
-      {% if perm.inventario_ver %}<a class="swgi-item {% if seccion == 'inventario' %}activo{% endif %}" href="{% url 'inventario:lista' %}">Inventario</a>{% endif %}
-      {% if perm.usuarios_gestionar %}<a class="swgi-item {% if seccion == 'usuarios' %}activo{% endif %}" href="{% url 'usuarios_lista' %}">Usuarios y roles</a>{% endif %}
+    <nav class="swgi-menu" aria-label="Menú principal">
+      <a class="swgi-item {% if seccion == '' %}activo{% endif %}" href="{% url 'inicio' %}">{% if perm.movimientos_ver %}{% icono 'rentabilidad' %}Rentabilidad{% elif perm.usuarios_gestionar %}{% icono 'escudo' %}Panel{% else %}{% icono 'inicio' %}Inicio{% endif %}</a>
+      {% if perm.propiedades_ver %}<a class="swgi-item {% if seccion == 'propiedades' %}activo{% endif %}" href="{% url 'propiedades:lista' %}">{% icono 'propiedades' %}Propiedades</a>{% endif %}
+      {% if perm.contratos_ver %}<a class="swgi-item {% if seccion == 'contratos' %}activo{% endif %}" href="{% url 'contratos:lista' %}">{% icono 'contrato' %}Contratos</a>{% endif %}
+      {% if perm.movimientos_ver %}<a class="swgi-item {% if seccion == 'movimientos' %}activo{% endif %}" href="{% url 'movimientos:lista' %}">{% icono 'movimientos' %}Movimientos</a>{% endif %}
+      {% if perm.inventario_ver %}<a class="swgi-item {% if seccion == 'inventario' %}activo{% endif %}" href="{% url 'inventario:lista' %}">{% icono 'inventario' %}Inventario</a>{% endif %}
+      {% if perm.usuarios_gestionar %}<a class="swgi-item {% if seccion == 'usuarios' %}activo{% endif %}" href="{% url 'usuarios_lista' %}">{% icono 'usuarios' %}Usuarios y roles</a>{% endif %}
+      {% if perm.catalogos_gestionar %}<a class="swgi-item {% if seccion == 'catalogos' %}activo{% endif %}" href="{% url 'catalogos' %}">{% icono 'catalogos' %}Catálogos</a>{% endif %}
+      {% if perm.usuarios_gestionar %}<a class="swgi-item {% if seccion == 'correo' %}activo{% endif %}" href="{% url 'correo' %}">{% icono 'correo' %}Correo y avisos</a>{% endif %}
+      {% if perm.soporte_atender %}<a class="swgi-item {% if seccion == 'solicitudes' %}activo{% endif %}" href="{% url 'solicitudes' %}">{% icono 'soporte' %}Solicitudes de soporte{% if solicitudes_pendientes %} <span class="swgi-contador">{{ solicitudes_pendientes }}</span>{% endif %}</a>{% endif %}
+      {% if perm.soporte_usar %}<a class="swgi-item {% if seccion == 'soporte' %}activo{% endif %}" href="{% url 'soporte' %}">{% icono 'soporte' %}Soporte</a>{% endif %}
     </nav>
     <div class="swgi-seccion">Sesión</div>
-    <a class="swgi-item" href="{% url 'perfil' %}">Actualizar perfil</a>
-    {% if rol_actual == 'Propietario' %}<a class="swgi-item" href="{% url 'gestion_contable' %}">Acceso de contadores</a>{% endif %}
-    {% if rol_actual == 'Contador/Asistente' %}<a class="swgi-item" href="{% url 'gestion_contable' %}">Elegir propietario</a>{% endif %}
-    <div class="swgi-usuario">{{ user.nombre_usuario }}<span>{{ rol_actual }}</span></div>
-    <form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="swgi-item swgi-salir">Cerrar sesión</button></form>
-    <div class="swgi-version">Incremento {{ INCREMENTO }}</div>
+    <a class="swgi-item {% if seccion == 'perfil' %}activo{% endif %}" href="{% url 'perfil' %}">{% icono 'perfil' %}Actualizar perfil</a>
+    {% if rol_actual == 'Propietario' %}<a class="swgi-item {% if seccion == 'gestion-contable' %}activo{% endif %}" href="{% url 'gestion_contable' %}">{% icono 'candado' %}Acceso de contadores</a>{% endif %}
+    {% if rol_actual == 'Contador/Asistente' %}<a class="swgi-item {% if seccion == 'gestion-contable' %}activo{% endif %}" href="{% url 'gestion_contable' %}">{% icono 'usuarios' %}Elegir propietario</a>{% endif %}
+    <div class="swgi-usuario">{% if user.nombre_usuario != rol_actual %}{{ user.nombre_usuario }}{% endif %}<span>{{ rol_actual }}</span></div>
+    <form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="swgi-item swgi-salir">{% icono 'salir' %}Cerrar sesión</button></form>
+    </div>
   </aside>
   <main class="swgi-main">
     <div class="swgi-migas">SWGI <span>/</span> {{ titulo_seccion }} <span class="punto">•</span> {{ mes_actual_texto }}</div>
@@ -40,12 +48,16 @@
     {% if propietario_contable %}<p class="small text-secondary">Gestionando a <strong>{{ propietario_contable }}</strong> · <a href="{% url 'gestion_contable' %}">Cambiar propietario</a></p>{% endif %}
     {% for m in messages %}
       <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible" role="alert">
-        {{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
+        {% if m.tags == 'success' %}{% icono 'activar' %}{% elif m.tags == 'error' %}{% icono 'advertencia' %}{% elif m.tags == 'warning' %}{% icono 'advertencia' %}{% else %}{% icono 'soporte' %}{% endif %}{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
     {% endfor %}
     {% block contenido %}{% endblock %}
   </main>
 {% if user.is_authenticated %}</div>{% endif %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 {% block scripts %}{% endblock %}
+<script src="{% static 'js/tablas.js' %}" defer></script>
+<script src="{% static 'js/validacion-formularios.js' %}" defer></script>
+<script src="{% static 'js/ver-contrasena.js' %}" defer></script>
+<script src="{% static 'js/menu.js' %}" defer></script>
 </body>
 </html>

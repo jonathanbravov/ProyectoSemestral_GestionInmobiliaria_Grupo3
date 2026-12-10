@@ -51,7 +51,7 @@ class TestCuentasYRevision(BaseSWGI):
         email = 'asistente.nueva@t.test'
         acceso = reverse('gestion_contable')
         self.assertRedirects(self.client.post(reverse('registro'), {
-            'nombre': 'Asistente Nueva', 'email': email, 'rol': 'Contador/Asistente',
+            'nombre': 'Asistente', 'apellido': 'Nueva', 'usuario': 'asistente.nueva', 'email': email, 'rol': 'Contador/Asistente',
             'password': passwd, 'password2': passwd,
         }), acceso)
         cont = Usuario.objects.get(persona__email=email)
@@ -84,7 +84,7 @@ class TestCuentasYRevision(BaseSWGI):
                 self.entrar(usuario)
                 url = reverse('perfil')
                 email = f'editado{usuario.pk}@t.test'
-                datos = {'nombre': 'Nombre Revisado', 'email': email}
+                datos = {'nombre': 'Nombre', 'apellido': 'Revisado', 'usuario': f'revisado{usuario.pk}', 'email': email}
                 self.assertContains(self.client.post(url, datos), 'Escribe tu contraseña actual')
                 self.assertRedirects(self.client.post(url, dict(datos, actual=CLAVE)), url)
                 usuario.persona.refresh_from_db()

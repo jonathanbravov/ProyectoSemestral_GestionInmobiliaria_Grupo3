@@ -1,0 +1,43 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}{{ item.descripcion_item }}{% endblock %}
+{% block contenido %}
+<a class="btn btn-outline-secondary mb-3" href="{% url 'inventario:propiedad' item.propiedad_id %}{{ origen_q }}">{% icono 'volver' %}Regresar al inventario</a>
+<header class="swgi-ficha-cabecera">
+  <div class="swgi-ficha-titulo"><h1 class="h3 mb-0">{{ item.descripcion_item }}</h1></div>
+  <div class="text-secondary">{{ item.categoria }} · <span class="badge text-bg-{{ item.estado.nombre_estado|clase_estado }}">{{ item.estado }}</span>
+      · <a href="{% url 'propiedades:ficha' item.propiedad_id %}">{{ item.propiedad }}</a></div>
+  <nav class="swgi-acciones-ficha" aria-label="Acciones del ítem">
+    {% if perm.inventario_editar and not dado_de_baja %}<a class="btn btn-outline-primary" href="{% url 'inventario:estado' item.pk %}{{ origen_q }}">{% icono 'estado' %}Cambiar estado</a>{% if item.estado.nombre_estado == 'Dañado' %}<a class="btn btn-outline-danger" href="{% url 'inventario:estado' item.pk %}?baja=1{{ origen_a }}">{% icono 'baja' %}Dar de baja</a>{% endif %}{% endif %}
+    {% if perm.inventario_editar and puede_reponer %}<a class="btn btn-outline-primary" href="{% url 'inventario:reponer' item.pk %}{{ origen_q }}">{% icono 'reponer' %}{% if item.item_remplazo_id %}Seguir reponiendo{% else %}Reponer{% endif %}</a>{% endif %}
+  </nav>
+</header>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header">Características</div>
+    <dl class="row m-0 p-3">
+      <dt class="col-5">Categoría</dt><dd class="col-7">{{ item.categoria }}</dd>
+      <dt class="col-5">Cantidad</dt><dd class="col-7">{{ item.cantidad }}</dd>
+      <dt class="col-5">Precio unitario</dt><dd class="col-7">{{ item.valor_unitario|dinero }}</dd>
+      <dt class="col-5">Valor total</dt><dd class="col-7">{{ total|dinero }}</dd>
+      <dt class="col-5">Observaciones</dt><dd class="col-7">{{ item.observaciones_item|default:'—' }}</dd>
+    </dl></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Fechas y vínculos</div>
+    <dl class="row m-0 p-3">
+      <dt class="col-5">Adquisición {% ayuda 'Cuándo se compró el bien.' %}</dt><dd class="col-7">{{ adquisicion|date:'d/m/Y'|default:'—' }}</dd>
+      <dt class="col-5">Incorporación {% ayuda 'Desde cuándo está en la propiedad.' %}</dt><dd class="col-7">{{ item.fecha_incorporacion|date:'d/m/Y' }}</dd>
+      <dt class="col-5">Registrado en SWGI {% ayuda 'La pone el sistema al guardar el ítem.' %}</dt><dd class="col-7">{{ item.fecha_registro|date:'d/m/Y' }}</dd>
+      {% if origen %}<dt class="col-5">Lote original</dt><dd class="col-7"><a href="{% url 'inventario:item' origen.pk %}{{ origen_q }}">{{ origen.descripcion_item }}</a></dd>{% endif %}
+      {% if item.item_remplazo %}<dt class="col-5">Reposición</dt><dd class="col-7"><div class="swgi-reposicion"><div class="swgi-reposicion-fila">
+        {% if item.faltan_reposicion %}<span class="badge text-bg-warning">{% icono 'reponer' %}Reposición parcial</span>{% else %}<span class="badge text-bg-success">{% icono 'activar' %}Repuesto</span>{% endif %}
+        {% unidades repuestas item.cantidad %}</div>
+      <a href="{% url 'inventario:item' item.item_remplazo_id %}{{ origen_q }}">{{ item.item_remplazo.descripcion_item }}</a>
+      {% for otro, n in otras_reposiciones %}<span class="small d-block">{{ n }} unidad{{ n|pluralize:"es" }} antes con <a href="{% url 'inventario:item' otro.pk %}{{ origen_q }}">{{ otro.descripcion_item }}</a></span>{% endfor %}
+      {% if item.faltan_reposicion %}<span class="faltan">Faltan {{ item.faltan_reposicion }} por reponer</span>{% endif %}</div></dd>{% endif %}
+      {% for r in reemplaza_a %}<dt class="col-5">Repone a</dt><dd class="col-7">{{ r.repuestas }} unidad{{ r.repuestas|pluralize:"es" }} de <a href="{% url 'inventario:item' r.pk %}{{ origen_q }}">{{ r.descripcion_item }}</a> (dado de baja)</dd>{% endfor %}
+    </dl></div></div>
+  <div class="col-12"><div class="card"><div class="card-header">Historial de estados</div>
+    <table class="table table-sm mb-0"><thead><tr><th>Fecha</th><th>Estado</th><th>Usuario</th><th>Observaciones</th></tr></thead><tbody>
+    {% for c in cambios %}<tr><td>{{ c.fecha_cambio|date:'d/m/Y H:i' }}</td><td>{{ c.estado }}</td><td>{{ c.usuario }}</td><td>{{ c.observaciones_historial|default:'' }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-secondary">Sin cambios registrados.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

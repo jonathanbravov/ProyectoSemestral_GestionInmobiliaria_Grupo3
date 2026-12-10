@@ -1,0 +1,45 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Panel de administración{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Panel de administración</h1>
+<p class="swgi-sub">Cuentas, catálogos, solicitudes y correo del sistema. Las finanzas de cada propietario no se muestran aquí.</p>
+
+{# 1. Resumen: solo información, no se pulsa #}
+<section class="mb-4" aria-labelledby="titulo-resumen">
+  <h2 class="swgi-titulo-seccion" id="titulo-resumen">Resumen</h2>
+  <div class="swgi-cifras">
+    <div class="swgi-cifra"><span class="swgi-cifra-valor">{{ total }}</span><span class="swgi-cifra-etiqueta">Cuentas registradas</span></div>
+    <div class="swgi-cifra"><span class="swgi-cifra-valor">{{ activos }}</span><span class="swgi-cifra-etiqueta">Cuentas activas</span></div>
+    <div class="swgi-cifra {% if inactivos %}swgi-cifra-alerta{% endif %}"><span class="swgi-cifra-valor">{{ inactivos }}</span><span class="swgi-cifra-etiqueta">Cuentas desactivadas</span></div>
+    <div class="swgi-cifra {% if solicitudes_pendientes %}swgi-cifra-alerta{% endif %}"><span class="swgi-cifra-valor">{{ solicitudes_pendientes }}</span><span class="swgi-cifra-etiqueta">Solicitudes pendientes</span></div>
+    <div class="swgi-cifra {% if not correo_activo %}swgi-cifra-alerta{% endif %}"><span class="swgi-cifra-valor swgi-cifra-texto">{% if correo_activo %}Activo{% else %}Sin configurar{% endif %}</span><span class="swgi-cifra-etiqueta">Correo de avisos</span></div>
+  </div>
+</section>
+
+{# 2. Accesos rápidos: botones grandes que llevan a cada sección #}
+<section class="mb-4" aria-labelledby="titulo-accesos">
+  <h2 class="swgi-titulo-seccion" id="titulo-accesos">Accesos rápidos</h2>
+  <div class="swgi-atajos">
+    <a class="swgi-atajo" href="{% url 'usuarios_lista' %}">{% icono 'usuarios' 18 %}<span><strong>Usuarios y roles</strong><small>Crear, editar, activar o desactivar</small></span></a>
+    <a class="swgi-atajo" href="{% url 'solicitudes' %}">{% icono 'soporte' 18 %}<span><strong>Solicitudes de soporte</strong><small>{% if solicitudes_pendientes %}{{ solicitudes_pendientes }} pendiente{{ solicitudes_pendientes|pluralize }}{% else %}Sin pendientes{% endif %}</small></span></a>
+    <a class="swgi-atajo" href="{% url 'catalogos' %}">{% icono 'catalogos' 18 %}<span><strong>Catálogos</strong><small>Tipos, categorías y porcentajes</small></span></a>
+    <a class="swgi-atajo" href="{% url 'correo' %}">{% icono 'correo' 18 %}<span><strong>Correo y avisos</strong><small>Estado del envío y avisos de contratos</small></span></a>
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-6"><div class="swgi-tarjeta h-100"><h2>Cuentas por rol</h2>
+    <table class="table table-sm mb-0"><thead><tr><th>Rol</th><th class="text-end">Activas</th><th class="text-end">Desactivadas</th></tr></thead><tbody>
+    {% for f in por_rol %}<tr><td>{{ f.rol }}</td><td class="text-end">{{ f.activos }}</td><td class="text-end">{{ f.inactivos }}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-lg-6"><div class="swgi-tarjeta h-100"><h2>Últimas cuentas creadas</h2>
+    {% for u in recientes %}<div class="swgi-alerta-item align-items-center"><span class="swgi-celda-usuario"><span class="swgi-avatar">{{ u.nombre_usuario|slice:':1'|upper }}</span><span>{{ u.nombre_usuario }}<br><small class="text-secondary">{{ u.rol }}</small></span></span>
+      <span class="badge text-bg-{% if u.cuenta_activa %}success{% else %}secondary{% endif %} align-self-center">{% if u.cuenta_activa %}Activa{% else %}Desactivada{% endif %}</span></div>
+    {% empty %}<p class="text-secondary mb-0">Todavía no hay cuentas.</p>{% endfor %}</div></div>
+</div>
+{% if alertas %}
+<div class="swgi-tarjeta mt-3"><h2>{% icono 'alerta' 18 %}Contratos próximos a vencer</h2>
+{% for c in alertas %}<div class="swgi-alerta-item"><span>{{ c.documento.propiedad }} — contrato {{ c.pk }}, vence el {{ c.fecha_fin|date:'d/m/Y' }}</span>
+  <span class="badge text-bg-warning">{{ c.faltan }} día{{ c.faltan|pluralize }}</span></div>{% endfor %}</div>
+{% endif %}
+{% endblock %}

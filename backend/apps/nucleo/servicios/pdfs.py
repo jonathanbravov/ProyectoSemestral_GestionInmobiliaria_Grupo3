@@ -51,8 +51,8 @@ def _tabla(encabezados, filas, ancho_cols=None, alinear_der=()):
 
 
 def recibo_pdf(d):
-    """d: numero_recibo, fecha_pago, propiedad, inquilino, periodo, canon, importe_pagado,
-    saldo_aplicado, excedente_a_favor, pendiente, emitido_por."""
+    """d: numero_recibo, fecha_pago, propiedad, contrato, inquilino, periodo, canon, pendiente_antes, importe_pagado,
+    saldo_aplicado, excedente_a_favor, pendiente, emitido_por (contrato y pendiente_antes son opcionales)."""
     e = _estilos()
     buf = io.BytesIO()
     doc = _documento(buf, f'Recibo {d["numero_recibo"]}')
@@ -61,14 +61,16 @@ def recibo_pdf(d):
     filas = [
         ['Fecha de pago', str(d['fecha_pago'])],
         ['Propiedad', d['propiedad']],
+        *([['Contrato de arrendamiento', d['contrato']]] if d.get('contrato') else []),
         ['Inquilino', d['inquilino']],
         ['Período', d['periodo']],
         ['Canon del período', dinero(d['canon'])],
+        *([['Pendiente antes de este cobro', dinero(d['pendiente_antes'])]] if d.get('pendiente_antes') is not None else []),
         ['Importe recibido', dinero(d['importe_pagado'])],
         ['Saldo a favor aplicado', dinero(d['saldo_aplicado'])],
         ['Excedente registrado como saldo a favor', dinero(d['excedente_a_favor'])],
         ['Excedente asignado a devolución', dinero(d.get('importe_devolucion', 0))],
-        ['Pendiente del canon', dinero(d['pendiente'])],
+        ['Pendiente del canon después de este cobro', dinero(d['pendiente'])],
     ]
     t = Table(filas, colWidths=[7 * cm, 9 * cm])
     t.setStyle(TableStyle([('FONTSIZE', (0, 0), (-1, -1), 10), ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),

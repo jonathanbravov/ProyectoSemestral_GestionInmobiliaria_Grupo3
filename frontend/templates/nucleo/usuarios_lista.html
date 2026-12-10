@@ -1,10 +1,53 @@
 {% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
 {% block titulo %}Usuarios{% endblock %}
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3">Usuarios y roles</h1>
-  <a class="btn btn-primary" href="{% url 'usuario_nuevo' %}">Nuevo usuario</a></div>
-<table class="table table-hover bg-white"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody>
-{% for u in usuarios %}<tr><td>{{ u.nombre_usuario }}</td><td>{{ u.email_usuario }}</td><td>{{ u.rol }}</td>
-  <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'usuario_editar' u.pk %}">Editar</a></td></tr>
+{% include 'nucleo/_volver_panel.html' %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div><h1 class="h3 mb-1">Usuarios y roles</h1>
+    <p class="swgi-sub mb-0">{{ total }} cuenta{{ total|pluralize }} · {{ n_inactivos }} desactivada{{ n_inactivos|pluralize }}. Una cuenta desactivada no puede iniciar sesión.</p></div>
+  <a class="btn btn-primary" href="{% url 'usuario_nuevo' %}">{% icono 'agregar' %}Nuevo usuario</a></div>
+
+{% escena 'usuarios' %}
+<form method="get" class="swgi-barra-herramientas" role="search">
+  <div class="input-icono">{% icono 'buscar' %}<input type="search" name="q" value="{{ f_q }}" class="form-control" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario"></div>
+  <select name="rol" class="form-select" style="max-width:15rem" aria-label="Filtrar por rol"><option value="">Todos los roles</option>
+    {% for r in roles %}<option value="{{ r.nombre_roles }}" {% if f_rol == r.nombre_roles %}selected{% endif %}>{{ r.nombre_roles }}</option>{% endfor %}</select>
+  <select name="estado" class="form-select" style="max-width:13rem" aria-label="Filtrar por estado"><option value="">Activas y desactivadas</option>
+    <option value="activos" {% if f_estado == 'activos' %}selected{% endif %}>Solo activas</option><option value="inactivos" {% if f_estado == 'inactivos' %}selected{% endif %}>Solo desactivadas</option></select>
+  <button class="btn btn-outline-primary">{% icono 'filtro' %}Filtrar</button>
+  {% if f_q or f_rol or f_estado %}<a href="{% url 'usuarios_lista' %}" class="btn btn-outline-secondary">{% icono 'limpiar' %}Limpiar</a>{% endif %}
+</form>
+
+<table class="table table-hover bg-white"><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for u in usuarios %}<tr class="{% if not u.cuenta_activa %}swgi-cuenta-inactiva{% endif %}">
+  <td><span class="swgi-celda-usuario"><span class="swgi-avatar" aria-hidden="true">{{ u.nombre_usuario|slice:':1'|upper }}</span>{{ u.nombre_usuario }}{% if u.pk == user.pk %} <span class="badge text-bg-info ms-2">Tú</span>{% endif %}</span></td>
+  <td>{{ u.email_usuario }}</td><td>{{ u.rol }}</td>
+  <td><span class="badge text-bg-{% if u.cuenta_activa %}success{% else %}secondary{% endif %}"><span class="swgi-estado-punto {% if not u.cuenta_activa %}off{% endif %}"></span>{% if u.cuenta_activa %}Activa{% else %}Desactivada{% endif %}</span></td>
+  <td class="text-end"><span class="swgi-acciones">
+    {% url 'usuario_editar' u.pk as url_editar %}{% boton_editar url_editar 'Editar usuario' %}
+    {% if u.pk != user.pk %}
+      {% if u.cuenta_activa %}
+      <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#desactivar" data-nombre="{{ u.nombre_usuario }}" data-accion="{% url 'usuario_estado' u.pk %}">{% icono 'desactivar' %}Desactivar</button>
+      {% else %}
+      <form method="post" action="{% url 'usuario_estado' u.pk %}" class="d-inline">{% csrf_token %}<input type="hidden" name="accion" value="activar"><button class="btn btn-sm btn-outline-success">{% icono 'activar' %}Activar</button></form>
+      {% endif %}
+    {% endif %}</span></td></tr>
+{% empty %}<tr><td colspan="5"><div class="swgi-vacio">{% icono 'buscar' %}<div>Ninguna cuenta coincide con la búsqueda.</div></div></td></tr>
 {% endfor %}</tbody></table>
+
+<div class="modal fade" id="desactivar" tabindex="-1" aria-labelledby="desactivar-titulo" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form method="post" class="modal-content" id="form-desactivar">{% csrf_token %}
+  <input type="hidden" name="accion" value="desactivar">
+  <div class="modal-header"><h2 class="modal-title h5" id="desactivar-titulo">Desactivar cuenta</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+  <div class="modal-body"><p>¿Desactivar la cuenta de <strong data-nombre></strong>? No podrá iniciar sesión y su sesión abierta se cerrará. Sus datos se conservan y puedes volver a activarla cuando quieras.</p>
+    <label class="form-label" for="motivo-desactivar">Motivo (opcional, se le informa por correo)</label>
+    <input type="text" name="motivo" id="motivo-desactivar" class="form-control" maxlength="200" placeholder="Ej.: cuenta duplicada"></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger">{% icono 'desactivar' %}Desactivar cuenta</button></div>
+</form></div></div>
 {% endblock %}
+{% block scripts %}<script>
+document.getElementById('desactivar').addEventListener('show.bs.modal', function (e) {
+  var b = e.relatedTarget; this.querySelector('[data-nombre]').textContent = b.dataset.nombre;
+  document.getElementById('form-desactivar').action = b.dataset.accion;
+});
+</script>{% endblock %}

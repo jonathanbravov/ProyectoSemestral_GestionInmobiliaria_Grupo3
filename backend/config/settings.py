@@ -1,5 +1,6 @@
 """Configuración del SWGI. Todo lo sensible se lee de variables de entorno (ver .env.example)."""
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -8,6 +9,11 @@ FRONTEND_DIR = BASE_DIR.parent / 'frontend'
 
 def env(nombre, defecto=None):
     return os.environ.get(nombre, defecto)
+
+
+def secreto(nombre):
+    archivo = env(nombre + '_FILE')
+    return Path(archivo).read_text(encoding='utf-8').strip() if archivo else env(nombre, '')
 
 
 SECRET_KEY = env('DJANGO_SECRET_KEY', 'inseguro-solo-para-desarrollo-cambiar-en-produccion')
@@ -118,11 +124,11 @@ X_FRAME_OPTIONS = 'DENY'
 # PDF, fotos y capturas (PNG, JPG, JPEG, WEBP). 'ninguno' = el usuario captura todo a mano; 'http' = servicio propio (IA_URL).
 # En todos los casos el usuario revisa y confirma antes de registrar. La clave gratuita se crea en https://aistudio.google.com/apikey
 IA_PROVEEDOR = env('IA_PROVEEDOR', 'gemini')       # gemini | ninguno | http
-GEMINI_API_KEY = env('GEMINI_API_KEY', '')
+GEMINI_API_KEY = secreto('GEMINI_API_KEY')
 GEMINI_MODEL = env('GEMINI_MODEL', 'gemini-3.5-flash')
 GEMINI_URL = env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta')
 IA_URL = env('IA_URL', '')
-IA_API_KEY = env('IA_API_KEY', '')
+IA_API_KEY = secreto('IA_API_KEY')
 IA_TIMEOUT = int(env('IA_TIMEOUT', '45'))
 
 # Registro de usuarios desde la plataforma (pantalla /registro/). Crea siempre el rol «Propietario».
@@ -137,3 +143,22 @@ LOGGING = {
 
 # Las pruebas crean la base de datos de prueba cargando el script SQL (los modelos son managed=False).
 TEST_RUNNER = 'config.runner.EsquemaSQLRunner'
+
+
+# Correo saliente mediante SMTP (Gmail).
+EMAIL_HOST = env('SMTP_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(env('SMTP_PORT', '587'))
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = env('SMTP_USUARIO', '')
+# Google muestra la contraseña de aplicación en grupos separados por espacios: se quitan para que la autenticación no falle.
+EMAIL_HOST_PASSWORD = ''.join(secreto('SMTP_CLAVE').split())
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_TIMEOUT = 12
+SWGI_CORREO_ACTIVO = bool(EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)
+# Al crear cuentas se comprueba que el dominio del correo exista y reciba correo (DNS). En las pruebas no se consulta internet.
+SWGI_VERIFICAR_CORREO = env('SWGI_VERIFICAR_CORREO', '1') == '1' and 'test' not in sys.argv and 'pytest' not in sys.modules
+SWGI_SOPORTE_CORREO = env('SWGI_SOPORTE_CORREO', '')
+SWGI_SOPORTE_TELEFONO = env('SWGI_SOPORTE_TELEFONO', '')
+# Dirección pública del sistema (para los enlaces de los correos) y cada cuánto se revisan los avisos de contratos.
+SWGI_URL_BASE = env('SWGI_URL_BASE', '').rstrip('/')
+SWGI_ALERTAS_CADA_MINUTOS = int(env('SWGI_ALERTAS_CADA_MINUTOS', '360') or 360)

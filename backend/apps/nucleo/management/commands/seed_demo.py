@@ -36,18 +36,20 @@ class Command(BaseCommand):
             return
         hoy = datetime.date.today()
         rol = lambda n: Rol.objects.get(nombre_roles=n)  # noqa: E731
-        prop_u = Usuario.objects.create_user('propietario@swgi.test', clave, nombre_usuario='Laura Mendoza (propietaria)', rol=rol('Propietario'))
-        Usuario.objects.create_user('contador@swgi.test', clave, nombre_usuario='Carlos Vera (contador)', rol=rol('Contador/Asistente'))
-        Usuario.objects.create_user('admin@swgi.test', clave, nombre_usuario='Administrador del sistema', rol=rol('Administrador del sistema'))
+        prop_u = Usuario.objects.create_user('propietario@swgi.test', clave, nombre_usuario='laura.mendoza', nombre='Laura', apellido='Mendoza', rol=rol('Propietario'))
+        Usuario.objects.create_user('contador@swgi.test', clave, nombre_usuario='carlos.vera', nombre='Carlos', apellido='Vera', rol=rol('Contador/Asistente'))
+        Usuario.objects.create_user('admin@swgi.test', clave, nombre_usuario='admin', nombre='Administrador', apellido='del sistema', rol=rol('Administrador del sistema'))
         activa = Estado.objects.get(entidad_estados='PROPIEDAD', nombre_estado='Activa')
         tip = lambda n: TipoInmueble.objects.get(nombre_tipo=n)  # noqa: E731
         mod = lambda n: ModalidadRenta.objects.get(nombre_modalidad=n)  # noqa: E731
         inicio = hoy.replace(day=1) - datetime.timedelta(days=120)
         depto = Propiedad.objects.create(estado=activa, tipo_inmueble=tip('Departamento'), usuario=prop_u,
                                          nombre_propiedad='Departamento Centro', ciudad='Quito', provincia='Pichincha',
-                                         parroquia='Iñaquito', calle_principal='Av. Amazonas', calle_secundaria='Naciones Unidas')
+                                         parroquia='Iñaquito', calle_principal='Av. Amazonas', calle_secundaria='Naciones Unidas',
+                                         identificador='PREDIO:123456')
         casa = Propiedad.objects.create(estado=activa, tipo_inmueble=tip('Casa'), usuario=prop_u,
-                                        nombre_propiedad='Casa de Playa', ciudad='Salinas', provincia='Santa Elena')
+                                        nombre_propiedad='Casa de Playa', ciudad='Salinas', provincia='Santa Elena',
+                                        identificador='CATASTRAL:24-01-03-005')
         local = Propiedad.objects.create(estado=activa, tipo_inmueble=tip('Local comercial'), usuario=prop_u,
                                          nombre_propiedad='Local Plaza Norte', ciudad='Guayaquil', provincia='Guayas')
         srv_prop.registrar_inicial(depto, mod('Tradicional'), inicio)
@@ -84,6 +86,7 @@ class Command(BaseCommand):
         for desc, c, cant, val, e in [('Cama queen', 'Mobiliario', 2, '320', 'Bueno'), ('Refrigeradora', 'Equipamiento', 1, '650', 'Nuevo'),
                                       ('Televisor 42"', 'Equipamiento', 1, '280', 'Regular')]:
             srv_inventario.registrar_item(prop_u, casa, {'descripcion': desc, 'categoria': cat(c), 'cantidad': cant,
-                                                         'valor_unitario': Decimal(val), 'estado': est(e), 'fecha_registro': hoy})
+                                                         'valor_unitario': Decimal(val), 'estado': est(e), 'fecha_registro': hoy,
+                                                         'fecha_adquisicion': inicio})
         self.stdout.write(self.style.SUCCESS(
             f'Datos de demostración creados. Usuarios: propietario@swgi.test, contador@swgi.test, admin@swgi.test — contraseña: {clave}'))

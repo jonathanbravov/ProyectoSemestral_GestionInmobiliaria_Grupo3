@@ -3,7 +3,7 @@
 {% block titulo %}Crear cuenta{% endblock %}
 {% block contenido %}
 <h1>Crear cuenta</h1>
-<p class="swgi-acceso-sub">Elige si quieres administrar tus propiedades o trabajar como contador/asistente.</p>
+<p class="swgi-acceso-sub">Elige si quieres administrar tus propiedades o trabajar como contador/asistente. Después podrás entrar con tu correo o con tu nombre de usuario.</p>
 <form method="post" novalidate>{% csrf_token %}
   {% include 'nucleo/_campos.html' %}
   <button class="btn btn-primary px-4">Crear cuenta</button>

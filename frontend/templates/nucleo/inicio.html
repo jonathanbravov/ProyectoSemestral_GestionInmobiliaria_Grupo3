@@ -4,12 +4,13 @@
 {% block contenido %}
 <h1>Rentabilidad mensual</h1>
 <p class="swgi-sub">Consulta de indicadores{% if ver_finanzas %} y cierre por período{% endif %}.</p>
+{% if rol_actual == 'Administrador externo' %}<div class="alert alert-info d-flex gap-2 align-items-start">{% icono 'info' 18 %}<span>Tu cuenta tiene el rol <strong>Administrador externo</strong>. El administrador del sistema todavía no ha habilitado módulos para este rol.</span></div>{% endif %}
 {% if ver_finanzas %}
 <div class="row g-3 mb-3">
-  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador"><div class="etiqueta">Ingresos brutos</div><div class="valor">{{ tot.ingresos|dinero }}</div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador"><div class="etiqueta">Egresos</div><div class="valor">{{ tot.egresos|dinero }}</div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador"><div class="etiqueta">Comisiones</div><div class="valor">{{ tot.comision|dinero }}</div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador"><div class="etiqueta">Utilidad neta</div><div class="valor">{{ tot.utilidad|dinero }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador swgi-dato-positivo"><div class="etiqueta">Ingresos brutos</div><div class="valor">{{ tot.ingresos|dinero }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador swgi-dato-negativo"><div class="etiqueta">Egresos</div><div class="valor">{{ tot.egresos|dinero }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador swgi-dato-neutro"><div class="etiqueta">Comisiones</div><div class="valor">{{ tot.comision|dinero }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="swgi-indicador swgi-dato-neutro"><div class="etiqueta">Utilidad neta</div><div class="valor">{{ tot.utilidad|dinero }}</div></div></div>
 </div>
 <div class="swgi-tarjeta">
   <form method="get" class="swgi-filtros">
@@ -18,7 +19,8 @@
     <div><label class="form-label" for="propiedad">Propiedad</label>
       <select class="form-select" id="propiedad" name="propiedad"><option value="">Todas las propiedades</option>
         {% for p in propiedades %}<option value="{{ p.pk }}" {% if p.pk == propiedad_valor %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
-    <div><button class="btn btn-primary px-4">Consultar</button></div>
+    <div class="swgi-acciones-filtro"><button class="btn btn-outline-primary">{% icono 'filtro' %}Filtrar</button>
+      {% if filtrado %}<a class="btn btn-outline-secondary" href="{% url 'inicio' %}">{% icono 'limpiar' %}Limpiar</a>{% endif %}</div>
   </form>
   <h2>Ingresos y egresos por propiedad</h2>
   {% if grafico.etiquetas %}

@@ -3,7 +3,11 @@
 Matriz basada en el SRS (§ roles): 
 - Propietario: gestiona sus propiedades, contratos, movimientos y reportes.
 - Contador/Asistente: carga comprobantes, facturas y contratos; NO modifica propiedades ni comisiones.
-- Administrador del sistema: gestiona usuarios y roles y consulta todas las propiedades.
+- Administrador del sistema: gestiona usuarios y roles, consulta todas las propiedades y puede registrarlas a nombre de un
+  propietario, editarlas y cambiar su modalidad con las mismas reglas del propietario (nadie elimina propiedades).
+- Administrador externo: rol de cuenta que asigna el Administrador del sistema desde Usuarios y roles. Sus permisos
+  finales aún no están definidos: puede iniciar sesión y ver su inicio, pero no consulta propiedades, contratos ni
+  movimientos hasta que se le asignen permisos en PERMISOS.
 
 El contador trabaja con el propietario autorizado que seleccionó en la sesión.
 """
@@ -15,11 +19,14 @@ from django.core.exceptions import PermissionDenied
 PROPIETARIO = 'Propietario'
 CONTADOR = 'Contador/Asistente'
 ADMIN = 'Administrador del sistema'
+ADMIN_EXTERNO = 'Administrador externo'
+# Roles que el Administrador del sistema puede asignar en crear/editar usuario (todos los del catálogo `roles`).
+ROLES = (PROPIETARIO, CONTADOR, ADMIN, ADMIN_EXTERNO)
 
 PERMISOS = {
     # clave: roles autorizados
     'propiedades.ver': {PROPIETARIO, CONTADOR, ADMIN},
-    'propiedades.editar': {PROPIETARIO},
+    'propiedades.editar': {PROPIETARIO, ADMIN},
     'personas.ver': {PROPIETARIO, CONTADOR},
     'personas.editar': {PROPIETARIO, CONTADOR},
     'contratos.ver': {PROPIETARIO, CONTADOR},
@@ -37,6 +44,9 @@ PERMISOS = {
     'reportes.ver': {PROPIETARIO, CONTADOR},
     'periodos.cerrar': {PROPIETARIO},
     'usuarios.gestionar': {ADMIN},
+    'catalogos.gestionar': {ADMIN},
+    'soporte.usar': {PROPIETARIO, CONTADOR},
+    'soporte.atender': {ADMIN},
     'documentos.descargar': {PROPIETARIO, CONTADOR},
 }
 

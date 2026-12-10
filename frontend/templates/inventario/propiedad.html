@@ -2,21 +2,32 @@
 {% load swgi_extras %}
 {% block titulo %}Inventario — {{ p }}{% endblock %}
 {% block contenido %}
-<a class="btn btn-outline-secondary mb-3" href="{% url 'propiedades:ficha' p.pk %}">Regresar a la ficha</a>
+<a class="btn btn-outline-secondary mb-3" href="{{ volver_url }}">{% icono 'volver' %}{{ volver_texto }}</a>
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><h1 class="h3 mb-0">Inventario — {{ p }}</h1>
-  <div class="btn-group">{% if perm.inventario_editar %}<a class="btn btn-primary" href="{% url 'inventario:nuevo_item' p.pk %}">Nuevo ítem</a>{% endif %}
-  {% if es_temporal %}<a class="btn btn-outline-primary" target="_blank" href="{% url 'inventario:acta' p.pk %}">Acta de entrega valorizada (PDF)</a>{% endif %}</div></div>
-<div class="alert alert-light border">Valor total del equipamiento activo: <b>{{ valor_total|dinero }}</b> <span class="text-secondary">(excluye ítems dados de baja)</span></div>
-<table class="table bg-white"><thead><tr><th>Descripción</th><th>Categoría</th><th class="text-end">Cant.</th><th class="text-end">P. unitario</th><th class="text-end">Total</th><th>Estado</th><th>Registro</th><th>Incorporación</th><th></th></tr></thead><tbody>
-{% for i in activos %}<tr><td>{{ i.descripcion_item }}{% if i.observaciones_item %}<div class="small text-secondary">{{ i.observaciones_item }}</div>{% endif %}</td><td>{{ i.categoria }}</td>
+  <div class="btn-group">{% if perm.inventario_editar %}<a class="btn btn-primary" href="{% url 'inventario:nuevo_item' p.pk %}{{ origen_q }}">{% icono 'agregar' %}Nuevo ítem</a>{% endif %}
+  {% if es_temporal %}<a class="btn btn-outline-primary" target="_blank" href="{% url 'inventario:acta' p.pk %}">{% icono 'documento' %}Acta de entrega valorizada (PDF)</a>{% endif %}</div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi swgi-dato-positivo"><span class="swgi-medalla">{% icono 'dinero' %}</span><div><div class="etiqueta">Valor total del equipamiento activo</div><div class="valor fs-4 swgi-dinero">{{ valor_total|dinero }}</div><div class="small text-secondary">excluye ítems dados de baja</div></div></div></div>
+  <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi swgi-dato-neutro"><span class="swgi-medalla neutro">{% icono 'estado' %}</span><div><div class="etiqueta">En buen uso</div><div class="valor fs-4 swgi-dinero">{{ resumen.operativo|dinero }}</div><div class="small text-secondary">{{ resumen.unidades_operativas }} unidad{{ resumen.unidades_operativas|pluralize:"es" }}</div></div></div></div>
+  <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi {% if total_danados or resumen.unidades_danadas %}swgi-dato-alerta{% else %}swgi-dato-neutro{% endif %}"><span class="swgi-medalla {% if resumen.unidades_danadas %}peligro{% else %}neutro{% endif %}">{% icono 'advertencia' %}</span><div><div class="etiqueta">Dañado (aún sin dar de baja)</div><div class="valor fs-4 swgi-dinero">{{ resumen.danado|dinero }}</div><div class="small text-secondary">{{ resumen.unidades_danadas }} unidad{{ resumen.unidades_danadas|pluralize:"es" }}</div></div></div></div>
+</div>
+<table class="table table-hover bg-white swgi-tabla-ajustada"><thead><tr><th>Ítem {% ayuda 'Toca el nombre para ver la ficha y el historial del ítem.' %}</th><th>Categoría</th><th class="text-end">Cant.</th><th class="text-end">P. unitario</th><th class="text-end">Total</th><th>Estado</th><th>Adquisición {% ayuda 'Cuándo se compró el bien.' %}</th><th>Incorporación {% ayuda 'Desde cuándo está en la propiedad.' %}</th><th class="text-end">Acciones</th></tr></thead><tbody>
+{% for i in activos %}<tr class="{% if i.danado %}table-danger-suave{% endif %}"><td><a href="{% url 'inventario:item' i.pk %}{{ origen_q }}">{{ i.descripcion_item }}</a>{% if i.observaciones_item %}<div class="small text-secondary">{{ i.observaciones_item }}</div>{% endif %}</td><td>{{ i.categoria }}</td>
   <td class="text-end">{{ i.cantidad }}</td><td class="text-end">{{ i.valor_unitario|dinero }}</td><td class="text-end">{{ i.total|dinero }}</td>
-  <td><span class="badge text-bg-{{ i.estado.nombre_estado|clase_estado }}">{{ i.estado }}</span></td><td>{{ i.fecha_registro|date:'d/m/Y' }}</td><td>{{ i.fecha_incorporacion|date:'d/m/Y' }}</td>
-  <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'inventario:historial' i.pk %}">Historial</a>
-    {% if perm.inventario_editar %}<a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:estado' i.pk %}">Estado</a>{% endif %}</td></tr>
-{% empty %}<tr><td colspan="9" class="text-secondary">No hay ítems activos.</td></tr>{% endfor %}</tbody></table>
+  <td><span class="badge text-bg-{{ i.estado.nombre_estado|clase_estado }}">{{ i.estado }}</span></td><td>{{ i.adquisicion|date:'d/m/Y'|default:'—' }}</td><td>{{ i.fecha_incorporacion|date:'d/m/Y' }}</td>
+  <td class="text-end">{% if perm.inventario_editar %}<span class="swgi-acciones swgi-acciones-columna"><a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:estado' i.pk %}{{ origen_q }}">{% icono 'estado' %}Estado</a>
+    {% if i.danado %}<a class="btn btn-sm btn-outline-danger" href="{% url 'inventario:estado' i.pk %}?baja=1{{ origen_a }}" title="Retirar el ítem dañado del inventario activo">{% icono 'baja' %}Dar de baja</a>{% endif %}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="9"><div class="swgi-vacio">{% icono 'inventario' %}<div>No hay ítems activos.</div></div></td></tr>{% endfor %}</tbody></table>
 {% if baja %}<h2 class="h5 mt-4">Ítems dados de baja (historial)</h2>
-<table class="table table-sm bg-white"><thead><tr><th>Descripción</th><th>Cant.</th><th>Reemplazo</th><th></th></tr></thead><tbody>
-{% for i in baja %}<tr><td>{{ i.descripcion_item }}</td><td>{{ i.cantidad }}</td><td>{% if i.remplazo %}{{ i.remplazo.descripcion_item }}{% else %}—{% endif %}</td>
-  <td class="text-end">{% if not es_temporal and not i.remplazo and perm.inventario_editar %}<a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:reponer' i.pk %}">Reponer</a>{% endif %}
-  <a class="btn btn-sm btn-outline-secondary" href="{% url 'inventario:historial' i.pk %}">Historial</a></td></tr>{% endfor %}</tbody></table>{% endif %}
+<table class="table table-sm bg-white swgi-tabla-ajustada"><thead><tr><th>Ítem dado de baja</th><th class="text-end">Unidades dadas de baja</th><th>Reposición</th><th class="text-end">Acciones</th></tr></thead><tbody>
+{% for i in baja %}<tr><td><a href="{% url 'inventario:item' i.pk %}{{ origen_q }}">{{ i.descripcion_item }}</a><div class="small text-secondary">Baja registrada el {{ i.fecha_baja|date:'d/m/Y'|default:'—' }}</div></td>
+  <td class="text-end">{{ i.cantidad }}</td>
+  <td><div class="swgi-reposicion"><div class="swgi-reposicion-fila">
+      {% if i.remplazo and not i.faltan %}<span class="badge text-bg-success">{% icono 'activar' %}Repuesto</span>
+      {% elif i.remplazo %}<span class="badge text-bg-warning">{% icono 'reponer' %}Reposición parcial</span>
+      {% else %}<span class="badge text-bg-secondary">{% icono 'reloj' %}Sin reponer</span>{% endif %}
+      {% unidades i.repuestas i.cantidad %}</div>
+    {% if i.remplazo %}<a class="small" href="{% url 'inventario:item' i.remplazo.pk %}{{ origen_q }}">{% icono 'inventario' %}{{ i.remplazo.descripcion_item }}</a>{% endif %}
+    {% if i.remplazo and i.faltan %}<span class="faltan">Faltan {{ i.faltan }} por reponer</span>{% endif %}</div></td>
+  <td class="text-end">{% if not es_temporal and i.faltan and perm.inventario_editar %}<a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:reponer' i.pk %}{{ origen_q }}">{% icono 'reponer' %}{% if i.remplazo %}Seguir reponiendo{% else %}Reponer{% endif %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% endblock %}

@@ -28,3 +28,18 @@ def test_estado_por_vigencia():
     assert f.estado_por_vigencia(dt.date(2026, 12, 3), hoy) == 'Vigente'
     assert f.estado_por_vigencia(dt.date(2026, 12, 2), hoy) == 'Vencido'
     assert f.estado_por_vigencia(dt.date(2030, 1, 1), hoy, terminado=True) == 'Terminado'
+
+
+def test_etapas_del_aviso_por_correo_al_propietario():
+    hoy = dt.date(2026, 12, 8)
+    en = lambda dias, alerta: f.etapas_de_aviso(hoy + dt.timedelta(days=dias), alerta, hoy)  # noqa: E731
+    assert en(40, 30) == []                                   # aún fuera del plazo de alerta
+    assert en(30, 30) == ['inicio']                           # justo al entrar al plazo
+    assert en(10, 30) == ['inicio']
+    assert en(3, 30) == ['inicio', 'urgente']                 # días de alerta próximos a cero
+    assert en(1, 30) == ['inicio', 'urgente']
+    assert en(0, 30) == ['inicio', 'urgente', 'vence_hoy']    # el día del vencimiento
+    assert en(-1, 30) == []                                   # ya venció: no se avisa más
+    assert en(2, 3) == ['inicio']                             # alerta corta: no hay etapa «urgente» aparte
+    assert en(0, 3) == ['inicio', 'vence_hoy']
+    assert en(5, None) == [] and en(5, 0) == []               # sin anticipación definida

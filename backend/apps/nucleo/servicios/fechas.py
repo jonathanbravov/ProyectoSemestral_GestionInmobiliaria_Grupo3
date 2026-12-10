@@ -50,6 +50,29 @@ def alerta_vencimiento(fecha_fin, dias_alerta, hoy):
     return 0 <= faltan <= dias_alerta
 
 
+DIAS_URGENTE = 3
+ORDEN_ETAPAS = ('inicio', 'urgente', 'vence_hoy')
+
+
+def etapas_de_aviso(fecha_fin, dias_alerta, hoy):
+    """Etapas del aviso por correo al propietario que ya corresponden hoy, de la más leve a la más urgente.
+
+    inicio: faltan `dias_alerta` días o menos. urgente: faltan 3 días o menos (solo si la alerta es mayor a 3 días,
+    para que el propietario reciba un segundo aviso cuando el contador esté por llegar a cero). vence_hoy: el contrato
+    vence hoy. Sin anticipación definida o ya vencido no hay avisos."""
+    if not dias_alerta:
+        return []
+    faltan = dias_para_vencer(fecha_fin, hoy)
+    if faltan < 0 or faltan > dias_alerta:
+        return []
+    etapas = ['inicio']
+    if dias_alerta > DIAS_URGENTE and faltan <= DIAS_URGENTE:
+        etapas.append('urgente')
+    if faltan == 0:
+        etapas.append('vence_hoy')
+    return etapas
+
+
 def estado_por_vigencia(fecha_fin, hoy, terminado=False):
     """RF-12: Terminado / Vencido / Vigente."""
     if terminado:

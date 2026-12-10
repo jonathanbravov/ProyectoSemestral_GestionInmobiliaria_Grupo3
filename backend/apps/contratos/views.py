@@ -1,11 +1,12 @@
 import datetime
 
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from apps.nucleo.atencion import texto_porcentaje
 from apps.nucleo.auditoria import auditar
 from apps.nucleo.models import Contrato, ContratoAdministracion, ContratoArrendamiento
 from apps.nucleo.permisos import permiso_requerido, propiedades_visibles
@@ -24,6 +25,7 @@ def _contratos_visibles(usuario):
 def _fila(c, hoy):
     arr = getattr(c, '_arr', None)
     return {'c': c, 'tipo': 'Arrendamiento' if arr else 'Administración', 'propiedad': c.documento.propiedad,
+            'propiedad_id': c.documento.propiedad_id,
             'con': (arr.inquilino.usuario_externo if arr else c._adm.administrador_externo.usuario_externo),
             'alerta': c.estado.nombre_estado == 'Vigente' and fechas.alerta_vencimiento(c.fecha_fin, c.dias_alerta, hoy),
             'faltan': fechas.dias_para_vencer(c.fecha_fin, hoy)}
@@ -36,6 +38,7 @@ def lista(request):
     servicios.actualizar_estados(hoy)
     qs = _contratos_visibles(request.user).select_related('estado', 'documento__propiedad').order_by('-fecha_inicio')
     f_estado, f_tipo, f_prop = request.GET.get('estado', ''), request.GET.get('tipo', ''), request.GET.get('propiedad', '')
+    f_q = ' '.join((request.GET.get('q') or '').split())[:80]
     if f_estado:
         qs = qs.filter(estado__nombre_estado=f_estado)
     if f_prop.isdigit():
@@ -49,9 +52,13 @@ def lista(request):
             continue
         if f_tipo == 'administracion' and not c._adm:
             continue
-        filas.append(_fila(c, hoy))
+        fila = _fila(c, hoy)
+        if f_q and f_q.casefold() not in f'{fila["con"]} {fila["propiedad"]} {c.pk}'.casefold():
+            continue
+        filas.append(fila)
     return render(request, 'contratos/lista.html', {
-        'filas': filas, 'f_estado': f_estado, 'f_tipo': f_tipo, 'f_prop': f_prop,
+        'filas': filas, 'f_estado': f_estado, 'f_tipo': f_tipo, 'f_prop': f_prop, 'f_q': f_q,
+        'filtrado': bool(f_estado or f_tipo or f_prop or f_q),
         'propiedades': propiedades_visibles(request.user).order_by('nombre_propiedad')})
 
 
@@ -63,19 +70,29 @@ def crear(request, tipo):
         raise PermissionDenied
     propiedad_id = request.GET.get('propiedad')
     propiedad = get_object_or_404(propiedades_visibles(request.user), pk=propiedad_id) if propiedad_id and propiedad_id.isascii() and propiedad_id.isdigit() and len(propiedad_id) <= 10 else None
+    inicial = {'propiedad': propiedad}
     form = FORMULARIOS[tipo](request.POST or None, request.FILES or None, usuario=request.user,
-                             propiedad_fija=propiedad, initial={'propiedad': propiedad})
+                             propiedad_fija=propiedad, initial=inicial)
+    campo = 'inquilino' if tipo == 'arrendamiento' else 'administrador'
+    contraparte = request.GET.get('contraparte', '')
+    if not form.is_bound and contraparte.isascii() and contraparte.isdigit() and len(contraparte) <= 9:
+        form.initial[campo] = form.fields[campo].queryset.filter(pk=contraparte).first()
     if request.method == 'POST' and form.is_valid():
         d = form.cleaned_data
-        c = servicios.registrar_contrato(tipo, d['propiedad'], d['archivo'], d)
-        auditar(request.user, f'Contrato {tipo} {c.pk} registrado en la propiedad {d["propiedad"].pk}', 'CREAR')
-        messages.success(request, 'Contrato registrado.')
-        return redirect('contratos:detalle', pk=c.pk)
+        try:
+            c = servicios.registrar_contrato(tipo, d['propiedad'], d['archivo'], d)
+        except ValidationError as error:      # otro contrato se registró entre la revisión y la confirmación
+            form.add_error('fecha_inicio', error)
+        else:
+            auditar(request.user, f'Contrato {tipo} {c.pk} registrado en la propiedad {d["propiedad"].pk}', 'CREAR')
+            messages.success(request, 'Contrato registrado.')
+            return redirect('contratos:detalle', pk=c.pk)
     titulo = 'Nuevo contrato de arrendamiento' if tipo == 'arrendamiento' else 'Nuevo contrato de administración'
     return render(request, 'contratos/formulario_revision.html', {
-        'form': form, 'titulo': titulo,
+        'form': form, 'titulo': titulo, 'rangos_ocupados': form.rangos_ocupados(),
         'volver_url': reverse('propiedades:ficha', args=[propiedad.pk]) if propiedad else reverse('contratos:lista'),
-        'persona_url': f"{reverse('personas:nueva')}?contrato={tipo}&propiedad={propiedad.pk}" if propiedad else '',
+        'persona_url': f"{reverse('personas:nueva')}?contrato={tipo}" + (f'&propiedad={propiedad.pk}' if propiedad else ''),
+        'persona_campo': campo,
         'persona_texto': 'Registrar inquilino' if tipo == 'arrendamiento' else 'Registrar administrador externo'})
 
 
@@ -110,17 +127,21 @@ def renovar(request, pk):
     if arr:
         inicial.update(inquilino=arr.inquilino_id, garantia=arr.garantia, pago_mensual=arr.pago_mensual, dia_pago=arr.dia_pago)
     if adm:
-        inicial.update(administrador=adm.administrador_externo_id, porcentaje_comision=int(adm.porcentaje_comision),
+        inicial.update(administrador=adm.administrador_externo_id, porcentaje_comision=texto_porcentaje(adm.porcentaje_comision),
                        penalizacion=adm.penalizacion)
     form = FORMULARIOS[tipo](request.POST or None, request.FILES or None, usuario=request.user,
-                             propiedad_fija=anterior.documento.propiedad, initial=inicial)
+                             propiedad_fija=anterior.documento.propiedad, reemplaza=anterior, initial=inicial)
     if request.method == 'POST' and form.is_valid():
         d = form.cleaned_data
-        nuevo = servicios.registrar_contrato(tipo, d['propiedad'], d['archivo'], d, anterior=anterior)
-        auditar(request.user, f'Contrato {anterior.pk} renovado por el contrato {nuevo.pk}', 'RENOVAR')
-        messages.success(request, 'Contrato renovado. El contrato anterior quedó Terminado y se conserva para consulta.')
-        return redirect('contratos:detalle', pk=nuevo.pk)
+        try:
+            nuevo = servicios.registrar_contrato(tipo, d['propiedad'], d['archivo'], d, anterior=anterior)
+        except ValidationError as error:
+            form.add_error('fecha_inicio', error)
+        else:
+            auditar(request.user, f'Contrato {anterior.pk} renovado por el contrato {nuevo.pk}', 'RENOVAR')
+            messages.success(request, 'Contrato renovado. El contrato anterior quedó Terminado y se conserva para consulta.')
+            return redirect('contratos:detalle', pk=nuevo.pk)
     return render(request, 'contratos/formulario_revision.html', {
-        'form': form, 'titulo': f'Renovar o modificar condiciones del contrato {anterior.pk}', 'volver_url': f'/contratos/{anterior.pk}/',
+        'form': form, 'rangos_ocupados': form.rangos_ocupados(), 'titulo': f'Renovar o modificar condiciones del contrato {anterior.pk}', 'volver_url': f'/contratos/{anterior.pk}/',
         'ayuda': 'Se registrará un contrato nuevo vinculado a este. Cargue el PDF del contrato renovado.'})
 

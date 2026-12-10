@@ -3,6 +3,7 @@ import mimetypes
 
 from django import forms
 from django.contrib import messages
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from contextlib import nullcontext
 
@@ -18,14 +19,15 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from apps.inventario import servicios as srv_inventario
 from apps.inventario.forms import FormularioItem
+from apps.nucleo import registros
 from apps.nucleo.auditoria import auditar
-from apps.nucleo.models import (Categoria, ItemInventario, MovimientoFinanciero, PagoArrendamiento, PeriodoMensual, SaldoFavor)
+from apps.nucleo.models import (Categoria, ItemInventario, MovimientoFinanciero, PagoArrendamiento, PeriodoMensual)
 from apps.nucleo.permisos import permiso_requerido, propiedades_visibles, tiene_permiso
 from apps.nucleo.servicios import calculos, documentos as srv_documentos, ia, pdfs
 from apps.nucleo.servicios.periodos import PeriodoCerrado
 
 from . import servicios
-from .forms import (FormularioAnulacion, FormularioCategoria, FormularioCategoriaEdicion, FormularioDevolucion,
+from .forms import (FormularioAdjuntarDocumento, FormularioAnulacion, FormularioCategoria, FormularioCategoriaEdicion, FormularioDevolucion,
                     FormularioMovimiento, FormularioPagoCanon, FormularioReactivacion, FormularioSubida)
 
 ERRORES_NEGOCIO = (servicios.ReglaMovimiento, PeriodoCerrado)
@@ -108,13 +110,18 @@ def lista(request):
         qs = qs.filter(propiedad_id=int(f_prop))
     if request.GET.get('tipo') in ('INGRESO', 'EGRESO'):
         qs = qs.filter(tipo_movimiento=request.GET['tipo'])
+    f_q = ' '.join((request.GET.get('q') or '').split())[:80]
+    if f_q:
+        qs = qs.filter(Q(descripcion_movimiento__icontains=f_q) | Q(categoria__nombre_categoria__icontains=f_q)
+                       | Q(propiedad__nombre_propiedad__icontains=f_q))
     movs = list(qs)
     _datos_recibos(movs)
     ingresos, egresos = servicios.totales(movs)
     periodo = PeriodoMensual.objects.filter(anio=anio, mes=mes).first()
     return render(request, 'movimientos/lista.html', {
         'movs': movs, 'ingresos': ingresos, 'egresos': egresos, 'balance': ingresos - egresos, 'anio': anio, 'mes': mes,
-        'propiedades': props, 'f_prop': f_prop, 'f_tipo': request.GET.get('tipo', ''),
+        'propiedades': props, 'f_prop': f_prop, 'f_tipo': request.GET.get('tipo', ''), 'f_q': f_q,
+        'filtrado': bool((f_prop and not propiedad_flujo) or request.GET.get('tipo') or f_q or (anio, mes) != (hoy.year, hoy.month)),
         'cerrado': bool(periodo and periodo.fecha_cierre), 'anios': range(min(hoy.year - 4, anio), max(hoy.year + 1, anio) + 1),
         'meses': range(1, 13), **_contexto_flujo(propiedad_flujo)})
 
@@ -150,7 +157,12 @@ def _contexto_documento(pend):
     origen = 'la lectura del PDF' if pend['origen'] == 'pdf_local' else 'la IA'
     aviso = (f'Datos sugeridos por {origen} ({", ".join(leidos)}): compárelos con el original y corríjalos si hace falta.'
              if con_datos else 'No se pudieron leer datos del documento: capture la información viendo la imagen o el PDF.')
-    return {'pend': pend, 'aviso_ia': aviso, 'con_datos': con_datos, 'tipo_leido': ia.TIPOS_DOCUMENTO.get(pend['tipo_documento'], ''),
+    if pend.get('intentos', 1) == 0:
+        aviso = 'Puedes conservar el documento adjunto o reemplazarlo.'
+    elif not con_datos and pend.get('intentos', 1) >= 3:
+        aviso = 'Se agotaron los tres intentos. Ingresa los datos manualmente.'
+    return {'pend': pend, 'aviso_ia': aviso,
+            'reintentar_ia': not con_datos and 0 < pend.get('intentos', 1) < 3, 'proximo_intento': pend.get('intentos', 1) + 1, 'con_datos': con_datos, 'tipo_leido': ia.TIPOS_DOCUMENTO.get(pend['tipo_documento'], ''),
             'previa_imagen': ext in ('png', 'jpg', 'jpeg', 'webp'), 'previa_pdf': ext == 'pdf'}
 
 
@@ -164,19 +176,19 @@ def _resolver_categoria(nombre, sentido):
     return candidatas[0] if candidatas and not sentido else None
 
 
-def _guardar_pendiente(request, archivo, datos, propiedad=None):
-    anterior = request.session.pop(SESION, None)
+def _guardar_pendiente(request, archivo, datos, propiedad=None, *, intentos=1, reposicion=None):
+    anterior = request.session.get(SESION)
+    token, _ = srv_documentos.guardar_temporal(archivo)
     if anterior:
         srv_documentos.descartar_temporal(anterior['token'])
-    token, _ = srv_documentos.guardar_temporal(archivo)
     descripcion, numero = datos.get('descripcion') or '', datos.get('numero') or ''
     if numero and numero not in descripcion:
         descripcion = f'{descripcion} · N.º {numero}' if descripcion else f'N.º {numero}'
     sentido = datos.get('sentido')
     cat = _resolver_categoria(datos.get('categoria'), sentido)
     request.session[SESION] = {
-        'token': token, 'nombre': archivo.name, 'origen': datos['origen'],
-        'propiedad_id': propiedad.pk if propiedad else None,
+        'token': token, 'nombre': archivo.name, 'origen': datos['origen'], 'intentos': intentos,
+        'propiedad_id': propiedad.pk if propiedad else None, 'reposicion': reposicion,
         'importe': str(datos['importe']) if datos['importe'] is not None else '',
         'fecha': datos['fecha'].isoformat() if datos['fecha'] else '', 'descripcion': descripcion[:250],
         'tipo_documento': datos.get('tipo_documento') or '', 'sentido': sentido or '', 'categoria': cat.pk if cat else None}
@@ -223,14 +235,76 @@ def nuevo(request):
         archivo = form.cleaned_data['archivo']
         contenido = archivo.read()
         archivo.seek(0)
-        try:
-            datos = ia.extraer_datos(archivo.name, contenido, [c.nombre_categoria for c in servicios.categorias_libres()])
-        except ia.IAError as e:
-            datos = dict(ia.CAMPOS_VACIOS)
-            messages.warning(request, f'No se pudo procesar con IA ({e}). Puede capturar los datos manualmente.')
-        _guardar_pendiente(request, archivo, datos, propiedad_flujo)
-        return _volver_a('movimientos:registrar', propiedad_flujo)
+        propietario = _propiedad_del_propietario(request, propiedad_flujo)
+        # Primero el archivo mismo (sin gastar una lectura de la IA) y después el número que la IA encuentre en él.
+        motivo = propietario and servicios.motivo_duplicado(propietario, contenido=contenido)
+        if not motivo:
+            datos = _leer_documento(archivo.name, contenido)
+            motivo = propietario and servicios.motivo_duplicado(
+                propietario, datos.get('tipo_documento') or None, datos.get('numero') or '')
+        if motivo:
+            form.add_error('archivo', motivo)
+        else:
+            _guardar_pendiente(request, archivo, datos, propiedad_flujo)
+            return _volver_a('movimientos:registrar', propiedad_flujo)
     return render(request, 'movimientos/nuevo.html', {'form': form, **_contexto_documento(_pendiente(request)), **_contexto_flujo(propiedad_flujo)})
+
+
+def _propiedad_del_propietario(request, propiedad_flujo=None):
+    """Una propiedad cualquiera del propietario con el que se trabaja: sirve para comparar contra todos sus movimientos."""
+    return propiedad_flujo or propiedades_visibles(request.user).first()
+
+
+@permiso_requerido('movimientos.registrar')
+@require_POST
+def verificar_numero(request):
+    """Validación en tiempo real: ¿ese número de factura, recibo o transacción ya está registrado en alguna propiedad del propietario?"""
+    numero = ' '.join((request.POST.get('numero_documento') or '').split())[:50]
+    tipo = request.POST.get('tipo_documento') or None
+    if tipo not in servicios.TIPOS_CON_NUMERO:
+        tipo = None
+    propietario = _propiedad_del_propietario(request, _propiedad_flujo(request))
+    motivo = propietario and numero and servicios.motivo_duplicado(propietario, tipo, numero)
+    return JsonResponse({'mensaje': motivo or ''})
+
+
+def _leer_documento(nombre, contenido):
+    try:
+        return ia.extraer_datos(nombre, contenido, [c.nombre_categoria for c in servicios.categorias_libres()])
+    except ia.IAError:
+        return dict(ia.CAMPOS_VACIOS)
+
+
+@permiso_requerido('movimientos.registrar')
+@require_POST
+def documento_reintentar(request):
+    propiedad = _propiedad_flujo(request)
+    pend = _pendiente(request)
+    if not pend or request.POST.get('documento_pendiente') != pend['token']:
+        raise Http404
+    if not _contexto_documento(pend)['reintentar_ia']:
+        return _volver_a('movimientos:registrar', propiedad)
+    from django.core.files import File
+
+    ruta = srv_documentos.ruta_temporal(pend['token'])
+    if not ruta:
+        raise Http404
+    contenido = ruta.read_bytes()
+    from io import BytesIO
+    # Guardar el contador antes de llamar al proveedor, conservar el comprobante.
+    pend['intentos'] = pend.get('intentos', 1) + 1
+    request.session[SESION] = pend
+    datos = _leer_documento(pend['nombre'], contenido)
+    _guardar_pendiente(request, File(BytesIO(contenido), name=pend['nombre']), datos, propiedad,
+                       intentos=pend['intentos'])
+    destino = {'canon': 'movimientos:pago_canon', 'devolucion': 'movimientos:devolucion'}.get(
+        request.POST.get('regresar'), 'movimientos:registrar')
+    return _volver_a(destino, propiedad)
+
+
+def _datos_confirmacion(request, d, pend):
+    return [request.user.pk, d['propiedad'].pk, d['tipo'], d['categoria'].pk, d['fecha_efectiva'].isoformat(),
+            str(d['monto']), d['descripcion'], d['tipo_documento'], pend['token'] if pend else None]
 
 
 @permiso_requerido('movimientos.registrar')
@@ -251,7 +325,8 @@ def registrar(request):
             raise PermissionDenied
         if not propiedad_flujo:
             raise Http404
-        pend = None
+        referencia = token or anterior
+        pend = pend if pend and pend.get('reposicion') == referencia else None
         if token is not None:
             borrador = request.session.get(srv_inventario.SESION_REPOSICION)
             if not borrador or borrador['token'] != token or borrador['propiedad'] != propiedad_flujo.pk:
@@ -270,7 +345,9 @@ def registrar(request):
                                      propiedad=propiedad_flujo, item_remplazo_id=int(anterior),
                                      item_remplazo__propiedad=propiedad_flujo)
             nuevo = baja.item_remplazo
-            cantidad, valor, descripcion = nuevo.cantidad, nuevo.valor_unitario, nuevo.descripcion_item
+            # Si la reposición se sumó a un ítem existente, el egreso corresponde solo a las unidades de esa última reposición.
+            cantidad = registros.ultimas_repuestas().get(baja.pk, nuevo.cantidad)
+            valor, descripcion = nuevo.valor_unitario, nuevo.descripcion_item
         categoria, creada = Categoria.objects.get_or_create(
             entidad_categoria='EGRESO', nombre_categoria=srv_inventario.CATEGORIA_REPOSICION)
         if creada:
@@ -280,21 +357,47 @@ def registrar(request):
     elif pend:
         inicial = {'tipo': pend['sentido'] or 'EGRESO', 'fecha_efectiva': pend['fecha'] or localdate().isoformat(),
                    'monto': pend['importe'] or None, 'descripcion': pend['descripcion'],
+                   'numero_documento': servicios.numero_de(pend['descripcion']),
                    'tipo_documento': pend['tipo_documento'] or 'FACTURA', 'categoria': pend['categoria']}
     form = FormularioMovimiento(request.POST or None, request.FILES or None, initial=inicial, usuario=request.user,
-                                con_documento=bool(pend), propiedad=propiedad_flujo)
+                                propiedad=propiedad_flujo)
+    if pend:
+        form.fields['archivo'].label = 'Reemplazar documento adjunto (opcional)'
+    confirmacion_duplicado = None
     if es_reposicion:
         form.fields['tipo'].disabled = True
     if _confirmar_documento(request, form, pend):
         d = form.cleaned_data
+        archivo = d.get('archivo')
+        if pend and archivo:
+            # El comprobante nuevo reemplaza al temporal. Una aprobación anterior
+            # de duplicado queda ligada al archivo que se había revisado.
+            pend = _guardar_pendiente(request, archivo, dict(ia.CAMPOS_VACIOS), propiedad_flujo, intentos=0,
+                                      reposicion=referencia if es_reposicion else None)
+            archivo = None
+        datos_confirmacion = _datos_confirmacion(request, d, pend)
         try:
-            with transaction.atomic(), _contexto_guardado(pend, d['propiedad'], d.get('archivo'), d['tipo_documento'] or 'OTRO') as doc:
+            confirmar = signing.loads(request.POST.get('confirmacion_duplicado', ''), salt='movimientos.duplicado', max_age=900)
+            permitido = confirmar == datos_confirmacion
+        except signing.BadSignature:
+            permitido = False
+        try:
+            with transaction.atomic(), _contexto_guardado(pend, d['propiedad'], archivo, d['tipo_documento'] or 'OTRO') as doc:
                 if borrador:
-                    srv_inventario.reponer(request.user, baja, item)
+                    srv_inventario.reponer(request.user, baja, item, borrador=token)
+                # El borrador validado y consumido identifica la operación de
+                # inventario. El servicio sigue exigiendo un comprobante único.
                 movimiento = servicios.registrar_movimiento(request.user, d['propiedad'], d['tipo'], d['categoria'], d['fecha_efectiva'],
-                                               d['monto'], d['descripcion'], doc, d['permitir_duplicado'])
-        except servicios.MovimientoDuplicado as e:
-            form.add_error('permitir_duplicado', str(e) + ' Marque la casilla si es un movimiento distinto.')
+                                               d['monto'], d['descripcion'], doc, permitido or borrador is not None,
+                                               tipo_documento=d.get('tipo_documento') or None,
+                                               numero_documento=d.get('numero_documento', ''))
+        except servicios.MovimientoDuplicado:
+            if archivo:
+                archivo.seek(0)
+                pend = _guardar_pendiente(request, archivo, dict(ia.CAMPOS_VACIOS), propiedad_flujo, intentos=0,
+                                          reposicion=referencia if es_reposicion else None)
+                form.fields['archivo'].label = 'Reemplazar documento adjunto (opcional)'
+            confirmacion_duplicado = signing.dumps(_datos_confirmacion(request, d, pend), salt='movimientos.duplicado')
         except FileNotFoundError as e:
             request.session.pop(SESION, None)
             messages.error(request, str(e))
@@ -312,8 +415,9 @@ def registrar(request):
             return _volver_al_periodo(propiedad_flujo, movimiento)
     sugiere_canon = bool(pend and pend['sentido'] == 'INGRESO' and pend['tipo_documento'] in TIPOS_CANON_O_DEVOLUCION)
     return render(request, 'movimientos/registrar.html', {
-        'form': form, 'titulo': 'Registrar gasto o ingreso',
-        'ayuda': 'Para un gasto (luz, agua, mantenimiento…) u otro ingreso. El cobro del alquiler y las devoluciones tienen su propio registro.',
+        'form': form, 'titulo': 'Registrar egreso' if es_reposicion else 'Registrar gasto o ingreso',
+        'confirmacion_duplicado': confirmacion_duplicado,
+        'cancelar_duplicado': reverse('inventario:propiedad', args=[propiedad_flujo.pk]) if es_reposicion else reverse('movimientos:nuevo') + _contexto_flujo(propiedad_flujo)['consulta_flujo'],
         'sugiere_canon': sugiere_canon, 'es_reposicion': es_reposicion, **_contexto_documento(pend), **_contexto_flujo(propiedad_flujo)})
 
 
@@ -332,7 +436,9 @@ def pago_canon(request):
         try:
             with transaction.atomic(), _contexto_guardado(pend, propiedad, d.get('archivo'), tipo_doc) as doc:
                 pago, reparto = servicios.registrar_pago_canon(request.user, d['contrato'], d['fecha_pago'], d['importe_pagado'],
-                                                               aplicar_saldo=True, tratamiento=d['tratamiento'], documento=doc)
+                                                               aplicar_saldo=True, tratamiento=d['tratamiento'], documento=doc,
+                                                               tipo_documento=tipo_doc,
+                                                               numero_documento=servicios.numero_de(pend['descripcion']) if pend else '')
         except FileNotFoundError as e:
             request.session.pop(SESION, None)
             messages.error(request, str(e))
@@ -341,8 +447,8 @@ def pago_canon(request):
             form.add_error(None, str(e))
         else:
             _fin_registro(request, pend)
-            messages.success(request, f'Pago registrado. Recibo {pago.numero_recibo}. Pendiente del canon: '
-                                      f'$ {reparto["pendiente_final"]}.')
+            messages.success(request, f'Pago registrado. Recibo {pago.numero_recibo}. Pendiente del canon del contrato '
+                                      f'{reparto["contrato_id"]} después de este cobro: $ {reparto["pendiente_final"]}.')
             return _volver_a('movimientos:recibo', propiedad_flujo, pk=pago.pk)
     return render(request, 'movimientos/pago_canon.html', {
         'form': form, 'titulo': 'Cobro de canon',
@@ -363,7 +469,9 @@ def devolucion(request):
         tipo_doc = pend['tipo_documento'] if pend and pend['tipo_documento'] in TIPOS_CANON_O_DEVOLUCION else 'COMPROBANTE_PAGO'
         try:
             with transaction.atomic(), _contexto_guardado(pend, d['pago'].movimiento.propiedad, d.get('archivo'), tipo_doc) as doc:
-                movimiento = servicios.registrar_devolucion(request.user, d['pago'], d['fecha'], observacion=d['observacion'], documento=doc)
+                movimiento = servicios.registrar_devolucion(request.user, d['pago'], d['fecha'], observacion=d['observacion'], documento=doc,
+                                                            tipo_documento=tipo_doc,
+                                                            numero_documento=servicios.numero_de(pend['descripcion']) if pend else '')
         except FileNotFoundError as e:
             request.session.pop(SESION, None)
             messages.error(request, str(e))
@@ -388,22 +496,23 @@ def recibo(request, pk):
         'contrato_arrendamiento__contrato__documento__propiedad'),
         pk=pk, movimiento__propiedad__in=propiedades_visibles(request.user))
     ca = pago.contrato_arrendamiento
-    saldo = SaldoFavor.objects.filter(pago_arrendamiento=pago).first()
-    pendiente = servicios.canon_pendiente(ca, pago.movimiento.periodo, hasta_pago_id=pago.pk)
+    datos = servicios.detalle_recibo(pago)      # los mismos valores en la pantalla y en el PDF
     if request.GET.get('pdf'):
         contenido = pdfs.recibo_pdf({
             'numero_recibo': pago.numero_recibo, 'fecha_pago': pago.fecha_pago, 'propiedad': str(pago.movimiento.propiedad),
-            'inquilino': str(ca.inquilino.usuario_externo), 'periodo': str(pago.movimiento.periodo), 'canon': ca.pago_mensual,
-            'importe_pagado': pago.importe_pagado, 'saldo_aplicado': servicios.saldo_aplicado_de(pago.movimiento),
-            'excedente_a_favor': saldo.importe_favor if saldo else calculos.CERO, 'pendiente': pendiente,
-            'importe_devolucion': servicios.importe_para_devolver(pago),
+            'contrato': f'Contrato {ca.contrato_id}', 'inquilino': str(ca.inquilino.usuario_externo),
+            'periodo': str(pago.movimiento.periodo), 'canon': datos['canon'], 'pendiente_antes': datos['pendiente_antes'],
+            'importe_pagado': datos['importe_pagado'], 'saldo_aplicado': datos['saldo_aplicado'],
+            'excedente_a_favor': datos['excedente_a_favor'], 'pendiente': datos['pendiente'],
+            'importe_devolucion': datos['importe_devolucion'],
             'emitido_por': request.user.nombre_usuario})
         resp = HttpResponse(contenido, content_type='application/pdf')
         resp['Content-Disposition'] = f'inline; filename="recibo_{pago.numero_recibo}.pdf"'
         return resp
     return render(request, 'movimientos/recibo.html', {
-        'pago': pago, 'saldo': saldo, 'pendiente': pendiente, 'aplicado': servicios.saldo_aplicado_de(pago.movimiento),
-        'importe_devolucion': servicios.importe_para_devolver(pago), 'pendiente_devolucion': servicios.pendiente_devolucion(pago),
+        'pago': pago, 'saldo': datos['saldo'], 'pendiente': datos['pendiente'], 'pendiente_antes': datos['pendiente_antes'],
+        'aplicado': datos['saldo_aplicado'], 'importe_devolucion': datos['importe_devolucion'],
+        'pendiente_devolucion': servicios.pendiente_devolucion(pago),
         **_contexto_flujo(_propiedad_flujo(request)),
         'consulta_periodo': urlencode({'anio': pago.movimiento.periodo.anio, 'mes': pago.movimiento.periodo.mes,
                                       'propiedad': pago.movimiento.propiedad_id})})
@@ -435,6 +544,39 @@ def anular(request, pk, reactivar=False):
         'boton': f'Confirmar y {accion.lower()}',
         'volver_url': reverse('movimientos:lista') + _contexto_flujo(propiedad_flujo)['consulta_flujo']})
 
+
+@permiso_requerido('movimientos.registrar')
+@require_http_methods(['GET', 'POST'])
+def adjuntar_documento(request, pk):
+    """Adjunta la factura o el comprobante a un movimiento ya registrado sin documento (no crea otro movimiento)."""
+    mov = get_object_or_404(MovimientoFinanciero.objects.select_related('estado', 'periodo', 'propiedad', 'categoria'),
+                            pk=pk, propiedad__in=propiedades_visibles(request.user))
+    propiedad_flujo = _propiedad_flujo(request)
+    if propiedad_flujo and mov.propiedad_id != propiedad_flujo.pk:
+        raise Http404
+    volver_url = (reverse('movimientos:lista') + (_contexto_flujo(propiedad_flujo)['consulta_flujo'] or '?')
+                  + ('&' if propiedad_flujo else '') + urlencode({'anio': mov.periodo.anio, 'mes': mov.periodo.mes}))
+    if mov.documento_id:
+        messages.info(request, 'Este movimiento ya tiene un documento asociado.')
+        return redirect(volver_url)
+    es_canon = PagoArrendamiento.objects.filter(movimiento=mov).exists() or mov.categoria.nombre_categoria == servicios.CAT_DEVOLUCION
+    form = FormularioAdjuntarDocumento(request.POST or None, request.FILES or None,
+                                       initial={'tipo_documento': 'COMPROBANTE_PAGO' if es_canon else 'FACTURA'})
+    if request.method == 'POST' and form.is_valid():
+        d = form.cleaned_data
+        try:
+            with transaction.atomic(), srv_documentos.documento_guardado(mov.propiedad, d['archivo'], _carpeta(d['tipo_documento'])) as doc:
+                servicios.adjuntar_documento(request.user, mov, doc, d['tipo_documento'], d['numero_documento'])
+        except ERRORES_NEGOCIO as e:
+            form.add_error(None, str(e))
+        else:
+            messages.success(request, f'Documento adjuntado al movimiento {mov.pk}. No se creó otro movimiento.')
+            return redirect(volver_url)
+    return render(request, 'nucleo/formulario.html', {
+        'form': form, 'titulo': f'Adjuntar documento al movimiento {mov.pk}',
+        'ayuda': (f'{mov.propiedad} · {mov.categoria} · {mov.fecha_efectiva:%d/%m/%Y} · USD {mov.monto:.2f}. '
+                  'El archivo se vincula a este movimiento: no se crea otro ni cambia el importe. La acción queda en la auditoría.'),
+        'boton': 'Adjuntar documento', 'volver_url': volver_url})
 
 
 @permiso_requerido('movimientos.registrar')
@@ -473,7 +615,7 @@ def _usos():
     return movs, items
 
 
-@permiso_requerido('movimientos.ver')
+@permiso_requerido('catalogos.gestionar')
 @require_http_methods(['GET', 'POST'])
 def categorias(request):
     """Lista de categorías por tipo con su uso, y alta de nuevas categorías en la misma pantalla."""
@@ -481,8 +623,6 @@ def categorias(request):
     propiedad_flujo = _propiedad_flujo(request)     # si venía de los movimientos de una propiedad, se conserva al volver
     form = FormularioCategoria(request.POST or None, initial={'entidad': request.GET.get('tipo', 'EGRESO')})
     if request.method == 'POST':
-        if not tiene_permiso(request.user, 'movimientos.registrar'):
-            raise PermissionDenied
         if form.is_valid():
             c = Categoria.objects.create(entidad_categoria=form.cleaned_data['entidad'], nombre_categoria=form.cleaned_data['nombre'].strip(),
                                          descripcion_categoria=form.cleaned_data['descripcion'].strip() or None)
@@ -497,7 +637,7 @@ def categorias(request):
             sistema = servicios.es_categoria_sistema(c)
             usos = movs.get(c.pk, 0) + items.get(c.pk, 0)
             filas.append({'c': c, 'sistema': sistema, 'usos': usos, 'nota': servicios.CATEGORIAS_SISTEMA.get((clave, c.nombre_categoria)),
-                          'eliminable': not sistema and usos == 0})
+                          'eliminable': usos == 0})
         grupos.append({'clave': clave, 'titulo': titulo, 'filas': filas})
     return render(request, 'movimientos/categorias.html', {'grupos': grupos, 'form': form, **_contexto_flujo(propiedad_flujo)})
 
@@ -506,14 +646,15 @@ def _categoria(pk):
     return get_object_or_404(Categoria, pk=pk, entidad_categoria__in=[e for e, _ in NOMBRES_ENTIDAD])
 
 
-@permiso_requerido('movimientos.registrar')
+@permiso_requerido('catalogos.gestionar')
 @require_http_methods(['GET', 'POST'])
 def categoria_editar(request, pk):
-    """Renombra una categoría o cambia su descripción. Las categorías del sistema no se editan."""
+    """Renombra una categoría o cambia su descripción mientras nadie la use (también las del sistema: se recrean solas al usarlas)."""
     c = _categoria(pk)
     propiedad_flujo = _propiedad_flujo(request)
-    if servicios.es_categoria_sistema(c):
-        messages.error(request, 'Es una categoría del sistema: sus cálculos dependen de ella y no se puede renombrar.')
+    movs, items = _usos()
+    if movs.get(c.pk, 0) + items.get(c.pk, 0):
+        messages.error(request, 'La categoría está en uso y no se puede editar.')
         return _volver_a('movimientos:categorias', propiedad_flujo)
     form = FormularioCategoriaEdicion(request.POST or None, categoria=c,
                                       initial={'nombre': c.nombre_categoria, 'descripcion': c.descripcion_categoria or ''})
@@ -531,16 +672,14 @@ def categoria_editar(request, pk):
         'ayuda': 'El cambio de nombre se refleja en todos los movimientos e ítems que ya usan la categoría.'})
 
 
-@permiso_requerido('movimientos.registrar')
+@permiso_requerido('catalogos.gestionar')
 @require_POST
 def categoria_eliminar(request, pk):
-    """Solo se elimina una categoría que nadie usa y que no es del sistema."""
+    """Solo se elimina una categoría que nadie usa (las del sistema se recrean solas la próxima vez que se necesiten)."""
     c = _categoria(pk)
     propiedad_flujo = _propiedad_flujo(request)
     movs, items = _usos()
-    if servicios.es_categoria_sistema(c):
-        messages.error(request, 'Es una categoría del sistema y no se puede eliminar.')
-    elif movs.get(c.pk, 0) + items.get(c.pk, 0):
+    if movs.get(c.pk, 0) + items.get(c.pk, 0):
         messages.error(request, 'La categoría está en uso (movimientos o ítems); no se puede eliminar.')
     else:
         nombre = c.nombre_categoria
@@ -558,7 +697,8 @@ def previsualizar_canon(request):
     try:
         contrato = form.fields['contrato'].clean(request.GET.get('contrato'))
         fecha = form.fields['fecha_pago'].clean(request.GET.get('fecha'))
-        importe = form.fields['importe_pagado'].clean(request.GET.get('importe'))
+        importe_txt = request.GET.get('importe')
+        importe = form.fields['importe_pagado'].clean(importe_txt) if importe_txt else None
         resumen = servicios.resumen_canon(contrato, fecha, importe)
     except (ValidationError, servicios.ReglaMovimiento, PeriodoCerrado) as error:
         mensaje = error.messages[0] if isinstance(error, ValidationError) else str(error)

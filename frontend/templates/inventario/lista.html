@@ -1,11 +1,18 @@
 {% extends 'nucleo/base.html' %}
 {% load swgi_extras %}
-{% block titulo %}Inventario valorizado{% endblock %}
+{% block titulo %}Inventario{% endblock %}
 {% block contenido %}
 <h1 class="h3 mb-1">Inventario valorizado</h1>
 <p class="swgi-sub">Bienes, estados y reposiciones por propiedad.</p>
-<table class="table table-hover bg-white"><thead><tr><th>Propiedad</th><th class="text-end">Ítems activos</th><th class="text-end">Valor del equipamiento activo</th><th></th></tr></thead><tbody>
-{% for f in filas %}<tr><td>{{ f.p }}</td><td class="text-end">{{ f.activos }}</td><td class="text-end">{{ f.valor|dinero }}</td>
-  <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'inventario:propiedad' f.p.pk %}">Abrir</a></td></tr>
-{% empty %}<tr><td colspan="4" class="text-secondary">No hay propiedades.</td></tr>{% endfor %}</tbody></table>
+{% escena 'inventario' %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi swgi-dato-positivo"><span class="swgi-medalla">{% icono 'dinero' %}</span><div><div class="etiqueta">Valor del equipamiento activo</div><div class="valor fs-4 swgi-dinero">{{ total_valor|dinero }}</div></div></div></div>
+  <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi swgi-dato-neutro"><span class="swgi-medalla neutro">{% icono 'inventario' %}</span><div><div class="etiqueta">Ítems activos</div><div class="valor fs-4">{{ total_activos }}</div></div></div></div>
+  <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi {% if total_danados or resumen.unidades_danadas %}swgi-dato-alerta{% else %}swgi-dato-neutro{% endif %}"><span class="swgi-medalla {% if total_danados %}peligro{% else %}neutro{% endif %}">{% icono 'advertencia' %}</span><div><div class="etiqueta">Unidades dañadas</div><div class="valor fs-4">{{ total_danados }}</div></div></div></div>
+</div>
+<table class="table table-hover bg-white"><thead><tr><th>Propiedad {% ayuda 'Toca el nombre para abrir el inventario de la propiedad.' %}</th><th class="text-end">Ítems activos</th><th class="text-end">Dañadas</th><th class="text-end">Valor del equipamiento activo</th></tr></thead><tbody>
+{% for f in filas %}<tr><td><a href="{% url 'inventario:propiedad' f.p.pk %}?desde=inventario">{{ f.p }}</a></td><td class="text-end">{{ f.activos }}</td>
+  <td class="text-end">{% if f.danados %}<span class="badge text-bg-danger">{{ f.danados }}</span>{% else %}<span class="text-secondary">—</span>{% endif %}</td>
+  <td class="text-end">{{ f.valor|dinero }}</td></tr>
+{% empty %}<tr><td colspan="4"><div class="swgi-vacio">{% icono 'propiedades' %}<div>No hay propiedades.</div></div></td></tr>{% endfor %}</tbody></table>
 {% endblock %}

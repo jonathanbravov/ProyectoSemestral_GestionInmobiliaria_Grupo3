@@ -48,10 +48,13 @@ INSERT INTO administradores_externos (id_usuario_externo)
     SELECT ue.id_externo FROM usuarios_externos ue JOIN personas p ON p.id_persona = ue.id_persona WHERE p.ci_ruc = '0999999999';
 INSERT INTO periodos_mensuales (anio, mes) VALUES (2026, 11);
 
--- ---------- RN-01: comisión solo 20, 25 o 30 ----------
-SELECT pg_temp.debe_fallar('contrato de administración con comisión 15 %',
+-- ---------- RN-01: comisión entre 0 y 100 (la aplicación limita a 20/25/30 y a los porcentajes habilitados) ----------
+SELECT pg_temp.debe_fallar('contrato de administración con comisión 0 %',
  $$INSERT INTO contrato_administracion (id_contrato, id_administrador_externo, porcentaje_comision)
-   SELECT c.id_contrato, a.id_administrador_externo, 15 FROM contratos c, administradores_externos a$$);
+   SELECT c.id_contrato, a.id_administrador_externo, 0 FROM contratos c, administradores_externos a$$);
+SELECT pg_temp.debe_fallar('contrato de administración con comisión 100 %',
+ $$INSERT INTO contrato_administracion (id_contrato, id_administrador_externo, porcentaje_comision)
+   SELECT c.id_contrato, a.id_administrador_externo, 100 FROM contratos c, administradores_externos a$$);
 SELECT pg_temp.debe_pasar('contrato de administración con comisión 25 %',
  $$INSERT INTO contrato_administracion (id_contrato, id_administrador_externo, porcentaje_comision)
    SELECT c.id_contrato, a.id_administrador_externo, 25 FROM contratos c, administradores_externos a$$);
@@ -150,9 +153,9 @@ SELECT pg_temp.debe_fallar('segundo informe de la misma propiedad, período y pl
    WHERE pl.nombre_plataforma='Airbnb' AND e.entidad_estados='INFORME' AND e.nombre_estado='Confirmado'
      AND pe.mes=11 AND pe.anio=2026 AND d.ruta='informes/1/b.pdf'$$);
 SELECT pg_temp.debe_fallar('informe con ingreso bruto negativo', $$UPDATE informes_mensuales SET ingresos_brutos = -1$$);
-SELECT pg_temp.debe_fallar('comisión con porcentaje 18 %',
+SELECT pg_temp.debe_fallar('comisión con porcentaje 120 %',
  $$INSERT INTO comisiones (id_estado, id_informe, id_contrato_administracion, importe_comision, importe_restante, porcentaje_aplicado)
-   SELECT e.id_estado, i.id_informe, ca.id_contrato_administracion, 180, 820, 18
+   SELECT e.id_estado, i.id_informe, ca.id_contrato_administracion, 180, 820, 120
    FROM estados e, informes_mensuales i, contrato_administracion ca WHERE e.entidad_estados='COMISION' AND e.nombre_estado='Calculada'$$);
 SELECT pg_temp.debe_pasar('comisión 25 % = 250 y restante 750',
  $$INSERT INTO comisiones (id_estado, id_informe, id_contrato_administracion, importe_comision, importe_restante, porcentaje_aplicado)

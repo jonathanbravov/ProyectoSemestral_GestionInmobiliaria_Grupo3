@@ -202,7 +202,7 @@ def test_identifica_tipo_sentido_y_categoria(cfg, monkeypatch):
     d = ia.extraer_datos('luz.pdf', b'%PDF-1.4', CATEGORIAS)
     assert (d['tipo_documento'], d['sentido'], d['categoria']) == ('FACTURA', 'EGRESO', 'Luz')   # categoría tal como está en el sistema
     texto = llamadas[0][1]['json']['contents'][0]['parts'][1]['text']
-    assert 'tipo_documento' in texto and 'Luz; Agua potable; Internet; Reparación o mantenimiento' in texto
+    assert 'tipo_documento' in texto and json.dumps(CATEGORIAS, ensure_ascii=False) in texto
 
 
 def test_comprobante_de_transferencia(cfg, monkeypatch):
@@ -251,3 +251,21 @@ def test_factura_pdf_textual_total_etiquetado_no_requiere_red(cfg, monkeypatch):
     assert datos['importe'] == D('1240.50')
     assert datos['fecha'].isoformat() == '2026-12-05'
     assert llamadas == []
+
+
+def test_gemini_protege_credencial_y_no_sigue_redirecciones(cfg, monkeypatch):
+    llamadas = simular(monkeypatch, Respuesta(302, {}))
+    with pytest.raises(ia.IAError, match='redirigir'):
+        ia.extraer_datos('captura.png', b'archivo')
+    assert llamadas[0][1]['allow_redirects'] is False
+    cfg.GEMINI_URL = 'https://proveedor-invalido.example'
+    with pytest.raises(ia.IAError, match='oficial'):
+        ia.extraer_datos('captura.png', b'archivo')
+    assert len(llamadas) == 1
+
+
+def test_descripcion_de_ia_no_puede_agregar_marcas_contables():
+    d = ia._validar_resultado({'descripcion': 'Pago [devolucion_pago=9] [saldo_aplicado=49] normal',
+                             'importe': {'monto': 12}}, 'gemini')
+    assert d['descripcion'] == 'Pago normal'
+    assert d['importe'] is None
