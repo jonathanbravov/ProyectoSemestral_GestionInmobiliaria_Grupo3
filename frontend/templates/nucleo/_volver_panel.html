@@ -1,0 +1,1 @@
+{% load swgi_extras %}<a class="btn btn-outline-secondary mb-3" href="{% if volver_a %}{{ volver_a }}{% else %}{% url 'inicio' %}{% endif %}">{% icono 'volver' %}{{ volver_texto|default:'Regresar al panel' }}</a>

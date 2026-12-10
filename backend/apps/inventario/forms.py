@@ -8,16 +8,21 @@ FECHA = forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
 
 
 class FormularioItem(forms.Form):
-    descripcion = forms.CharField(label='Descripción', max_length=250)
+    # items_inventario no tiene una columna «nombre»: descripcion_item guarda el nombre del bien.
+    descripcion = forms.CharField(label='Nombre del ítem', max_length=250,
+                                  help_text='Cómo se reconoce el bien, por ejemplo «Cama queen» o «Televisor 42" sala».')
     categoria = forms.ModelChoiceField(label='Categoría', queryset=Categoria.objects.none())
     cantidad = forms.IntegerField(label='Cantidad', min_value=1, initial=1)
     valor_unitario = forms.DecimalField(label='Precio unitario', max_digits=14, decimal_places=2, min_value=0)
     estado = forms.ModelChoiceField(label='Estado', queryset=Estado.objects.none(), required=False)
+    fecha_adquisicion = forms.DateField(label='Fecha de adquisición', widget=FECHA,
+                                        error_messages={'required': 'La fecha de adquisición es obligatoria.'})
     fecha_incorporacion = forms.DateField(label='Fecha de incorporación', widget=FECHA, initial=localdate)
     observaciones = forms.CharField(label='Observaciones', required=False, widget=forms.Textarea(attrs={'rows': 2}))
 
     def __init__(self, *args, con_estado=True, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['fecha_adquisicion'].widget.attrs['max'] = localdate().isoformat()
         self.fields['fecha_incorporacion'].widget.attrs['max'] = localdate().isoformat()
         self.fields['categoria'].queryset = Categoria.objects.filter(entidad_categoria='INVENTARIO').order_by('nombre_categoria')
         if con_estado:
@@ -27,6 +32,13 @@ class FormularioItem(forms.Form):
             self.fields['estado'].initial = Estado.objects.filter(entidad_estados='ITEM', nombre_estado='Nuevo').first()
         else:
             del self.fields['estado']
+
+    def clean(self):
+        d = super().clean()
+        compra, incorporacion = d.get('fecha_adquisicion'), d.get('fecha_incorporacion')
+        if compra and (compra > localdate() or (incorporacion and compra > incorporacion)):
+            self.add_error('fecha_adquisicion', 'La adquisición debe ser hoy o antes de la incorporación.')
+        return d
 
     def clean_fecha_incorporacion(self):
         fecha = self.cleaned_data['fecha_incorporacion']

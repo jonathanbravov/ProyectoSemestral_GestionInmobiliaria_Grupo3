@@ -1,15 +1,22 @@
-{% extends 'nucleo/base.html' %}
+{% extends 'nucleo/base.html' %}{% load swgi_extras %}
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block contenido %}
 {% if propiedad_flujo %}<p class="text-secondary">Propiedad: <strong>{{ propiedad_flujo }}</strong></p>{% endif %}
-<h1 class="h3 mb-1">{{ titulo }}</h1>
-{% if ayuda %}<p class="text-secondary">{{ ayuda }}</p>{% endif %}
+<h1 class="h3 mb-1">{{ titulo }}{% if ayuda %} {% ayuda ayuda %}{% endif %}</h1>
 {% block avisos %}{% endblock %}
 {% block resumen %}{% endblock %}
 {% if pend %}
 <div class="alert {% if con_datos %}alert-success{% else %}alert-warning{% endif %}">
   <b>Documento cargado:</b> {{ pend.nombre }}{% if tipo_leido %} · identificado como <b>{{ tipo_leido }}</b>{% endif %}.
-  {{ aviso_ia }} Nada se registra hasta que usted confirme.</div>
+  {{ aviso_ia }}</div>
+{% if reintentar_ia and not confirmacion_duplicado %}
+<form method="post" action="{% url 'movimientos:documento_reintentar' %}{{ consulta_flujo }}" class="mb-3">{% csrf_token %}
+  <input type="hidden" name="documento_pendiente" value="{{ pend.token }}">
+  {% if request.resolver_match.url_name == 'pago_canon' %}<input type="hidden" name="regresar" value="canon">{% endif %}
+  {% if request.resolver_match.url_name == 'devolucion' %}<input type="hidden" name="regresar" value="devolucion">{% endif %}
+  <button class="btn btn-outline-primary">Intentarlo nuevamente ({{ proximo_intento }} de 3)</button>
+</form>
+{% endif %}
 <div class="swgi-revision">
   <div>{% include 'movimientos/_form_doc.html' %}</div>
   <div class="swgi-previa">

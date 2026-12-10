@@ -1,0 +1,25 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Solicitudes de soporte{% endblock %}
+{% block contenido %}
+{% include 'nucleo/_volver_panel.html' %}
+<h1 class="h3 mb-1">Solicitudes de soporte</h1>
+<p class="swgi-sub">Opciones que propietarios y contadores pidieron agregar. {% ayuda 'Pasa a «Atendida» en cuanto la opción existe en Catálogos.' %}</p>
+<nav class="swgi-pestanas mb-3" aria-label="Estado de la solicitud">
+  {% for t in pestanas %}<a class="swgi-pestana {% if t.clave == estado %}activa{% endif %}" href="?estado={{ t.clave }}" {% if t.clave == estado %}aria-current="page"{% endif %}>{{ t.nombre }} <span>{{ t.n }}</span></a>{% endfor %}
+</nav>
+<table class="table bg-white"><thead><tr><th>Opción solicitada</th><th>Dónde</th><th>Solicitante</th><th>Fecha</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>
+{% for s in filas %}<tr>
+  <td>{{ s.opcion }}</td>
+  <td>{{ s.modulo }} · {{ s.etiqueta }}<div class="small text-secondary">{{ s.uso }}</div></td>
+  <td>{{ s.usuario.nombre_usuario }}<div class="small text-secondary">{{ s.rol }}</div></td>
+  <td>{{ s.fecha|date:'d/m/Y H:i' }}{% if not s.enviado %}<div class="small text-secondary">sin correo</div>{% endif %}</td>
+  <td>{% if s.estado == 'atendidas' %}<span class="badge text-bg-success">Atendida</span>{% elif s.estado == 'descartadas' %}<span class="badge text-bg-secondary">Descartada</span>{% if s.motivo %}<div class="small text-secondary">{{ s.motivo }}</div>{% endif %}{% else %}<span class="badge text-bg-warning">Pendiente</span>{% endif %}</td>
+  <td class="text-end">{% if s.estado == 'pendientes' %}<span class="swgi-acciones">
+    <a class="btn btn-sm btn-primary" href="{{ s.agregar }}">{% icono 'agregar' %}Agregar</a>
+    <form method="post" action="{% url 'solicitud_descartar' s.id %}" class="swgi-descartar">{% csrf_token %}
+      <input type="text" name="motivo" maxlength="200" class="form-control form-control-sm" placeholder="Motivo (opcional)" aria-label="Motivo para descartar">
+      <button class="btn btn-sm btn-outline-secondary">{% icono 'limpiar' %}Descartar</button></form></span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="swgi-vacio">{% icono 'soporte' %}<div>No hay solicitudes en este grupo.</div></div></td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

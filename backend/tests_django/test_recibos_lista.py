@@ -32,7 +32,8 @@ class TestRecibosLista(BaseSWGI):
                 servicios.anular_movimiento(self.prop, dev, 'Prueba devolución')
                 servicios.anular_movimiento(self.prop, self.pago.movimiento, 'Prueba cobro')
             respuesta = self.client.get(self.lista + self.consulta)
-            self.assertContains(respuesta, f'href="{self.recibo}{self.consulta}">Ver recibo', count=2)
+            self.assertContains(respuesta, f'href="{self.recibo}{self.consulta}">', count=2)
+            self.assertContains(respuesta, 'Ver recibo</a>', count=2)
             self.assertNotContains(respuesta, 'Excedente por devolver:')
             if anulados:
                 self.assertContains(respuesta, '>Anulado</span>', count=2)

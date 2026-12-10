@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 from django.utils.timezone import localdate
 
@@ -66,9 +68,14 @@ class FormularioPagoCanon(_ConArchivo, forms.Form):
                                                            'inquilino__usuario_externo__persona')
                                             .filter(contrato__documento__propiedad__in=_propiedades(usuario, propiedad),
                                                     contrato__estado__nombre_estado__in=['Vigente', 'Vencido'])
-                                            .order_by('contrato__documento__propiedad__nombre_propiedad'))
+                                            .order_by('contrato__documento__propiedad__nombre_propiedad', '-contrato__fecha_inicio'))
+        # Cada pago queda vinculado a UN contrato: la opción lo identifica por su número y su vigencia.
         self.fields['contrato'].label_from_instance = lambda c: (
-            f'{c.contrato.documento.propiedad} — {c.inquilino.usuario_externo} (canon {c.pago_mensual})')
+            f'Contrato {c.contrato_id} · {c.contrato.documento.propiedad} — {c.inquilino.usuario_externo} '
+            f'({c.contrato.fecha_inicio:%d/%m/%Y} al {c.contrato.fecha_fin:%d/%m/%Y}, canon {c.pago_mensual})')
+
+
+TIPOS_NUMERO_OBLIGATORIO = ('FACTURA', 'RECIBO')
 
 
 class FormularioMovimiento(_ConArchivo, forms.Form):
@@ -80,9 +87,10 @@ class FormularioMovimiento(_ConArchivo, forms.Form):
     monto = forms.DecimalField(label='Importe', max_digits=14, decimal_places=2, min_value=0.01)
     descripcion = forms.CharField(label='Descripción', max_length=250, required=False)
     tipo_documento = forms.ChoiceField(label='Tipo de documento', required=False, initial='FACTURA',
-                                       choices=[(k, v) for k, v in ia.TIPOS_DOCUMENTO.items()],
-                                       help_text='Con un documento cargado lo identifica la IA; corríjalo si no es correcto.')
-    permitir_duplicado = forms.BooleanField(label='Registrar aunque ya exista uno igual', required=False)
+                                       choices=[(k, v) for k, v in ia.TIPOS_DOCUMENTO.items()])
+    numero_documento = forms.CharField(label='N.º de factura o recibo', max_length=50, required=False,
+                                       error_messages={'required': 'Escribe el número de la factura o del recibo.'},
+                                       help_text='Obligatorio para facturas y recibos. SWGI no permite registrar dos veces el mismo número.')
 
     def __init__(self, *args, usuario, con_documento=False, propiedad=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -93,13 +101,24 @@ class FormularioMovimiento(_ConArchivo, forms.Form):
         self.fields['categoria'].queryset = servicios.categorias_libres()
         self.fields['categoria'].label_from_instance = lambda c: (
             f'{"Egreso" if c.entidad_categoria == "EGRESO" else "Ingreso"} · {c.nombre_categoria}')
+        # El número es obligatorio cuando el documento es una factura o un recibo (en la pantalla se ajusta al cambiar el tipo).
+        campo_tipo = self.fields['tipo_documento']
+        elegido = self.data.get('tipo_documento') if self.is_bound else self.get_initial_for_field(campo_tipo, 'tipo_documento')
+        self.fields['numero_documento'].required = elegido in TIPOS_NUMERO_OBLIGATORIO
         _agregar_archivo(self, con_documento)
+
+    def clean_descripcion(self):
+        return ia.limpiar_descripcion(self.cleaned_data['descripcion'])
 
     def clean(self):
         d = super().clean()
         cat, tipo = d.get('categoria'), d.get('tipo')
         if cat and tipo and cat.entidad_categoria != tipo:
             self.add_error('categoria', 'La categoría no corresponde al tipo de movimiento elegido.')
+        numero = ''.join((d.get('numero_documento') or '').split())
+        if numero and not re.fullmatch(r'[\w./-]+', numero):
+            self.add_error('numero_documento', 'Usa solo letras, números, guiones, puntos o barras.')
+        d['numero_documento'] = numero
         return d
 
 
@@ -120,6 +139,31 @@ class FormularioDevolucion(_ConArchivo, forms.Form):
         self.fields['pago'].queryset = self.fields['pago'].queryset.filter(pk__in=disponibles)
         self.fields['pago'].label_from_instance = lambda p: (
             f'{p.numero_recibo} — {p.contrato_arrendamiento.inquilino.usuario_externo} — {p.fecha_pago} — {p.importe_pagado}')
+
+
+class FormularioAdjuntarDocumento(forms.Form):
+    """Carga posterior del documento de un movimiento que se registró sin comprobante."""
+    archivo = forms.FileField(label='Documento: PDF o imagen (PNG, JPG, JPEG, WEBP; máx. 10 MB)')
+    tipo_documento = forms.ChoiceField(label='Tipo de documento', choices=[(k, v) for k, v in ia.TIPOS_DOCUMENTO.items()])
+    numero_documento = forms.CharField(label='N.º de factura, recibo o comprobante', max_length=50, required=False,
+                                       error_messages={'required': 'Escribe el número de la factura o del recibo.'},
+                                       help_text='Obligatorio para facturas y recibos. SWGI no permite registrar dos veces el mismo número.')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['archivo'].widget.attrs['accept'] = ','.join(f'.{e}' for e in EXT_COMPROBANTE)
+        campo_tipo = self.fields['tipo_documento']
+        elegido = self.data.get('tipo_documento') if self.is_bound else self.get_initial_for_field(campo_tipo, 'tipo_documento')
+        self.fields['numero_documento'].required = elegido in TIPOS_NUMERO_OBLIGATORIO
+
+    def clean_archivo(self):
+        return _validar_comprobante(self.cleaned_data['archivo'])
+
+    def clean_numero_documento(self):
+        numero = ''.join((self.cleaned_data.get('numero_documento') or '').split())
+        if numero and not re.fullmatch(r'[\w./-]+', numero):
+            raise forms.ValidationError('Usa solo letras, números, guiones, puntos o barras.')
+        return numero
 
 
 class FormularioAnulacion(forms.Form):

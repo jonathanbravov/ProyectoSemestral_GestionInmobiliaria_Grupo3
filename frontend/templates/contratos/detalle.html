@@ -2,14 +2,14 @@
 {% load swgi_extras %}
 {% block titulo %}Contrato {{ c.pk }}{% endblock %}
 {% block contenido %}
-<a class="btn btn-outline-secondary mb-3" href="{% url 'propiedades:ficha' c.documento.propiedad_id %}">Regresar a la ficha</a>
+<a class="btn btn-outline-secondary mb-3" href="{% url 'propiedades:ficha' c.documento.propiedad_id %}">{% icono 'volver' %}Regresar a la ficha</a>
 <div class="d-flex justify-content-between align-items-start mb-3">
   <div><h1 class="h3 mb-0">Contrato de {% if arr %}arrendamiento{% else %}administración{% endif %} N.º {{ c.pk }}</h1>
     <span class="text-secondary"><a href="{% url 'propiedades:ficha' c.documento.propiedad_id %}">{{ c.documento.propiedad }}</a> ·
     <span class="badge text-bg-{{ c.estado.nombre_estado|clase_estado }}">{{ c.estado }}</span></span></div>
   <div class="d-flex gap-2 flex-wrap">
-    {% if perm.documentos_descargar %}<a class="btn btn-outline-primary" href="{% url 'documento_descargar' c.documento_id %}">Descargar PDF</a>{% endif %}
-    {% if perm.contratos_cargar and puede_renovar %}<a class="btn btn-outline-primary" href="{% url 'contratos:renovar' c.pk %}">Renovar o modificar condiciones</a>{% endif %}
+    {% if perm.documentos_descargar %}<a class="btn btn-outline-primary" href="{% url 'documento_descargar' c.documento_id %}">{% icono 'documento' %}Descargar PDF</a>{% endif %}
+    {% if perm.contratos_cargar and puede_renovar %}<a class="btn btn-outline-primary" href="{% url 'contratos:renovar' c.pk %}">{% icono 'reponer' %}Renovar o modificar condiciones</a>{% endif %}
   </div>
 </div>
 {% if alerta %}<div class="alert alert-warning">Este contrato vence en {{ faltan }} día{{ faltan|pluralize }}.</div>{% endif %}
@@ -24,7 +24,7 @@
   {% endif %}
   {% if adm %}
   <dt class="col-sm-4">Administrador externo</dt><dd class="col-sm-8">{{ adm.administrador_externo.usuario_externo }}</dd>
-  <dt class="col-sm-4">Comisión</dt><dd class="col-sm-8">{{ adm.porcentaje_comision|floatformat:0 }} %</dd>
+  <dt class="col-sm-4">Comisión</dt><dd class="col-sm-8">{{ adm.porcentaje_comision|porcentaje }} %</dd>
   <dt class="col-sm-4">Penalización pactada</dt><dd class="col-sm-8">{% if adm.penalizacion != None %}{{ adm.penalizacion|dinero }}{% else %}—{% endif %}</dd>
   {% if c.salida_justificada != None %}<dt class="col-sm-4">Terminación anticipada</dt><dd class="col-sm-8">{% if c.salida_justificada %}Con justificación{% else %}Sin justificación{% endif %}</dd>{% endif %}
   {% endif %}

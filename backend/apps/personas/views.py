@@ -2,6 +2,8 @@
 
 Una persona se registra una vez y se le asigna uno o los dos tipos; el tipo se puede ampliar después sin duplicar datos.
 """
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.core.exceptions import PermissionDenied
@@ -13,7 +15,7 @@ from django.views.decorators.http import require_http_methods
 from apps.nucleo.auditoria import auditar
 from apps.nucleo.registros import registrar_titular_externo, titular_externo
 from apps.nucleo.models import (AdministradorExterno, ContratoAdministracion, ContratoArrendamiento, Inquilino, Persona,
-                                TelefonoUsuarioExterno, UsuarioExterno)
+                                TelefonoUsuarioExterno, Usuario, UsuarioExterno)
 from apps.nucleo.permisos import externos_visibles, permiso_requerido, propiedades_visibles, propietario_activo
 from apps.nucleo.servicios import saldos
 
@@ -26,7 +28,8 @@ FILTROS = (('', 'Todos'), ('inquilino', 'Inquilinos'), ('administrador', 'Admini
 def lista(request):
     tipo = request.GET.get('tipo', '')
     q = (request.GET.get('q') or '').strip()
-    externos = externos_visibles(request.user).select_related('persona').order_by('persona__nombre_persona', 'persona__apellido')
+    externos = (externos_visibles(request.user).exclude(persona_id__in=Usuario.objects.values('persona_id'))
+                .select_related('persona').order_by('persona__nombre_persona', 'persona__apellido'))
     if q:
         externos = externos.filter(Q(persona__nombre_persona__icontains=q) | Q(persona__apellido__icontains=q) |
                                    Q(persona__ci_ruc__icontains=q) | Q(persona__email__icontains=q))
@@ -86,23 +89,30 @@ def formulario(request, pk=None):
     if not propietario:
         raise PermissionDenied
     externo = get_object_or_404(externos_visibles(request.user).select_related('persona'), pk=pk) if pk else None
-    if externo and titular_externo(externo.pk) not in (None, propietario):
+    if externo and (titular_externo(externo.pk) not in (None, propietario)
+                    or Usuario.objects.filter(persona_id=externo.persona_id).exists()):
         raise PermissionDenied
     inicial = {'es_inquilino': True}
     volver_url = reverse('personas:lista')
     tipo = request.GET.get('contrato')
     propiedad_id = request.GET.get('propiedad', '')
-    if not externo and tipo in ('arrendamiento', 'administracion') and propiedad_id.isascii() and propiedad_id.isdigit() and len(propiedad_id) <= 10:
-        propiedad = get_object_or_404(propiedades_visibles(request.user), pk=propiedad_id)
-        volver_url = f"{reverse('contratos:crear', args=[tipo])}?propiedad={propiedad.pk}"
-        inicial = {'es_inquilino': tipo == 'arrendamiento', 'es_administrador': tipo == 'administracion'}
+    tipo = tipo if not externo and tipo in ('arrendamiento', 'administracion') else None
+    if tipo:
+        if propiedad_id:
+            if not propiedad_id.isascii() or not propiedad_id.isdigit() or len(propiedad_id) > 10:
+                raise PermissionDenied
+            get_object_or_404(propiedades_visibles(request.user), pk=propiedad_id)
+        volver_url = reverse('contratos:crear', args=[tipo])
+        if propiedad_id:
+            volver_url += '?' + urlencode({'propiedad': propiedad_id})
     if externo:
         per = externo.persona
         inicial = {'ci_ruc': per.ci_ruc, 'nombre': per.nombre_persona, 'apellido': per.apellido, 'email': per.email,
                    'telefonos': '\n'.join(TelefonoUsuarioExterno.objects.filter(persona=per).values_list('telefono', flat=True)),
                    'es_inquilino': Inquilino.objects.filter(usuario_externo=externo).exists(),
                    'es_administrador': AdministradorExterno.objects.filter(usuario_externo=externo).exists()}
-    form = FormularioPersona(request.POST or None, externo=externo, initial=inicial)
+    ambos_previos = bool(externo and inicial.get('es_inquilino') and inicial.get('es_administrador'))
+    form = FormularioPersona(request.POST or None, externo=externo, tipo=tipo, initial=inicial, ambos_previos=ambos_previos)
     if request.method == 'POST' and form.is_valid():
         d = form.cleaned_data
         email = (d['email'] or '').strip().lower() or None
@@ -134,6 +144,12 @@ def formulario(request, pk=None):
                 form.add_error(None, 'No se pudo guardar: la cédula/RUC o el correo ya están en uso.')
             else:
                 messages.success(request, 'Datos guardados.')
+                if tipo:
+                    modelo = Inquilino if tipo == 'arrendamiento' else AdministradorExterno
+                    pk_contraparte = modelo.objects.get(usuario_externo=externo).pk
+                    separador = '&' if '?' in volver_url else '?'
+                    volver_url += separador + urlencode({'contraparte': pk_contraparte})
                 return redirect(volver_url)
     return render(request, 'personas/formulario.html', {'form': form, 'externo': externo, 'volver_url': volver_url,
-                  'titulo': 'Editar inquilino / administrador' if externo else 'Nuevo inquilino / administrador'})
+                  'tipo_fijo': tipo, 'titulo': ('Editar inquilino / administrador' if externo else
+                      {'administracion': 'Nuevo administrador externo', 'arrendamiento': 'Nuevo inquilino'}.get(tipo, 'Nuevo inquilino / administrador'))})

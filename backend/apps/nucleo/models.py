@@ -45,14 +45,18 @@ class Persona(models.Model):
 
 
 class UsuarioManager(BaseUserManager):
-    def create_user(self, email, password=None, nombre_usuario=None, ci_ruc=None, **extra):
-        """Crea la persona (correo, nombre) y el usuario que la referencia. El correo se guarda en minúsculas."""
+    def create_user(self, email, password=None, nombre_usuario=None, ci_ruc=None, nombre=None, apellido=None, **extra):
+        """Crea la persona (correo, nombre y apellido) y el usuario que la referencia. El correo se guarda en minúsculas.
+
+        `nombre_usuario` es el nombre de la cuenta (usuarios); `nombre` y `apellido` son los de la persona. Si no se
+        indica `nombre`, la persona toma el nombre de usuario (compatibilidad con cuentas creadas por comandos)."""
         if not email:
             raise ValueError('El correo es obligatorio')
         email = self.normalize_email(email).lower()
-        persona = Persona.objects.create(email=email, ci_ruc=ci_ruc or None,
-                                         nombre_persona=nombre_usuario or email.split('@')[0])
-        usuario = self.model(persona=persona, nombre_usuario=persona.nombre_persona, **extra)
+        nombre_usuario = nombre_usuario or nombre or email.split('@')[0]
+        persona = Persona.objects.create(email=email, ci_ruc=ci_ruc or None, nombre_persona=nombre or nombre_usuario,
+                                         apellido=apellido or None)
+        usuario = self.model(persona=persona, nombre_usuario=nombre_usuario, **extra)
         usuario.set_password(password)
         usuario.save(using=self._db)
         return usuario
@@ -75,6 +79,16 @@ class Usuario(AbstractBaseUser):
     class Meta:
         db_table = 'usuarios'
         managed = False
+
+    @property
+    def is_active(self):
+        """Una cuenta desactivada por el administrador no inicia sesión ni conserva la sesión abierta."""
+        if self.pk is None:
+            return True
+        if not hasattr(self, '_swgi_activa'):
+            from .registros import cuenta_desactivada
+            self._swgi_activa = not cuenta_desactivada(self.pk)
+        return self._swgi_activa
 
     @property
     def email_usuario(self):
@@ -316,16 +330,19 @@ class ItemInventario(models.Model):
     cantidad = models.IntegerField()
     valor_unitario = models.DecimalField(max_digits=14, decimal_places=2)
     fecha_registro = models.DateField(default=datetime.date.today)
+    # Columna items_inventario.fecha_incorporacion (antes se guardaba como evento de auditoría).
+    fecha_incorporacion = models.DateField(default=datetime.date.today)
 
     @property
-    def fecha_incorporacion(self):
-        from .registros import metadatos_item
-        return metadatos_item(self)[0]
+    def fecha_adquisicion(self):
+        # El modelo físico no tiene columna para la adquisición: se conserva como evento de inventario.
+        from .registros import adquisicion_item
+        return adquisicion_item(self)
 
     @property
     def item_origen_id(self):
-        from .registros import metadatos_item
-        return metadatos_item(self)[1]
+        from .registros import origen_item
+        return origen_item(self)
 
     class Meta:
         db_table = 'items_inventario'
@@ -455,6 +472,40 @@ class Propiedad(models.Model):
     calle_principal = models.CharField(max_length=120, null=True, blank=True)
     calle_secundaria = models.CharField(max_length=120, null=True, blank=True)
     direccion = models.CharField(max_length=250, null=True, blank=True)
+    # Número de predio o clave catastral. Se guarda como 'PREDIO:<valor>' o 'CATASTRAL:<valor>'
+    # para conservar cuál de las dos opciones eligió el usuario.
+    identificador = models.CharField(max_length=60, null=True, blank=True)
+
+    TIPOS_IDENTIFICADOR = {'predio': ('PREDIO', 'Número de predio'),
+                           'clave_catastral': ('CATASTRAL', 'Clave catastral')}
+
+    @staticmethod
+    def componer_identificador(tipo, valor):
+        valor = (valor or '').strip()
+        if not valor or tipo not in Propiedad.TIPOS_IDENTIFICADOR:
+            return None
+        return f'{Propiedad.TIPOS_IDENTIFICADOR[tipo][0]}:{valor}'
+
+    @property
+    def tipo_identificador(self):
+        """'predio', 'clave_catastral' o None."""
+        prefijo = (self.identificador or '').split(':', 1)[0]
+        for tipo, (codigo, _) in self.TIPOS_IDENTIFICADOR.items():
+            if prefijo == codigo and ':' in (self.identificador or ''):
+                return tipo
+        return 'predio' if self.identificador else None
+
+    @property
+    def valor_identificador(self):
+        texto = self.identificador or ''
+        if self.tipo_identificador and ':' in texto and texto.split(':', 1)[0] in ('PREDIO', 'CATASTRAL'):
+            return texto.split(':', 1)[1]
+        return texto
+
+    @property
+    def etiqueta_identificador(self):
+        tipo = self.tipo_identificador
+        return self.TIPOS_IDENTIFICADOR[tipo][1] if tipo else 'Identificador'
 
     class Meta:
         db_table = 'propiedades'

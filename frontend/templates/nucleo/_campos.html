@@ -7,18 +7,29 @@
       {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
     {% elif campo.field.widget.input_type == 'radio' %}
       <fieldset class="swgi-opciones">
-        <legend class="form-label">{{ campo.label }}{% if campo.field.required %} *{% endif %}</legend>
+        <legend class="form-label">{{ campo.label }}{% if campo.field.required %} *{% endif %}{% if campo.help_text %}{% ayuda campo.help_text %}{% endif %}</legend>
         {% for opcion in campo %}
-          <div class="form-check">{{ opcion.tag }} <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label></div>
+          {% with nota=campo|nota_opcion:opcion.data.value %}
+          <div class="form-check">{{ opcion.tag }} <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}{% if nota %}
+            <span class="swgi-nota-opcion" id="{{ opcion.id_for_label }}_nota">{% icono 'info' 15 %}<span>{{ nota }}</span></span>{% endif %}</label></div>
+          {% endwith %}
         {% endfor %}
       </fieldset>
     {% elif campo.field.widget.input_type == 'checkbox' %}
-      <div class="form-check">{{ campo|campo_css }} <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label></div>
+      <div class="form-check">{{ campo|campo_css }} <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>{% if campo.help_text %}{% ayuda campo.help_text %}{% endif %}</div>
     {% else %}
-      <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} *{% endif %}</label>
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} *{% endif %}{% if campo.help_text %}{% ayuda campo.help_text %}{% endif %}</label>
+        {% if campo.name == persona_campo and persona_url and perm.personas_editar %}
+        <a data-agregar-contraparte class="btn btn-sm btn-outline-primary mb-2" href="{{ persona_url }}"><span aria-hidden="true">＋</span> {{ persona_texto }}</a>
+        {% endif %}
+      </div>
       {{ campo|campo_css }}
     {% endif %}
-    {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    {% if not campo.is_hidden %}<div data-validacion class="invalid-feedback" aria-live="polite"></div>{% endif %}
     {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    {% if aviso_vigencia and campo.name == 'fecha_inicio' %}
+      <div class="alert alert-danger mt-2 mb-0" id="aviso-superposicion" role="alert" hidden></div>
+    {% endif %}
   </div>
 {% endfor %}

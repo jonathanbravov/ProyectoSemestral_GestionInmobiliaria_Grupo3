@@ -34,13 +34,13 @@ class Command(BaseCommand):
                         registrar_titular_externo(actor, externo, propietario)
 
             inventario = {c.name for c in connection.introspection.get_table_description(cursor, 'items_inventario')}
-            if {'fecha_incorporacion', 'id_item_origen'} <= inventario:
+            # La fecha de incorporación ya vive en su columna; de la versión ampliada solo se trae el lote original.
+            if 'id_item_origen' in inventario:
                 cursor.execute("""
-                    SELECT i.id_item, i.fecha_incorporacion, i.id_item_origen, p.id_usuario
+                    SELECT i.id_item, i.id_item_origen, p.id_usuario
                     FROM items_inventario i JOIN propiedades p ON p.id_propiedad = i.id_propiedad
-                    WHERE (i.fecha_incorporacion IS NOT NULL AND i.fecha_incorporacion <> i.fecha_registro)
-                       OR i.id_item_origen IS NOT NULL
+                    WHERE i.id_item_origen IS NOT NULL
                 """)
-                for item, fecha, origen, propietario in cursor.fetchall():
+                for item, origen, propietario in cursor.fetchall():
                     if not tiene_metadatos_item(item):
-                        registrar_metadatos_item(Usuario.objects.get(pk=propietario), item, fecha, origen)
+                        registrar_metadatos_item(Usuario.objects.get(pk=propietario), item, origen)

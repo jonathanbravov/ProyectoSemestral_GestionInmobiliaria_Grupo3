@@ -23,9 +23,9 @@ class TestAcceso(BaseSWGI):
             self.assertIn('/acceso/', r['Location'])
 
     def test_login_valido_e_invalido(self):
-        r = self.client.post('/acceso/', {'email': 'prop@t.test', 'password': 'incorrecta'})
+        r = self.client.post('/acceso/', {'identificador': 'prop@t.test', 'password': 'incorrecta'})
         self.assertContains(r, 'incorrectos')
-        r = self.client.post('/acceso/', {'email': 'prop@t.test', 'password': CLAVE})
+        r = self.client.post('/acceso/', {'identificador': 'prop@t.test', 'password': CLAVE})
         self.assertRedirects(r, '/', fetch_redirect_response=False)
 
     def test_permisos_por_rol(self):
@@ -61,7 +61,8 @@ class TestPropiedades(BaseSWGI):
     def test_registro_y_filtros(self):  # RF-01, RF-02
         self.entrar(self.prop)
         r = self.client.post('/propiedades/nueva/', {
-            'nombre_propiedad': 'Local Nuevo', 'tipo_inmueble': 3, 'modalidad': 1, 'modalidad_desde': self.hoy.isoformat()})
+            'nombre_propiedad': 'Local Nuevo', 'provincia': 'Pichincha', 'ciudad': 'Distrito Metropolitano De Quito',
+            'parroquia': 'Cumbayá', 'tipo_identificador': 'predio', 'identificador': '12345', 'tipo_inmueble': 3, 'modalidad': 1, 'modalidad_desde': self.hoy.isoformat()})
         self.assertEqual(r.status_code, 302)
         r = self.client.get('/propiedades/?modalidad=2')
         self.assertContains(r, 'Casa Test')
@@ -125,6 +126,35 @@ class TestContratos(BaseSWGI):
             r = self.client.post('/contratos/nuevo/administracion/', dict(base, porcentaje_comision=pct, archivo=pdf()))
             self.assertEqual(r.status_code, 302, pct)
         self.assertEqual(Contrato.objects.count(), 3)
+
+    def test_administrador_habilita_otro_porcentaje_para_todos(self):  # RN-01 ampliable desde Catálogos
+        from apps.nucleo.models import ContratoAdministracion
+        self.entrar(self.admin)
+        r = self.client.get('/catalogos/?catalogo=porcentaje_comision&nombre=15')
+        self.assertContains(r, 'Datos tomados de la solicitud de soporte')
+        self.assertEqual(self.client.post('/catalogos/', {'catalogo': 'porcentaje_comision', 'nombre': '15'}).status_code, 302)
+        r = self.client.post('/catalogos/', {'catalogo': 'porcentaje_comision', 'nombre': '15,00'})
+        self.assertContains(r, 'Esta opción ya existe')
+        self.entrar(self.prop)
+        base = {'propiedad': self.casa.pk, 'administrador': self.adm_ext.pk, 'fecha_firma': '2026-01-01', 'fecha_inicio': '2026-01-01',
+                'fecha_fin': '2027-01-01', 'confirmar_resumen': 'true'}
+        r = self.client.post('/contratos/nuevo/administracion/', dict(base, porcentaje_comision='15', archivo=pdf()))
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(ContratoAdministracion.objects.get().porcentaje_comision, D('15'))
+        # En uso: ya no se puede retirar del catálogo.
+        self.entrar(self.admin)
+        self.client.post('/catalogos/porcentaje_comision/15/eliminar/')
+        self.assertContains(self.client.get('/catalogos/?modulo=contratos'), '15 %')
+
+    def test_catalogo_del_administrador_aparece_para_todos(self):
+        self.entrar(self.admin)
+        self.client.post('/catalogos/', {'catalogo': 'tipo_inmueble', 'nombre': 'Bodega'})
+        self.client.post('/catalogos/', {'catalogo': 'categoria_egreso', 'nombre': 'Seguridad privada'})
+        self.entrar(self.prop)
+        self.assertContains(self.client.get('/propiedades/nueva/'), 'Bodega')
+        self.assertContains(self.client.get('/propiedades/'), 'Bodega')
+        self.entrar(self.cont)
+        self.assertContains(self.client.get(reverse('movimientos:registrar') + '?tipo=EGRESO'), 'Seguridad privada')
 
     def test_renovacion_crea_contrato_nuevo_y_termina_el_anterior(self):  # RF-14, RF-15
         ca = self.contrato_arr()
@@ -220,7 +250,7 @@ class TestMovimientos(BaseSWGI):
         self.assertEqual(MovimientoFinanciero.objects.count(), 0)
         r = self.client.post('/movimientos/registrar/', {
             'tipo': 'EGRESO', 'propiedad': self.depto.pk, 'categoria': self.cat('EGRESO', 'Luz').pk, 'tipo_documento': 'FACTURA',
-            'fecha_efectiva': self.hoy.isoformat(), 'monto': '10.00'})
+            'numero_documento': 'FAC-000501', 'fecha_efectiva': self.hoy.isoformat(), 'monto': '10.00'})
         self.assertEqual(r.status_code, 302)
         m = MovimientoFinanciero.objects.get()
         self.assertTrue(m.documento.ruta.startswith('movimientos/facturas/'))      # el tipo de documento decide la carpeta
@@ -229,7 +259,8 @@ class TestMovimientos(BaseSWGI):
         from apps.nucleo.models import Estado
         return srv_inv.registrar_item(self.prop, propiedad or self.casa, {
             'descripcion': desc, 'categoria': self.cat('INVENTARIO', 'Mobiliario'), 'cantidad': cant, 'valor_unitario': D(valor),
-            'estado': Estado.objects.get(entidad_estados='ITEM', nombre_estado=estado), 'fecha_registro': self.hoy})
+            'estado': Estado.objects.get(entidad_estados='ITEM', nombre_estado=estado), 'fecha_registro': self.hoy,
+            'fecha_adquisicion': self.hoy})
 
     def test_valor_total_excluye_dados_de_baja_y_la_reposicion_conserva_historial(self):  # RF-32..34
         from apps.nucleo.models import Estado
@@ -239,7 +270,8 @@ class TestMovimientos(BaseSWGI):
         srv_inv.cambiar_estado(self.prop, b, baja, 'Se dañó')
         self.assertEqual(srv_inv.valor_total_activo(self.depto), D('600.00'))
         nuevo = srv_inv.reponer(self.prop, b, {'descripcion': 'TV nueva', 'categoria': b.categoria, 'cantidad': 1,
-                                               'valor_unitario': D('250'), 'fecha_registro': self.hoy})
+                                               'valor_unitario': D('250'), 'fecha_registro': self.hoy,
+                                               'fecha_adquisicion': self.hoy})
         b.refresh_from_db()
         self.assertEqual(b.item_remplazo_id, nuevo.pk)
         self.assertEqual(srv_inv.valor_total_activo(self.depto), D('850.00'))
@@ -257,7 +289,7 @@ class TestMovimientos(BaseSWGI):
 
 
 class TestRegistro(BaseSWGI):
-    DATOS = {'nombre': 'Ana Torres', 'email': 'Ana@Nuevo.test', 'password': CLAVE, 'password2': CLAVE}
+    DATOS = {'nombre': 'Ana', 'apellido': 'Torres', 'usuario': 'ana.torres', 'email': 'Ana@Nuevo.test', 'password': CLAVE, 'password2': CLAVE}
 
     def test_pantalla_de_registro_y_enlace_desde_el_acceso(self):
         self.assertContains(self.client.get('/registro/'), 'Crear cuenta')
@@ -267,7 +299,8 @@ class TestRegistro(BaseSWGI):
         r = self.client.post('/registro/', self.DATOS)
         self.assertRedirects(r, '/', fetch_redirect_response=False)
         u = Usuario.objects.get(persona__email='ana@nuevo.test')
-        self.assertEqual(u.persona.nombre_persona, 'Ana Torres')                     # la identidad vive en personas
+        self.assertEqual((u.persona.nombre_persona, u.persona.apellido), ('Ana', 'Torres'))   # nombre y apellido, por separado, en personas
+        self.assertEqual(u.nombre_usuario, 'ana.torres')                             # el nombre de usuario vive en usuarios
         self.assertEqual(u.rol.nombre_roles, 'Propietario')
         self.assertTrue(u.check_password(CLAVE))
         self.assertEqual(self.client.get('/').status_code, 200)                      # ya tiene sesión
@@ -319,7 +352,10 @@ class TestPanel(BaseSWGI):
         self.entrar(otro)
         self.assertEqual(self.client.get('/').context['tot']['egresos'], D('0'))
         self.entrar(self.admin)
-        self.assertContains(self.client.get('/'), 'no incluye indicadores financieros')
+        panel = self.client.get('/')
+        self.assertContains(panel, 'Panel de administración')
+        self.assertNotContains(panel, 'Rentabilidad mensual')
+        self.assertNotIn('tot', panel.context)
 
 
 class TestVistaPrevia(BaseSWGI):
@@ -373,7 +409,7 @@ class TestVistaPrevia(BaseSWGI):
         self.entrar(self.prop)
         with override_settings(IA_PROVEEDOR='gemini', GEMINI_API_KEY='x'), mock.patch('requests.post', side_effect=requests.ConnectionError):
             r = self.client.post('/movimientos/nuevo/', {'archivo': SimpleUploadedFile('captura.png', b'\x89PNG\r\n\x1a\n' + b'0' * 40)}, follow=True)
-        self.assertContains(r, 'capturar los datos manualmente')
+        self.assertContains(r, 'capture la información')
         self.assertContains(r, 'No se pudieron leer datos del documento')
 
     def test_acepta_jpeg_y_webp_en_la_carga(self):
@@ -388,7 +424,7 @@ class TestPersonas(BaseSWGI):
     """Modelo con la tabla personas: identidad (correo, nombre, CI/RUC) separada de usuarios y de personas externas."""
 
     def test_login_por_correo_sin_distinguir_mayusculas(self):
-        r = self.client.post('/acceso/', {'email': 'PROP@T.TEST', 'password': CLAVE})
+        r = self.client.post('/acceso/', {'identificador': 'PROP@T.TEST', 'password': CLAVE})
         self.assertRedirects(r, '/', fetch_redirect_response=False)
 
     def test_correo_y_nombre_del_usuario_viven_en_personas(self):
@@ -400,29 +436,31 @@ class TestPersonas(BaseSWGI):
         from apps.nucleo.models import Persona
         self.entrar(self.admin)
         r = self.client.post(f'/usuarios/{self.cont.pk}/editar/', {
-            'nombre': 'Carla Nueva', 'email': 'carla@t.test', 'rol': self.cont.rol_id, 'password': ''})
+            'nombre': 'Carla', 'apellido': 'Nueva', 'usuario': 'carla.n', 'email': 'carla@t.test', 'rol': self.cont.rol_id, 'password': ''})
         self.assertRedirects(r, '/usuarios/', fetch_redirect_response=False)
         p = Persona.objects.get(pk=self.cont.persona_id)
-        self.assertEqual((p.nombre_persona, p.email), ('Carla Nueva', 'carla@t.test'))
+        self.assertEqual((p.nombre_persona, p.apellido, p.email), ('Carla', 'Nueva', 'carla@t.test'))
+        self.assertEqual(Usuario.objects.get(pk=self.cont.pk).nombre_usuario, 'carla.n')
         self.assertTrue(Usuario.objects.get(pk=self.cont.pk).check_password(CLAVE))   # contraseña sin cambios
 
     def test_correo_de_otro_usuario_no_se_puede_reutilizar(self):
         self.entrar(self.admin)
         r = self.client.post(f'/usuarios/{self.cont.pk}/editar/', {
-            'nombre': 'Carlos', 'email': 'prop@t.test', 'rol': self.cont.rol_id, 'password': ''})
+            'nombre': 'Carlos', 'apellido': 'Vera', 'usuario': 'carlos.v', 'email': 'prop@t.test', 'rol': self.cont.rol_id, 'password': ''})
         self.assertContains(r, 'Ya existe un usuario con ese correo')
 
     def test_alta_de_persona_con_tipo_crea_persona_externo_e_inquilino_con_telefonos(self):
         from apps.nucleo.models import Inquilino, Persona, TelefonoUsuarioExterno, UsuarioExterno
         self.entrar(self.cont)
         r = self.client.post('/contratos/personas/nueva/', {
-            'ci_ruc': '1799999999', 'nombre': 'Luis', 'apellido': 'Paz', 'email': 'luis@correo.test', 'telefonos': '0991234567\n022345678',
+            'ci_ruc': '1799999999', 'nombre': 'Luis', 'apellido': 'Paz', 'email': 'luis@correo.test', 'telefonos': '0991234567\n022-345-6789',
             'es_inquilino': 'on'})
         self.assertRedirects(r, '/contratos/personas/', fetch_redirect_response=False)
         p = Persona.objects.get(ci_ruc='1799999999')
         self.assertTrue(Inquilino.objects.filter(usuario_externo__persona=p).exists())
         self.assertTrue(UsuarioExterno.objects.filter(persona=p).exists())
-        self.assertEqual(TelefonoUsuarioExterno.objects.filter(persona=p).count(), 2)
+        self.assertEqual(set(TelefonoUsuarioExterno.objects.filter(persona=p).values_list('telefono', flat=True)),
+                         {'0991234567', '0223456789'})
         r = self.client.get('/contratos/personas/')
         self.assertContains(r, 'Luis Paz')
         self.assertContains(r, 'Inquilino')
@@ -430,21 +468,41 @@ class TestPersonas(BaseSWGI):
     def test_hay_que_elegir_al_menos_un_tipo(self):
         self.entrar(self.cont)
         r = self.client.post('/contratos/personas/nueva/', {'ci_ruc': '1766666666', 'nombre': 'Sin', 'apellido': 'Tipo'})
-        self.assertContains(r, 'Marque al menos un tipo')
+        self.assertContains(r, 'Marca un tipo')
 
-    def test_una_persona_puede_ser_inquilino_y_administrador_sin_duplicar_datos(self):
+    def test_telefonos_deben_tener_diez_digitos(self):
+        self.entrar(self.cont)
+        for numero in ('099123456', '09912345678', '09912345a7', '+593991234567'):
+            r = self.client.post('/contratos/personas/nueva/', {'ci_ruc': '1755555555', 'nombre': 'Tel', 'telefonos': f'0991234567, {numero}',
+                                                                 'es_inquilino': 'on'})
+            self.assertContains(r, 'Cada teléfono debe tener exactamente 10 dígitos', msg_prefix=numero)
+
+    def test_nueva_persona_solo_puede_tener_un_tipo(self):
+        from apps.nucleo.models import Persona
+        self.entrar(self.cont)
+        r = self.client.post('/contratos/personas/nueva/', {'ci_ruc': '1744444444', 'nombre': 'Doble',
+                                                             'es_inquilino': 'on', 'es_administrador': 'on'})
+        self.assertContains(r, 'Elige solo un tipo')
+        self.assertFalse(Persona.objects.filter(ci_ruc='1744444444').exists())
+
+    def test_editar_no_agrega_un_segundo_tipo_y_conserva_los_registros_anteriores_con_ambos(self):
         from apps.nucleo.models import AdministradorExterno, Inquilino, Persona, UsuarioExterno
         self.entrar(self.cont)
         base = {'ci_ruc': '1788888888', 'nombre': 'Rosa', 'apellido': 'Gil', 'email': '', 'telefonos': ''}
         self.client.post('/contratos/personas/nueva/', {**base, 'es_inquilino': 'on'})
         ext = UsuarioExterno.objects.get(persona__ci_ruc='1788888888')
-        self.client.post(f'/contratos/personas/{ext.pk}/editar/', {**base, 'es_inquilino': 'on', 'es_administrador': 'on'})   # se agrega el tipo
+        r = self.client.post(f'/contratos/personas/{ext.pk}/editar/', {**base, 'es_inquilino': 'on', 'es_administrador': 'on'})
+        self.assertContains(r, 'Elige solo un tipo')
+        self.assertFalse(AdministradorExterno.objects.filter(usuario_externo=ext).exists())
+        # Un registro anterior que ya tenía los dos tipos se puede seguir editando.
+        AdministradorExterno.objects.create(usuario_externo=ext)
+        r = self.client.post(f'/contratos/personas/{ext.pk}/editar/', {**base, 'nombre': 'Rosa María', 'es_inquilino': 'on', 'es_administrador': 'on'})
+        self.assertEqual(r.status_code, 302)
         self.assertEqual(Persona.objects.filter(ci_ruc='1788888888').count(), 1)
         self.assertEqual(UsuarioExterno.objects.filter(persona__ci_ruc='1788888888').count(), 1)
         self.assertTrue(Inquilino.objects.filter(usuario_externo=ext).exists())
-        self.assertTrue(AdministradorExterno.objects.filter(usuario_externo=ext).exists())
         r = self.client.get('/contratos/personas/?tipo=administrador')
-        self.assertContains(r, 'Rosa Gil')
+        self.assertContains(r, 'Rosa María Gil')
         self.assertNotContains(r, 'Inquilino Test')                                 # el filtro por tipo funciona
 
     def test_alta_duplicada_de_la_misma_cedula_pide_editar_la_existente(self):
@@ -484,13 +542,15 @@ class TestFlujoMovimientos(BaseSWGI):
     def test_el_menu_de_registro_ofrece_un_solo_punto_de_entrada(self):
         self.entrar(self.prop)
         r = self.client.get('/movimientos/')
-        self.assertContains(r, '+ Registrar movimiento')
+        self.assertContains(r, reverse('movimientos:nuevo'))
+        self.assertContains(r, 'Registrar movimiento')
         self.assertNotContains(r, 'Nueva categoría')                                # las categorías viven en su propia pestaña
         r = self.client.get('/movimientos/nuevo/')
         for texto in ('Otro ingreso', 'Cobro de canon', 'Devolución de pago en exceso', 'Leer documento'):
             self.assertContains(r, texto)
 
     def test_el_formulario_general_no_ofrece_categorias_del_sistema(self):
+        self.entrar(self.prop)
         self.entrar(self.prop)
         nombres = [c.nombre_categoria for c in self.client.get('/movimientos/registrar/').context['form'].fields['categoria'].queryset]
         self.assertIn('Luz', nombres)
@@ -527,7 +587,7 @@ class TestFlujoMovimientos(BaseSWGI):
         self.entrar(self.prop)
         self.client.post('/movimientos/registrar/', {
             'tipo': 'EGRESO', 'propiedad': self.depto.pk, 'categoria': self.cat('EGRESO', 'Internet').pk, 'tipo_documento': 'RECIBO',
-            'fecha_efectiva': self.hoy.isoformat(), 'monto': '25', 'descripcion': 'Plan mensual',
+            'numero_documento': 'REC-000777', 'fecha_efectiva': self.hoy.isoformat(), 'monto': '25', 'descripcion': 'Plan mensual',
             'archivo': SimpleUploadedFile('r.pdf', b'%PDF-1.4 recibo')})
         m = MovimientoFinanciero.objects.get()
         self.assertTrue(m.documento.ruta.startswith('movimientos/recibos/'))
@@ -554,41 +614,47 @@ class TestFlujoMovimientos(BaseSWGI):
         self.assertNotIn('doc_pendiente', self.client.session)
 
     def test_categorias_se_ven_con_su_uso_y_las_nuevas_aparecen_al_registrar(self):
-        self.entrar(self.prop)
+        self.entrar(self.admin)
         r = self.client.get('/movimientos/categorias/')
         for texto in ('Luz', 'Canon de arrendamiento', 'Sistema', 'Mobiliario', 'Egresos', 'Ingresos'):
             self.assertContains(r, texto)
         self.client.post('/movimientos/categorias/', {'entidad': 'EGRESO', 'nombre': 'Jardinería', 'descripcion': 'Mantenimiento de áreas verdes'})
         self.assertContains(self.client.get('/movimientos/categorias/'), 'Jardinería')
+        self.entrar(self.prop)
         nombres = [c.nombre_categoria for c in self.client.get('/movimientos/registrar/').context['form'].fields['categoria'].queryset]
         self.assertIn('Jardinería', nombres)
 
     def test_categoria_repetida_se_rechaza(self):
-        self.entrar(self.prop)
+        self.entrar(self.admin)
         r = self.client.post('/movimientos/categorias/', {'entidad': 'EGRESO', 'nombre': 'luz'})
         self.assertContains(r, 'Ya existe una categoría')
 
     def test_categoria_en_uso_o_del_sistema_no_se_elimina_y_la_libre_si(self):
-        self.entrar(self.prop)
+        self.entrar(self.admin)
         srv_mov.registrar_movimiento(self.prop, self.depto, 'EGRESO', self.cat('EGRESO', 'Luz'), self.hoy, D('30'))
         self.client.post(f'/movimientos/categorias/{self.cat("EGRESO", "Luz").pk}/eliminar/')
         self.assertTrue(Categoria.objects.filter(nombre_categoria='Luz').exists())                    # en uso
+        # Una categoría del sistema que nadie usa sí se puede eliminar: el sistema la recrea sola cuando la necesita.
         self.client.post(f'/movimientos/categorias/{self.cat("INGRESO", "Canon de arrendamiento").pk}/eliminar/')
-        self.assertTrue(Categoria.objects.filter(nombre_categoria='Canon de arrendamiento').exists())  # del sistema
+        self.assertFalse(Categoria.objects.filter(nombre_categoria='Canon de arrendamiento').exists())
+        self.assertEqual(srv_mov.categoria_sistema('INGRESO', 'Canon de arrendamiento').nombre_categoria, 'Canon de arrendamiento')
         libre = Categoria.objects.create(entidad_categoria='EGRESO', nombre_categoria='Temporal')
         self.client.post(f'/movimientos/categorias/{libre.pk}/eliminar/')
         self.assertFalse(Categoria.objects.filter(pk=libre.pk).exists())
 
     def test_renombrar_categoria_y_bloqueo_de_las_del_sistema(self):
-        self.entrar(self.prop)
+        self.entrar(self.admin)
         c = Categoria.objects.create(entidad_categoria='EGRESO', nombre_categoria='Seguridad')
         self.client.post(f'/movimientos/categorias/{c.pk}/editar/', {'nombre': 'Vigilancia', 'descripcion': ''})
         c.refresh_from_db()
         self.assertEqual(c.nombre_categoria, 'Vigilancia')
         r = self.client.get(f'/movimientos/categorias/{self.cat("INGRESO", "Canon de arrendamiento").pk}/editar/', follow=True)
-        self.assertContains(r, 'categoría del sistema')
+        self.assertContains(r, 'categoría está en uso')
 
-    def test_solo_propietario_y_contador_gestionan_categorias(self):
+    def test_solo_admin_gestiona_categorias(self):
+        for usuario in (self.prop, self.cont):
+            self.entrar(usuario)
+            self.assertEqual(self.client.get('/movimientos/categorias/').status_code, 403)
+            self.assertEqual(self.client.post('/movimientos/categorias/', {'entidad': 'EGRESO', 'nombre': 'X'}).status_code, 403)
         self.entrar(self.admin)
-        self.assertEqual(self.client.get('/movimientos/categorias/').status_code, 403)
-        self.assertEqual(self.client.post('/movimientos/categorias/', {'entidad': 'EGRESO', 'nombre': 'X'}).status_code, 403)
+        self.assertEqual(self.client.get('/movimientos/categorias/').status_code, 200)

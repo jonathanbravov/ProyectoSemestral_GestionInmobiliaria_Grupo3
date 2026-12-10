@@ -1,0 +1,22 @@
+{% extends 'nucleo/base.html' %}{% load static %}{% load swgi_extras %}
+{% block titulo %}Soporte{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-1">Soporte</h1>
+<p class="swgi-sub">¿No encuentras una opción en una lista (por ejemplo, un tipo de inmueble, una categoría o un porcentaje de comisión)? Pídesela al administrador del sistema.</p>
+{% if telefono or correo %}<p class="small text-secondary">Para otros problemas:
+  {% if telefono %}teléfono <a href="tel:{{ telefono }}">{{ telefono }}</a>{% endif %}{% if telefono and correo %} · {% endif %}{% if correo %}correo <a href="mailto:{{ correo }}">{{ correo }}</a>{% endif %}</p>{% endif %}
+{% if not disponible %}<p class="alert alert-warning">Todavía no hay un correo de soporte ni administradores con correo para recibir solicitudes.</p>{% endif %}
+{% if respaldo %}<div class="alert alert-info" role="status"><strong>{% icono 'correo' %}Envíala desde tu correo.</strong> Tu solicitud quedó escrita y lista.
+  <div class="d-flex gap-2 flex-wrap mt-2"><a class="btn btn-sm btn-primary" target="_blank" rel="noopener" href="{{ respaldo.gmail }}">{% icono 'enviar' %}Abrir en Gmail</a>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ respaldo.mailto }}">{% icono 'correo' %}Abrir en mi programa de correo</a></div></div>{% endif %}
+<form method="post" class="swgi-form" id="solicitud-soporte" novalidate>{% csrf_token %}
+  {% include 'nucleo/_campos.html' %}
+  <div class="alert alert-light border small" id="ubicacion-soporte" hidden>
+    <div><b>Dónde la verás:</b> <span data-uso></span></div>
+    <div class="text-secondary">El administrador la agrega en Catálogos y queda disponible para todos los usuarios.</div>
+  </div>
+  <button class="btn btn-primary">{% icono 'enviar' %}Enviar solicitud</button>
+</form>
+{{ campos_soporte|json_script:'campos-soporte' }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/soporte.js' %}" defer></script>{% endblock %}

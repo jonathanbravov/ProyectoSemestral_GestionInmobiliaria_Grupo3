@@ -1,5 +1,4 @@
 {# Las pestañas conservan la propiedad con la que se venía trabajando (consulta_flujo = ?desde_propiedad=<id>) #}
 <ul class="nav nav-tabs mb-3">
   <li class="nav-item"><a class="nav-link {% if activa == 'movimientos' %}active{% endif %}" href="{% url 'movimientos:lista' %}{{ consulta_flujo }}">Movimientos</a></li>
-  <li class="nav-item"><a class="nav-link {% if activa == 'categorias' %}active{% endif %}" href="{% url 'movimientos:categorias' %}{{ consulta_flujo }}">Categorías</a></li>
 </ul>

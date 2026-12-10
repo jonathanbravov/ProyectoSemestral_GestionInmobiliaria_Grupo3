@@ -4,14 +4,10 @@
 <a class="btn btn-outline-secondary mb-3" href="{% url 'movimientos:lista' %}{{ consulta_flujo }}">Regresar a movimientos</a>
 {% if propiedad_flujo %}<p class="text-secondary">Propiedad: <strong>{{ propiedad_flujo }}</strong></p>{% endif %}
 <h1 class="h3 mb-1">Registrar movimiento</h1>
-<p class="swgi-sub">Cargue el documento y el sistema identifica qué es; usted confirma antes de que se registre algo.</p>
 {% if pend %}<div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
   <span>Tiene un documento sin registrar: <b>{{ pend.nombre }}</b>{% if tipo_leido %} ({{ tipo_leido }}){% endif %}.</span>
   <span><a class="btn btn-sm btn-primary" href="{% url 'movimientos:registrar' %}{{ consulta_flujo }}">Continuar</a></span></div>{% endif %}
 <div class="card mb-3"><div class="card-body">
-  <h2 class="h5">Tengo un documento (factura, comprobante o recibo)</h2>
-  <p class="text-secondary mb-3">La IA lee el archivo, identifica si es una <b>factura</b>, un <b>comprobante de pago</b> o un <b>recibo</b>, si es un <b>gasto o un ingreso</b>,
-    y sugiere el importe, la fecha y la categoría. Después podrá usarlo como gasto/ingreso, cobro de canon o devolución.</p>
   <form method="post" enctype="multipart/form-data" novalidate class="swgi-form" id="lectura-documento">{% csrf_token %}
     {% include 'nucleo/_campos.html' %}
     <button class="btn btn-primary">Leer documento</button>

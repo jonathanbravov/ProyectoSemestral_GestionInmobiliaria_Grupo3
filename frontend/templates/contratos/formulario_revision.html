@@ -1,12 +1,10 @@
-{% extends 'nucleo/base.html' %}{% load static %}
+{% extends 'nucleo/base.html' %}{% load static swgi_extras %}
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block contenido %}
-<h1 class="h3">{{ titulo }}</h1>
-{% if ayuda %}<p>{{ ayuda }}</p>{% endif %}
-{% if persona_url and perm.personas_editar %}<p><a class="btn btn-outline-secondary" href="{{ persona_url }}">{{ persona_texto }}</a></p>{% endif %}
+<h1 class="h3">{{ titulo }}{% if ayuda %} {% ayuda ayuda %}{% endif %}</h1>
 <form method="post" enctype="multipart/form-data" id="form-contrato" class="swgi-form">{% csrf_token %}
-  {% include 'nucleo/_campos.html' %}
-  <button class="btn btn-primary">Revisar contrato</button>
+  {% include 'nucleo/_campos.html' with aviso_vigencia=True %}
+  <button class="btn btn-primary" id="revisar-contrato">Revisar contrato</button>
   <a class="btn btn-link" href="{{ volver_url }}">Regresar</a>
   <noscript><p>Activa JavaScript para revisar el PDF y confirmar el registro.</p></noscript>
 </form>
@@ -26,4 +24,4 @@
   </p>
 </dialog>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/revision-contrato.js' %}" defer></script>{% endblock %}
+{% block scripts %}{{ rangos_ocupados|json_script:'rangos-ocupados' }}<script src="{% static 'js/revision-contrato.js' %}" defer></script>{% endblock %}

@@ -56,3 +56,10 @@ def test_etiqueta_tipo_segun_la_carpeta():
     assert a.etiqueta_tipo('raro/x.pdf') == 'Documento'
     assert a.etiqueta_tipo(None) == 'Documento'
     assert a.etiqueta_tipo('movimientos\\facturas\\3\\x.pdf') == 'Factura'
+
+
+def test_firma_numero_iguala_formatos_distintos_del_mismo_numero():
+    assert a.firma_numero('001-001-000000123') == a.firma_numero('001001000000123') == a.firma_numero(' 001 001 000000123 ')
+    assert a.firma_numero('fac-0012') == a.firma_numero('FAC 12') == 'FAC12'
+    assert a.firma_numero('001-001-000000124') != a.firma_numero('001-001-000000123')
+    assert a.firma_numero(None) == '' and a.firma_numero('---') == ''

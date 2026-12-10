@@ -1,0 +1,47 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Correo y avisos{% endblock %}
+{% block contenido %}
+{% include 'nucleo/_volver_panel.html' %}
+<h1 class="h3 mb-1">Correo y avisos</h1>
+<p class="swgi-sub">Estado del envío de avisos desde la cuenta de Gmail de SWGI.</p>
+
+{% escena 'correo' %}
+{% if resultado %}<div class="alert alert-{% if resultado.ok %}success{% else %}danger{% endif %}" role="status">{% if resultado.ok %}{% icono 'activar' %}{% else %}{% icono 'advertencia' %}{% endif %}{{ resultado.texto }}</div>{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-6"><div class="swgi-tarjeta h-100"><h2>{% icono 'correo' 18 %}Estado del envío</h2>
+    <dl class="row mb-3">
+      <dt class="col-5">Estado</dt><dd class="col-7"><span class="badge text-bg-{% if activo %}success{% else %}warning{% endif %}">{% if activo %}Configurado{% else %}Sin configurar{% endif %}</span></dd>
+      <dt class="col-5">Cuenta remitente</dt><dd class="col-7">{{ remitente|default:'—' }}</dd>
+      <dt class="col-5">Solicitudes de soporte a</dt><dd class="col-7">{% if soporte %}{{ soporte }}{% else %}Administradores activos: {{ destinos|join:', '|default:'ninguno con correo' }}{% endif %}</dd>
+      <dt class="col-5">Revisión de contratos</dt><dd class="col-7">{{ cada_texto }}</dd>
+      <dt class="col-5">Enlaces en los correos</dt><dd class="col-7">{{ url_base|default:'No configurado (los correos no llevan botón)' }}</dd>
+    </dl>
+    {% if falta %}<div class="alert alert-warning small">{{ falta }}</div>{% endif %}
+    {% if destinos_demo %}<div class="alert alert-warning small"><strong>Atención:</strong> las solicitudes de soporte llegarían a {{ destinos_demo|join:', ' }}, una dirección de ejemplo que no recibe correos.
+      Para recibirlas, cambia el correo de tu cuenta en «Actualizar perfil» por uno real.</div>{% endif %}
+    {% if ultimo_error and not falta %}<div class="alert alert-warning small"><strong>El último envío no salió.</strong> {{ ultimo_error }}</div>{% endif %}
+    <form method="post" class="d-flex gap-2 flex-wrap">{% csrf_token %}
+      <button name="accion" value="revisar" class="btn btn-primary" {% if not activo %}disabled{% endif %} data-bs-toggle="tooltip"
+        title="Envía ya los avisos de contratos por vencer, sin esperar la revisión automática. No repite correos ya enviados.">{% icono 'alerta' %}Revisar contratos ahora</button>
+    </form>
+    </div></div>
+
+  <div class="col-lg-6"><div class="swgi-tarjeta h-100"><h2>{% icono 'alerta' 18 %}Qué avisos se envían</h2>
+    <ul class="list-unstyled mb-0 small">
+      <li class="mb-2"><strong>Propietario · contrato por vencer.</strong> Un correo cuando faltan los «días de alerta» del contrato, otro cuando faltan 3 días o menos y otro el día del vencimiento.</li>
+      <li class="mb-2"><strong>Contador · acceso concedido.</strong> Le llega un correo apenas un propietario lo autoriza (y otro si se lo retira).</li>
+      <li class="mb-2"><strong>Cuenta activada o desactivada.</strong> El usuario recibe un aviso cuando cambias el estado de su cuenta.</li>
+      <li><strong>Soporte.</strong> Las solicitudes de opciones nuevas llegan al correo de soporte o a los administradores.</li></ul></div></div>
+
+  {% if not activo %}
+  <div class="col-12"><div class="swgi-tarjeta"><h2>{% icono 'candado' 18 %}Cómo activar el correo (una sola vez)</h2>
+    <ol class="swgi-pasos mb-0">
+      <li>En la cuenta de Gmail que enviará los avisos activa la <strong>verificación en dos pasos</strong> y crea una <strong>contraseña de aplicación</strong> (myaccount.google.com → Seguridad → Contraseñas de aplicaciones).</li>
+      <li>En el archivo <code>.env</code> del servidor escribe <code>SMTP_USUARIO=tucuenta@gmail.com</code> y <code>SMTP_CLAVE=</code> con esas 16 letras (con o sin espacios). Nunca subas <code>.env</code> a GitHub.</li>
+      <li>Opcional: <code>SWGI_SOPORTE_CORREO</code> (quién recibe las solicitudes) y <code>SWGI_URL_BASE=https://tu-dominio</code> (para el botón de los correos).</li>
+      <li>Reinicia con <code>docker compose up -d --build</code> y vuelve a esta página: el estado debe decir «Configurado».</li></ol></div></div>
+  {% endif %}
+</div>
+{% endblock %}

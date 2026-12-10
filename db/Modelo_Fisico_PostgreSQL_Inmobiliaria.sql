@@ -239,6 +239,9 @@ CREATE TABLE propiedades (
     calle_principal       VARCHAR(120),
     calle_secundaria      VARCHAR(120),
     direccion             VARCHAR(250),
+    -- Número de predio o clave catastral, según lo que elija el usuario. Se guarda con el
+    -- prefijo del tipo elegido: 'PREDIO:<valor>' o 'CATASTRAL:<valor>'.
+    identificador         VARCHAR(60),
     CONSTRAINT pk_propiedades PRIMARY KEY (id_propiedad),
     CONSTRAINT fk_propiedades_estados FOREIGN KEY (id_estado) REFERENCES estados (id_estado),
     CONSTRAINT fk_propiedades_tipos_inmueble FOREIGN KEY (id_tipo_inmueble)
@@ -297,6 +300,8 @@ CREATE TABLE items_inventario (
     cantidad           INTEGER        NOT NULL,
     valor_unitario     NUMERIC(14,2)  NOT NULL,
     fecha_registro     DATE           NOT NULL DEFAULT CURRENT_DATE,
+    -- Fecha en que el bien empezó a formar parte de la propiedad (hoy o anterior).
+    fecha_incorporacion DATE          NOT NULL DEFAULT CURRENT_DATE,
     CONSTRAINT pk_items_inventario PRIMARY KEY (id_item),
     CONSTRAINT fk_items_estados FOREIGN KEY (id_estado) REFERENCES estados (id_estado),
     CONSTRAINT fk_items_propiedades FOREIGN KEY (id_propiedad) REFERENCES propiedades (id_propiedad),
@@ -379,7 +384,8 @@ CREATE TABLE contrato_administracion (
     CONSTRAINT fk_contrato_admin_administrador FOREIGN KEY (id_administrador_externo)
         REFERENCES administradores_externos (id_administrador_externo),
     CONSTRAINT ck_contrato_admin_penalizacion CHECK (penalizacion IS NULL OR penalizacion >= 0),
-    CONSTRAINT ck_contrato_admin_porcentaje CHECK (porcentaje_comision IN (20, 25, 30))   -- RN-01
+    -- RN-01: 20, 25 y 30 % de base; el administrador del sistema puede habilitar otros porcentajes.
+    CONSTRAINT ck_contrato_admin_porcentaje CHECK (porcentaje_comision > 0 AND porcentaje_comision < 100)
 );
 
 -- Contrato de arrendamiento (renta tradicional) — 1:1 con contratos.
@@ -507,7 +513,7 @@ CREATE TABLE comisiones (
     CONSTRAINT fk_comisiones_contrato_admin FOREIGN KEY (id_contrato_administracion)
         REFERENCES contrato_administracion (id_contrato_administracion),
     CONSTRAINT ck_comisiones_importes CHECK (importe_comision >= 0 AND importe_restante >= 0),
-    CONSTRAINT ck_comisiones_porcentaje CHECK (porcentaje_aplicado IN (20, 25, 30))
+    CONSTRAINT ck_comisiones_porcentaje CHECK (porcentaje_aplicado > 0 AND porcentaje_aplicado < 100)
 );
 
 -- RN-19: el pago se registra con su factura, su comisión y su movimiento
@@ -635,7 +641,8 @@ CREATE INDEX idx_accion_auditorias_auditoria ON accion_auditorias (id_auditoria)
 INSERT INTO roles (nombre_roles, descripcion_roles) VALUES
     ('Propietario',               'Gestiona sus propiedades, contratos, movimientos y reportes'),
     ('Contador/Asistente',        'Carga comprobantes, facturas y contratos; no modifica propiedades ni comisiones'),
-    ('Administrador del sistema', 'Gestiona usuarios y roles y consulta todas las propiedades');
+    ('Administrador del sistema', 'Gestiona usuarios y roles y consulta todas las propiedades'),
+    ('Administrador externo',     'Cuenta de un administrador externo; la asigna el administrador del sistema (permisos por definir)');
 
 INSERT INTO tipos_inmueble (nombre_tipo) VALUES
     ('Departamento'), ('Casa'), ('Local comercial');

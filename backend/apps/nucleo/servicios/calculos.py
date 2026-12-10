@@ -32,21 +32,23 @@ def formato_dinero(valor):
     return '$ ' + texto.replace(',', '\0').replace('.', ',').replace('\0', '.')
 
 
-def porcentaje_permitido(porcentaje):
-    return a_decimal(porcentaje) in PORCENTAJES_COMISION
+def porcentaje_permitido(porcentaje, permitidos=PORCENTAJES_COMISION):
+    return a_decimal(porcentaje) in permitidos
 
 
-def calcular_comision(ingreso_bruto, porcentaje):
+def calcular_comision(ingreso_bruto, porcentaje, permitidos=PORCENTAJES_COMISION):
     """RF-28 / RN-01 / RN-07: comisión = ingreso bruto x porcentaje del contrato, sin descontar nada.
 
-    Devuelve (comision, importe_restante). El porcentaje debe ser 20, 25 o 30.
+    Devuelve (comision, importe_restante). El porcentaje debe ser 20, 25 o 30, o uno de `permitidos`
+    (los que el administrador del sistema habilitó; ver apps.nucleo.atencion.porcentajes_disponibles).
     """
     ingreso = a_decimal(ingreso_bruto)
     pct = a_decimal(porcentaje)
     if ingreso < 0:
         raise ValueError('El ingreso bruto no puede ser negativo.')
-    if pct not in PORCENTAJES_COMISION:
-        raise ValueError('El porcentaje de comisión debe ser 20, 25 o 30 %.')
+    if pct not in permitidos:
+        texto = ', '.join(f'{p.normalize():f}' for p in sorted(permitidos))
+        raise ValueError(f'El porcentaje de comisión debe ser uno de los habilitados: {texto} %.')
     comision = redondear(ingreso * pct / Decimal('100'))
     return comision, redondear(ingreso - comision)
 

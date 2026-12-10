@@ -1,4 +1,7 @@
-<form method="post" enctype="multipart/form-data" novalidate class="swgi-form">{% csrf_token %}
+<form method="post" enctype="multipart/form-data" novalidate class="swgi-form"{% if form.numero_documento %} data-verificar-numero="{% url 'movimientos:verificar_numero' %}{{ consulta_flujo }}"{% endif %}>{% csrf_token %}
+  {% if confirmacion_duplicado %}
+    <div class="alert alert-warning" role="alert"><strong>Posible duplicado.</strong> Ya existe un movimiento con la misma propiedad, categoría, fecha e importe.</div>
+  {% endif %}
   {% if pend %}<input type="hidden" name="documento_pendiente" value="{{ pend.token }}">{% endif %}
   {% if form.is_bound and form.errors %}
     <div class="alert alert-danger" role="alert">
@@ -13,7 +16,10 @@
   {% endif %}
   {% include 'nucleo/_campos.html' %}
   <p class="small text-secondary" id="info-saldo"></p>
-  {% if es_reposicion %}
+  {% if confirmacion_duplicado %}
+    <button class="btn btn-primary" name="confirmacion_duplicado" value="{{ confirmacion_duplicado }}">Continuar y registrar</button>
+    <a class="btn btn-link" href="{{ cancelar_duplicado }}">Cancelar</a>
+  {% elif es_reposicion %}
     <button class="btn btn-primary">Registrar y volver al inventario</button>
   {% else %}
     <button class="btn btn-primary">{{ boton|default:'Registrar' }}</button>

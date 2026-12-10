@@ -1,0 +1,3 @@
+{% load swgi_extras %}{# Botones comunes de los filtros: «Filtrar» siempre; «Limpiar» solo cuando hay una búsqueda o un filtro aplicado. #}
+<div class="col-auto swgi-acciones-filtro"><button class="btn btn-outline-primary">{% icono 'filtro' %}Filtrar</button>
+  {% if activo %}<a class="btn btn-outline-secondary" href="{{ limpiar }}">{% icono 'limpiar' %}Limpiar</a>{% endif %}</div>

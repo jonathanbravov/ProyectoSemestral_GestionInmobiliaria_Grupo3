@@ -22,7 +22,7 @@ class TestFlujoContextual(BaseSWGI):
         datos = {
             'descripcion': 'Camas ficticias', 'cantidad': 5, 'valor_unitario': Decimal('40'),
             'categoria': self.cat('INVENTARIO', 'Mobiliario'), 'estado': inventario.estado('Nuevo'),
-            'fecha_incorporacion': hoy - timedelta(days=3),
+            'fecha_incorporacion': hoy - timedelta(days=3), 'fecha_adquisicion': hoy - timedelta(days=4),
         }
         with self.assertRaises(inventario.ReglaInventario):
             inventario.registrar_item(self.prop, self.depto, dict(datos, fecha_incorporacion=hoy + timedelta(days=1)))
@@ -67,7 +67,9 @@ class TestFlujoContextual(BaseSWGI):
     def test_regreso_y_modalidad_renderizan(self):
         ficha = reverse('propiedades:ficha', args=[self.depto.pk])
         inventario_url = reverse('inventario:propiedad', args=[self.depto.pk])
-        self.assertContains(self.client.get(inventario_url), f'href="{ficha}">Regresar a la ficha')
+        pagina_inventario = self.client.get(inventario_url)
+        self.assertContains(pagina_inventario, f'href="{ficha}"')
+        self.assertContains(pagina_inventario, 'Regresar a la ficha')
         pagina = self.client.get(ficha)
         self.assertContains(pagina, reverse('movimientos:lista') + self.flujo)
         self.assertNotContains(pagina, reverse('movimientos:nuevo') + self.flujo)
@@ -81,39 +83,19 @@ class TestFlujoContextual(BaseSWGI):
         self.assertContains(self.client.get(contrato), 'Registrar inquilino')
         self.assertContains(self.client.get(nueva), f'href="{contrato}">Regresar')
 
-    def test_pestanas_y_categorias_conservan_la_propiedad(self):
-        """Al ir de Movimientos a Categorías y volver, se sigue viendo solo la propiedad con la que se trabajaba."""
+    def test_movimientos_conserva_la_propiedad_y_oculta_el_catalogo_al_propietario(self):
         from apps.movimientos import servicios as srv_mov
-        from apps.nucleo.models import Categoria
-        categoria, _ = Categoria.objects.get_or_create(entidad_categoria='EGRESO', nombre_categoria='Prueba de pestañas')
-        srv_mov.registrar_movimiento(self.prop, self.depto, 'EGRESO', categoria, localdate(), Decimal('10'), 'del depto')
-        srv_mov.registrar_movimiento(self.prop, self.casa, 'EGRESO', categoria, localdate(), Decimal('20'), 'de la casa')
-        lista, cats = reverse('movimientos:lista'), reverse('movimientos:categorias')
 
+        categoria = self.cat('EGRESO', 'Luz')
+        srv_mov.registrar_movimiento(self.prop, self.depto, 'EGRESO', categoria, localdate(), Decimal('10'))
+        srv_mov.registrar_movimiento(self.prop, self.casa, 'EGRESO', categoria, localdate(), Decimal('20'))
+        lista = reverse('movimientos:lista')
+        cats = reverse('movimientos:categorias')
         pagina = self.client.get(lista + self.flujo)
         self.assertEqual([m.propiedad_id for m in pagina.context['movs']], [self.depto.pk])
-        self.assertContains(pagina, f'href="{cats}{self.flujo}"')           # la pestaña Categorías lleva la propiedad
-
-        pagina = self.client.get(cats + self.flujo)
-        self.assertEqual(pagina.context['propiedad_flujo'], self.depto)
-        self.assertContains(pagina, f'href="{lista}{self.flujo}"')          # la pestaña Movimientos la devuelve
-        self.assertContains(pagina, f'{reverse("movimientos:categoria_editar", args=[categoria.pk])}{self.flujo}')
-
-        # crear, editar y eliminar categorías no hacen perder la propiedad
-        r = self.client.post(cats + self.flujo, {'entidad': 'EGRESO', 'nombre': 'Jardinería', 'descripcion': ''})
-        self.assertRedirects(r, cats + self.flujo, fetch_redirect_response=False)
-        nueva = Categoria.objects.get(entidad_categoria='EGRESO', nombre_categoria='Jardinería')
-        r = self.client.post(reverse('movimientos:categoria_editar', args=[nueva.pk]) + self.flujo,
-                             {'nombre': 'Jardín', 'descripcion': ''})
-        self.assertRedirects(r, cats + self.flujo, fetch_redirect_response=False)
-        r = self.client.post(reverse('movimientos:categoria_eliminar', args=[nueva.pk]) + self.flujo)
-        self.assertRedirects(r, cats + self.flujo, fetch_redirect_response=False)
-
-        # sin contexto de propiedad, las pestañas no agregan nada
-        self.assertContains(self.client.get(cats), f'href="{lista}"')
+        self.assertNotContains(pagina, cats)
+        self.assertEqual(self.client.get(cats + self.flujo).status_code, 403)
         self.assertEqual(len(self.client.get(lista).context['movs']), 2)
-
-
 
     def test_guardar_extraccion_de_otro_mes_y_mostrar_el_registro(self):
         fecha = localdate().replace(day=1) - timedelta(days=1)
@@ -133,6 +115,7 @@ class TestFlujoContextual(BaseSWGI):
         form = pagina.context['form']
         datos = {campo: form[campo].value() for campo in ('tipo', 'categoria', 'fecha_efectiva', 'monto', 'descripcion', 'tipo_documento')}
         datos['documento_pendiente'] = token
+        datos['numero_documento'] = 'FAC-2026-0042'      # el número de la factura es obligatorio
         sin_categoria = self.client.post(revision, dict(datos, categoria=''))
         self.assertContains(sin_categoria, 'El movimiento todavía no se ha guardado.')
         self.assertFalse(MovimientoFinanciero.objects.exists())

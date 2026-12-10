@@ -1,0 +1,76 @@
+{% extends 'nucleo/base.html' %}
+{% load swgi_extras %}
+{% block titulo %}Catálogos{% endblock %}
+{% block contenido %}
+{% include 'nucleo/_volver_panel.html' %}
+<div class="mb-3"><h1 class="h3 mb-1">Catálogos</h1>
+  <p class="swgi-sub mb-0">Opciones que los usuarios eligen en los formularios. Lo que agregues o edites aquí se ve para todos los usuarios.
+    {% ayuda 'Las opciones en uso quedan protegidas. Las opciones libres pueden editarse o eliminarse.' %}</p></div>
+{% escena modulo %}
+<nav class="swgi-pestanas mb-3" aria-label="Módulo del catálogo">
+  {% for t in pestanas %}<a class="swgi-pestana {% if t.clave == modulo %}activa{% endif %}" href="?modulo={{ t.clave }}" {% if t.clave == modulo %}aria-current="page"{% endif %}>{{ t.nombre }} <span>{{ t.n }}</span></a>{% endfor %}
+</nav>
+<div class="row g-4">
+  <div class="col-lg-4 order-lg-2"><div class="card swgi-pegajosa"><div class="card-body">
+    {% if form_edicion %}
+    <h2 class="h6">{% icono 'editar' %}Editar «{{ editando_nombre }}»</h2>
+    <p class="small text-secondary mb-2">{{ editando_etiqueta }}</p>
+    <form method="post" novalidate class="swgi-form">{% csrf_token %}
+      {% include 'nucleo/_campos.html' with form=form_edicion %}
+      <div class="d-flex gap-2"><button class="btn btn-primary">Guardar cambios</button>
+        <a class="btn btn-outline-secondary" href="?modulo={{ modulo }}">Cancelar</a></div>
+    </form>
+    {% else %}
+    <h2 class="h6">Agregar una opción</h2>
+    {% if desde_solicitud %}<div class="alert alert-info py-2 small">Datos tomados de la solicitud de soporte. Revísalos y pulsa «Agregar opción».</div>{% endif %}
+    <form method="post" action="?modulo={{ modulo }}" novalidate class="swgi-form">{% csrf_token %}
+      {% include 'nucleo/_campos.html' %}
+      <button class="btn btn-primary">{% icono 'agregar' %}Agregar opción</button>
+    </form>
+    {% endif %}
+  </div></div></div>
+  <div class="col-lg-8 order-lg-1">
+  <div class="mb-3"><input type="search" class="form-control" id="filtro-catalogo" placeholder="Buscar una opción en este módulo" aria-label="Buscar una opción"></div>
+  {% for g in grupos %}
+    <section class="swgi-tarjeta mb-3" id="catalogo-{{ g.clave }}" data-catalogo>
+      <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
+        <h2 class="h6 mb-0">{{ g.etiqueta }} <span class="badge text-bg-light border">{{ g.filas|length }}</span></h2>
+        <small class="text-secondary">Se usa en: {{ g.uso }}</small></div>
+      <ul class="swgi-opciones-catalogo">
+      {% for f in g.filas %}<li data-opcion="{{ f.nombre|lower }}" class="{% if editando.0 == g.clave and editando.1 == f.id %}editando{% endif %}">
+        <span>{% if f.descripcion %}<span data-bs-toggle="tooltip" title="{{ f.descripcion }}">{{ f.nombre }}</span>{% else %}{{ f.nombre }}{% endif %}
+          <small class="d-block text-secondary">{% if f.usos %}en uso: {{ f.usos }}{% elif f.sistema %}en uso por el sistema{% else %}sin uso{% endif %}</small></span>
+        <span class="swgi-opcion-acciones">
+          {% if f.editable %}{% url 'catalogo_editar' g.clave f.id as url_editar %}{% boton_editar url_editar|add:'?modulo='|add:modulo 'Editar' %}{% endif %}
+          {% if f.eliminable %}<form method="post" action="{% url 'catalogo_eliminar' g.clave f.id %}" class="d-inline">{% csrf_token %}
+            <button class="swgi-boton-icono text-danger bg-transparent" onclick="return confirm('¿Eliminar la opción {{ f.nombre|escapejs }}?')" data-bs-toggle="tooltip" title="Eliminar (no está en uso)" aria-label="Eliminar {{ f.nombre }}">{% icono 'limpiar' %}</button></form>
+          {% else %}<span class="swgi-opcion-bloqueada" tabindex="0" data-bs-toggle="tooltip" title="{% if f.usos %}En uso en {{ f.usos }} registro{{ f.usos|pluralize }}. La edición y eliminación están bloqueadas.{% else %}Esta opción la usa el sistema por su nombre: no se puede editar ni eliminar.{% endif %}" aria-label="No se puede eliminar">{% icono 'limpiar' %}</span>{% endif %}
+        </span></li>
+      {% empty %}<li class="text-secondary">Todavía no hay opciones.</li>{% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+  <p class="text-secondary" id="sin-resultados" hidden>Ninguna opción coincide con la búsqueda.</p>
+  </div>
+</div>
+<script>
+(() => {
+  const buscador = document.getElementById('filtro-catalogo');
+  buscador.addEventListener('input', () => {
+    const texto = buscador.value.trim().toLocaleLowerCase('es');
+    let total = 0;
+    for (const seccion of document.querySelectorAll('[data-catalogo]')) {
+      let visibles = 0;
+      for (const op of seccion.querySelectorAll('[data-opcion]')) {
+        const ok = !texto || op.dataset.opcion.includes(texto);
+        op.hidden = !ok;
+        visibles += ok;
+      }
+      seccion.hidden = Boolean(texto) && !visibles;
+      total += visibles;
+    }
+    document.getElementById('sin-resultados').hidden = !texto || total > 0;
+  });
+})();
+</script>
+{% endblock %}
