@@ -43,7 +43,8 @@ def _propiedad_flujo(request):
 
 
 def _contexto_flujo(propiedad):
-    return {'propiedad_flujo': propiedad, 'consulta_flujo': f'?desde_propiedad={propiedad.pk}' if propiedad else ''}
+    return {'propiedad_flujo': propiedad, 'consulta_flujo': f'?desde_propiedad={propiedad.pk}' if propiedad else '',
+            'solo_gasto': bool(propiedad and propiedad.estado.nombre_estado == 'Inactiva')}
 
 
 def _volver_a(nombre, propiedad, *, filtros=None, **kwargs):
@@ -184,7 +185,7 @@ def _guardar_pendiente(request, archivo, datos, propiedad=None, *, intentos=1, r
     descripcion, numero = datos.get('descripcion') or '', datos.get('numero') or ''
     if numero and numero not in descripcion:
         descripcion = f'{descripcion} · N.º {numero}' if descripcion else f'N.º {numero}'
-    sentido = datos.get('sentido')
+    sentido = 'EGRESO' if _contexto_flujo(propiedad)['solo_gasto'] else datos.get('sentido')
     cat = _resolver_categoria(datos.get('categoria'), sentido)
     request.session[SESION] = {
         'token': token, 'nombre': archivo.name, 'origen': datos['origen'], 'intentos': intentos,
@@ -299,7 +300,7 @@ def documento_reintentar(request):
                        intentos=pend['intentos'])
     destino = {'canon': 'movimientos:pago_canon', 'devolucion': 'movimientos:devolucion'}.get(
         request.POST.get('regresar'), 'movimientos:registrar')
-    return _volver_a(destino, propiedad)
+    return _volver_a('movimientos:registrar' if _contexto_flujo(propiedad)['solo_gasto'] else destino, propiedad)
 
 
 def _datos_confirmacion(request, d, pend):
@@ -313,6 +314,7 @@ def registrar(request):
     """RF-20 / RF-21: gasto o ingreso general, con el documento cargado (identificado por la IA) o sin él."""
     servicios.asegurar_categorias_sistema()
     propiedad_flujo = _propiedad_flujo(request)
+    solo_gasto = _contexto_flujo(propiedad_flujo)['solo_gasto']
     pend = _pendiente(request)
     tipo_manual = request.GET.get('tipo')
     inicial = {'tipo': tipo_manual} if tipo_manual in ('INGRESO', 'EGRESO') else {}
@@ -415,7 +417,7 @@ def registrar(request):
             return _volver_al_periodo(propiedad_flujo, movimiento)
     sugiere_canon = bool(pend and pend['sentido'] == 'INGRESO' and pend['tipo_documento'] in TIPOS_CANON_O_DEVOLUCION)
     return render(request, 'movimientos/registrar.html', {
-        'form': form, 'titulo': 'Registrar egreso' if es_reposicion else 'Registrar gasto o ingreso',
+        'form': form, 'titulo': 'Registrar egreso' if es_reposicion else ('Registrar gasto' if solo_gasto else 'Registrar gasto o ingreso'),
         'confirmacion_duplicado': confirmacion_duplicado,
         'cancelar_duplicado': reverse('inventario:propiedad', args=[propiedad_flujo.pk]) if es_reposicion else reverse('movimientos:nuevo') + _contexto_flujo(propiedad_flujo)['consulta_flujo'],
         'sugiere_canon': sugiere_canon, 'es_reposicion': es_reposicion, **_contexto_documento(pend), **_contexto_flujo(propiedad_flujo)})
@@ -426,6 +428,9 @@ def registrar(request):
 def pago_canon(request):
     """RF-18: registrar un pago de canon (completo, parcial o superior al canon); puede adjuntar el comprobante."""
     propiedad_flujo = _propiedad_flujo(request)
+    if propiedad_flujo and propiedad_flujo.estado.nombre_estado != 'Activa':
+        messages.warning(request, 'La propiedad está inactiva. Solo puedes registrar gastos.')
+        return _volver_a('movimientos:nuevo', propiedad_flujo)
     pend = _pendiente(request)
     inicial = {'fecha_pago': pend['fecha'] or localdate().isoformat(), 'importe_pagado': pend['importe'] or None} if pend else {}
     form = FormularioPagoCanon(request.POST or None, request.FILES or None, initial=inicial, usuario=request.user, con_documento=bool(pend), propiedad=propiedad_flujo)
@@ -461,6 +466,9 @@ def pago_canon(request):
 def devolucion(request):
     """RF-20: devolución de un pago en exceso, asociada a la propiedad, el inquilino y el pago original."""
     propiedad_flujo = _propiedad_flujo(request)
+    if propiedad_flujo and propiedad_flujo.estado.nombre_estado != 'Activa':
+        messages.warning(request, 'La propiedad está inactiva. Solo puedes registrar gastos.')
+        return _volver_a('movimientos:nuevo', propiedad_flujo)
     pend = _pendiente(request)
     inicial = {'fecha': pend['fecha'] or localdate().isoformat()} if pend else {}
     form = FormularioDevolucion(request.POST or None, request.FILES or None, initial=inicial, usuario=request.user, con_documento=bool(pend), propiedad=propiedad_flujo)
@@ -539,7 +547,7 @@ def anular(request, pk, reactivar=False):
             messages.success(request, 'Movimiento reactivado.' if reactivar else 'Movimiento anulado.')
             return _volver_al_periodo(propiedad_flujo, mov)
     return render(request, 'nucleo/formulario.html', {
-        'form': form, 'titulo': f'¿Confirmas {accion.lower()} el movimiento {mov.pk}?',
+        'form': form, 'propiedad_consulta': mov.propiedad, 'titulo': f'¿Confirmas {accion.lower()} el movimiento {mov.pk}?',
         'ayuda': f'{mov.propiedad} · {mov.categoria} · USD {mov.monto:.2f}. El cambio quedará registrado en la auditoría.',
         'boton': f'Confirmar y {accion.lower()}',
         'volver_url': reverse('movimientos:lista') + _contexto_flujo(propiedad_flujo)['consulta_flujo']})
@@ -573,7 +581,7 @@ def adjuntar_documento(request, pk):
             messages.success(request, f'Documento adjuntado al movimiento {mov.pk}. No se creó otro movimiento.')
             return redirect(volver_url)
     return render(request, 'nucleo/formulario.html', {
-        'form': form, 'titulo': f'Adjuntar documento al movimiento {mov.pk}',
+        'form': form, 'propiedad_consulta': mov.propiedad, 'titulo': f'Adjuntar documento al movimiento {mov.pk}',
         'ayuda': (f'{mov.propiedad} · {mov.categoria} · {mov.fecha_efectiva:%d/%m/%Y} · USD {mov.monto:.2f}. '
                   'El archivo se vincula a este movimiento: no se crea otro ni cambia el importe. La acción queda en la auditoría.'),
         'boton': 'Adjuntar documento', 'volver_url': volver_url})

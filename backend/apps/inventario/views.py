@@ -74,6 +74,9 @@ def propiedad(request, pk):
 def nuevo_item(request, pk):
     """RF-31"""
     p = propiedad_permitida(request.user, pk)
+    if p.estado.nombre_estado != 'Activa':
+        messages.warning(request, 'Activa la propiedad antes de agregar inventario.')
+        return redirect('propiedades:ficha', pk=p.pk)
     form = FormularioItem(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         try:
@@ -113,7 +116,7 @@ def cambiar_estado(request, pk):
             messages.success(request, 'Estado actualizado.')
             return redirect(_a_propiedad(request, item.propiedad_id))
     return render(request, 'nucleo/formulario.html', {
-        'form': form, 'titulo': f'Estado del ítem: {item.descripcion_item}', 'volver_url': _a_propiedad(request, item.propiedad_id),
+        'form': form, 'propiedad_consulta': item.propiedad, 'titulo': f'Estado del ítem: {item.descripcion_item}', 'volver_url': _a_propiedad(request, item.propiedad_id),
         'ayuda': 'Al dar de baja, indica cuántas unidades se retiran. Las demás siguen activas.'})
 
 
@@ -123,6 +126,9 @@ def reponer(request, pk):
     """RF-33"""
     item = get_object_or_404(ItemInventario.objects.select_related('estado', 'propiedad'), pk=pk,
                              propiedad__in=propiedades_visibles(request.user))
+    if item.propiedad.estado.nombre_estado != 'Activa':
+        messages.warning(request, 'Activa la propiedad antes de reponer inventario.')
+        return redirect('propiedades:ficha', pk=item.propiedad_id)
     if modalidad_actual(item.propiedad) == 'Temporal':
         messages.error(request, servicios.REPOSICION_TEMPORAL)
         return redirect(_a_propiedad(request, item.propiedad_id))
@@ -197,7 +203,7 @@ def item(request, pk):
         'origen': ItemInventario.objects.filter(pk=origen).first() if origen else None, 'reemplaza_a': reemplaza_a,
         'dado_de_baja': dado_de_baja, **_origen(request),
         'repuestas': servicios.unidades_repuestas(item, repuestas) if item.item_remplazo_id else None, 'otras_reposiciones': otras_reposiciones,
-        'puede_reponer': dado_de_baja and (not item.item_remplazo_id or bool(item.faltan_reposicion)) and modalidad_actual(item.propiedad) != 'Temporal'})
+        'puede_reponer': item.propiedad.estado.nombre_estado == 'Activa' and dado_de_baja and (not item.item_remplazo_id or bool(item.faltan_reposicion)) and modalidad_actual(item.propiedad) != 'Temporal'})
 
 
 @permiso_requerido('inventario.ver')

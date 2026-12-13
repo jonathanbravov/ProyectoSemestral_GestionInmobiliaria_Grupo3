@@ -11,13 +11,26 @@
   </div>
   <div class="text-secondary">{{ p.tipo_inmueble }} · <span class="badge text-bg-{{ p.estado.nombre_estado|clase_estado }}">{{ p.estado }}</span></div>
   <nav class="swgi-acciones-ficha" aria-label="Acciones de la propiedad">
-    {% if perm.propiedades_editar %}<a class="btn btn-outline-primary" href="{% url 'propiedades:modalidad' p.pk %}">{% icono 'modalidad' %}Modalidad</a>{% endif %}
+    {% if perm.propiedades_editar %}{% if p.estado.nombre_estado == 'Inactiva' %}
+    {% include 'nucleo/_accion_bloqueada.html' with texto='Modalidad' motivo='Activa la propiedad para cambiar su modalidad de renta.' %}
+    {% else %}<a class="btn btn-outline-primary" href="{% url 'propiedades:modalidad' p.pk %}">{% icono 'modalidad' %}Modalidad</a>{% endif %}{% endif %}
     {% if perm.inventario_ver %}<a class="btn btn-outline-primary" href="{% url 'inventario:propiedad' p.pk %}">{% icono 'inventario' %}Inventario</a>{% endif %}
     {% if perm.movimientos_ver %}<a class="btn btn-outline-primary" href="{% url 'movimientos:lista' %}?desde_propiedad={{ p.pk }}">{% icono 'movimientos' %}Movimientos</a>{% endif %}
-    {% if perm.contratos_cargar and vigente.modalidad.nombre_modalidad == 'Tradicional' %}<a class="btn btn-outline-primary" href="{% url 'contratos:crear' 'arrendamiento' %}?propiedad={{ p.pk }}">{% icono 'contrato' %}Añadir contrato</a>{% endif %}
-    {% if perm.contratos_cargar and vigente.modalidad.nombre_modalidad == 'Temporal' %}<a class="btn btn-outline-primary" href="{% url 'contratos:crear' 'administracion' %}?propiedad={{ p.pk }}">{% icono 'contrato' %}Añadir contrato</a>{% endif %}
+    {% if perm.contratos_cargar and p.estado.nombre_estado == 'Activa' and vigente.modalidad.nombre_modalidad == 'Tradicional' %}<a class="btn btn-outline-primary" href="{% url 'contratos:crear' 'arrendamiento' %}?propiedad={{ p.pk }}">{% icono 'contrato' %}Añadir contrato</a>{% endif %}
+    {% if perm.contratos_cargar and p.estado.nombre_estado == 'Activa' and vigente.modalidad.nombre_modalidad == 'Temporal' %}<a class="btn btn-outline-primary" href="{% url 'contratos:crear' 'administracion' %}?propiedad={{ p.pk }}">{% icono 'contrato' %}Añadir contrato</a>{% endif %}
+    {% if perm.contratos_ver and p.estado.nombre_estado == 'Inactiva' %}<a class="btn btn-outline-primary" href="{% url 'contratos:lista' %}?desde_propiedad={{ p.pk }}">{% icono 'contrato' %}Contratos</a>{% endif %}
   </nav>
 </header>
+{% if p.estado.nombre_estado != 'Activa' %}
+<div class="alert alert-warning d-flex flex-wrap align-items-center gap-2">
+  <span>Puedes consultar el inventario y los contratos, y registrar gastos.</span>
+  {% if p.estado.nombre_estado == 'Inactiva' and perm.propiedades_editar %}
+  <form method="post" action="{% url 'propiedades:activar' p.pk %}" class="m-0">
+    {% csrf_token %}<button class="btn btn-sm btn-outline-primary">Activar propiedad</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
 <div class="row g-3">
   <div class="col-lg-6"><div class="card"><div class="card-header">Datos principales</div>
     <dl class="row m-0 p-3">
@@ -32,7 +45,7 @@
   <div class="col-lg-6"><div class="card"><div class="card-header">Modalidad de renta</div><div class="card-body">
     <p class="mb-1">Vigente: <b>{{ vigente.modalidad|default:'—' }}</b>{% if vigente %} (desde {{ vigente.fecha_inicio|date:'d/m/Y' }}){% endif %}</p>
     {% if pendiente %}<div class="alert alert-info py-2">Cambio programado a <b>{{ pendiente.modalidad }}</b> desde {{ pendiente.fecha_inicio|date:'d/m/Y' }}.
-      {% if perm.propiedades_editar %}<form method="post" action="{% url 'propiedades:cancelar_cambio' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-link p-0">Cancelar cambio</button></form>{% endif %}</div>{% endif %}
+      {% if perm.propiedades_editar and p.estado.nombre_estado != 'Inactiva' %}<form method="post" action="{% url 'propiedades:cancelar_cambio' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-link p-0">Cancelar cambio</button></form>{% endif %}</div>{% endif %}
     <table class="table table-sm mb-0"><thead><tr><th>Modalidad</th><th>Desde</th><th>Hasta</th></tr></thead><tbody>
     {% for h in historial %}<tr><td>{{ h.modalidad }}</td><td>{{ h.fecha_inicio|date:'d/m/Y' }}</td><td>{{ h.fecha_fin|date:'d/m/Y'|default:'vigente' }}</td></tr>{% endfor %}</tbody></table>
   </div></div></div>

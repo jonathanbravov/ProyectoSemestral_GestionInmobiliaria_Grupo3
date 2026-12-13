@@ -446,3 +446,151 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 .swgi-ojo { position: absolute; top: 0; right: 0; bottom: 0; width: 2.9rem; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: #4a6672; border-radius: 0 .375rem .375rem 0; cursor: pointer; }
 .swgi-ojo:hover { color: #087f75; }
 .swgi-ojo:focus-visible { outline: 2px solid #087f75; outline-offset: -3px; }
+
+/* Aviso de acción bloqueada: globo translúcido junto al botón pulsado, con flecha hacia él. */
+.swgi-aviso-bloqueo {
+  --aviso-rgb: 196, 48, 58;
+  position: absolute;
+  z-index: 1080;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-inline-size: min(24rem, calc(100vw - 1.5rem));
+  padding: .7rem 1rem .7rem .75rem;
+  border: 1px solid rgba(var(--aviso-rgb), .38);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(var(--aviso-rgb), .20), rgba(var(--aviso-rgb), .09)), rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: 0 10px 28px rgba(var(--aviso-rgb), .22), 0 2px 6px rgba(16, 45, 59, .08), inset 0 1px 0 rgba(255, 255, 255, .55);
+  color: #7d1820;
+  font-size: .88rem;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(.35rem);
+  transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s;
+}
+.swgi-aviso-bloqueo.debajo { transform: translateY(-.35rem); }
+.swgi-aviso-bloqueo::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: var(--flecha, 50%);
+  border: 8px solid transparent;
+  border-block-start-color: rgba(var(--aviso-rgb), .45);
+  transform: translateX(-50%);
+}
+.swgi-aviso-bloqueo.debajo::after { inset-block-start: auto; inset-block-end: 100%; border-block-start-color: transparent; border-block-end-color: rgba(var(--aviso-rgb), .45); }
+.swgi-aviso-bloqueo .swgi-aviso-icono { inline-size: 1.75rem; block-size: 1.75rem; }
+.swgi-aviso-bloqueo.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+/* El botón que provocó el aviso queda marcado mientras el aviso está visible. */
+.swgi-accion-resaltada {
+  border-color: rgba(196, 48, 58, .6) !important;
+  box-shadow: 0 0 0 .25rem rgba(196, 48, 58, .18) !important;
+  animation: swgi-accion-latido 1.2s ease-out 2;
+}
+@keyframes swgi-accion-latido {
+  0% { box-shadow: 0 0 0 0 rgba(196, 48, 58, .4); }
+  100% { box-shadow: 0 0 0 .55rem rgba(196, 48, 58, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swgi-aviso-bloqueo, .swgi-aviso-bloqueo.visible { transition: none; transform: none; }
+  .swgi-accion-resaltada { animation: none; }
+}
+
+/* Avisos de error y confirmación: flotan en el mismo lugar donde antes aparecía el recuadro,
+   con fondo translúcido (efecto vidrio), y desaparecen solos tras unos segundos. */
+.swgi-avisos {
+  position: sticky;
+  z-index: 1070;
+  inset-block-start: .75rem;
+  block-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
+  overflow: visible;
+  pointer-events: none;
+}
+.swgi-aviso-flotante {
+  --aviso-rgb: 196, 48, 58;
+  --aviso-texto: #7d1820;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  flex: none;
+  inline-size: min(36rem, 100%);
+  margin: 0;
+  padding: .85rem 2.9rem .95rem 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(var(--aviso-rgb), .38);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(var(--aviso-rgb), .20), rgba(var(--aviso-rgb), .09)), rgba(255, 255, 255, .42);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: 0 10px 30px rgba(var(--aviso-rgb), .22), 0 2px 6px rgba(16, 45, 59, .08), inset 0 1px 0 rgba(255, 255, 255, .55);
+  color: var(--aviso-texto);
+  font-weight: 500;
+  pointer-events: auto;
+  animation: swgi-aviso-entrar .35s ease-out both;
+  transition: opacity .6s ease, transform .6s ease;
+}
+.swgi-aviso-flotante.alert-success { --aviso-rgb: 8, 127, 117; --aviso-texto: #0b5048; }
+.swgi-aviso-flotante.alert-warning { --aviso-rgb: 212, 138, 20; --aviso-texto: #6e4108; }
+.swgi-aviso-flotante.alert-info { --aviso-rgb: 27, 110, 170; --aviso-texto: #14476e; }
+.swgi-aviso-icono {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: rgba(var(--aviso-rgb), .9);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(var(--aviso-rgb), .18);
+}
+.swgi-aviso-icono .swgi-icono { margin: 0; }
+.swgi-aviso-texto { flex: 1; min-inline-size: 0; align-self: center; overflow-wrap: anywhere; }
+.swgi-aviso-texto ul { padding-inline-start: 1.1rem; margin-block-start: .25rem; font-weight: 400; }
+.swgi-aviso-flotante .swgi-aviso-cerrar {
+  position: absolute;
+  inset-block-start: .7rem;
+  inset-inline-end: .7rem;
+  padding: .45rem;
+  opacity: .55;
+  background-size: .65rem;
+}
+.swgi-aviso-flotante .swgi-aviso-cerrar:hover, .swgi-aviso-flotante .swgi-aviso-cerrar:focus-visible { opacity: 1; }
+/* Barra que se vacía mientras corre el tiempo del aviso. */
+.swgi-aviso-tiempo {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: rgba(var(--aviso-rgb), .75);
+  transform-origin: left center;
+  animation: swgi-aviso-tiempo var(--aviso-duracion, 7s) linear forwards;
+}
+.swgi-aviso-flotante:hover .swgi-aviso-tiempo, .swgi-aviso-flotante:focus-within .swgi-aviso-tiempo { animation-play-state: paused; }
+.swgi-aviso-flotante.saliendo { opacity: 0; transform: translateY(-.6rem) scale(.98); }
+@keyframes swgi-aviso-entrar { from { opacity: 0; transform: translateY(-.6rem) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes swgi-aviso-tiempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .swgi-aviso-flotante { background: linear-gradient(135deg, rgba(var(--aviso-rgb), .16), rgba(var(--aviso-rgb), .08)), rgba(255, 255, 255, .9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swgi-aviso-flotante { animation: none; transition: opacity .2s linear; }
+  .swgi-aviso-flotante.saliendo { transform: none; }
+}

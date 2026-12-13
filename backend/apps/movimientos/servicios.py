@@ -14,6 +14,7 @@ from django.utils.timezone import localdate
 from django.db.models import Q, Sum
 from django.utils import timezone
 
+from apps.propiedades.servicios import estado_bloqueado, sigue_activa
 from apps.nucleo.auditoria import auditar
 from apps.nucleo.models import (Categoria, Estado, InformeMensual, MovimientoFinanciero, PagoArrendamiento, PagoComision,
                                 SaldoFavor, Usuario)
@@ -359,7 +360,9 @@ def registrar_movimiento(usuario, propiedad, tipo, categoria, fecha, monto, desc
         raise ReglaMovimiento('La fecha del movimiento no puede ser posterior a hoy.')
     periodo = obtener_periodo(fecha)
     exigir_periodo_abierto(periodo)
-    type(propiedad).objects.select_for_update(no_key=True).only('pk').get(pk=propiedad.pk)
+    estado_propiedad = estado_bloqueado(propiedad)
+    if estado_propiedad != 'Activa' and not (estado_propiedad == 'Inactiva' and tipo == 'EGRESO'):
+        raise ReglaMovimiento('Una propiedad inactiva solo admite gastos.')
     _bloquear_propietario(propiedad)
     numero_documento = (numero_documento or '').strip() or numero_de(descripcion)
     # Una factura, un recibo o un comprobante con el mismo número (o el mismo archivo) no se registra dos veces,
@@ -385,7 +388,8 @@ def registrar_pago_canon(usuario, contrato_arr, fecha_pago, importe, aplicar_sal
     """
     importe = calculos.redondear(importe)
     propiedad = contrato_arr.contrato.documento.propiedad
-    type(propiedad).objects.select_for_update(no_key=True).only('pk').get(pk=propiedad.pk)
+    if not sigue_activa(propiedad):
+        raise ReglaMovimiento('Activa la propiedad antes de registrar movimientos.')
     _bloquear_propietario(propiedad)
     numero_documento = (numero_documento or '').strip()
     exigir_documento_nuevo(propiedad, tipo_documento or 'COMPROBANTE_PAGO', numero_documento, documento)
@@ -440,6 +444,8 @@ def registrar_devolucion(usuario, pago, fecha, monto=None, observacion='', docum
     """RF-20: devuelve exclusivamente el excedente elegido para devolución."""
     pago = PagoArrendamiento.objects.select_for_update().get(pk=pago.pk)
     mov_pago = pago.movimiento
+    if not sigue_activa(mov_pago.propiedad):
+        raise ReglaMovimiento('Activa la propiedad para registrar devoluciones.')
     pendiente = pendiente_devolucion(pago)
     if fecha < pago.fecha_pago:
         raise ReglaMovimiento('La devolución no puede ser anterior al cobro original.')

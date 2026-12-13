@@ -163,6 +163,20 @@ def ficha(request, pk):
 
 
 @permiso_requerido('propiedades.editar')
+@require_POST
+@transaction.atomic
+def activar(request, pk):
+    p = propiedad_permitida(request.user, pk)
+    p = Propiedad.objects.select_for_update(no_key=True).get(pk=p.pk)
+    if p.estado.nombre_estado == 'Inactiva':
+        p.estado = Estado.objects.get(entidad_estados='PROPIEDAD', nombre_estado='Activa')
+        p.save(update_fields=['estado'])
+        auditar(request.user, f'Propiedad {p.pk}: Inactiva → Activa', 'MODIFICAR')
+        messages.success(request, 'Propiedad activada.')
+    return redirect('propiedades:ficha', pk=p.pk)
+
+
+@permiso_requerido('propiedades.editar')
 @require_http_methods(['GET', 'POST'])
 def editar(request, pk):
     """RF-04: modificar datos de la propiedad."""
@@ -183,6 +197,9 @@ def editar(request, pk):
 def cambiar_modalidad(request, pk):
     """RF-04 / RF-05 / RF-06: corrección inmediata o cambio programado de modalidad."""
     p = propiedad_permitida(request.user, pk)
+    if p.estado.nombre_estado == 'Inactiva':
+        messages.warning(request, 'Activa la propiedad para cambiar su modalidad de renta.')
+        return redirect('propiedades:ficha', pk=p.pk)
     hoy = datetime.date.today()
     actual = servicios.fila_vigente(p, hoy)
     form = FormularioCambioModalidad(request.POST or None, modalidad_actual=actual.modalidad_id if actual else None)

@@ -90,7 +90,7 @@ class FormularioArrendamiento(FormularioContratoBase):
     garantia = forms.DecimalField(label='Garantía', max_digits=14, decimal_places=2, min_value=0)
     pago_mensual = forms.DecimalField(label='Canon mensual', max_digits=14, decimal_places=2, min_value=0.01)
     dia_pago = forms.IntegerField(label='Día de pago del canon (1-31)', min_value=1, max_value=31)
-    field_order = ['propiedad', 'inquilino', 'fecha_firma', 'fecha_inicio', 'fecha_fin', 'garantia', 'pago_mensual',
+    field_order = ['fecha_inicio', 'propiedad', 'inquilino', 'fecha_firma', 'fecha_fin', 'pago_mensual', 'garantia',
                    'dia_pago', 'dias_alerta', 'archivo']
 
     def __init__(self, *args, **kwargs):
@@ -106,7 +106,7 @@ class FormularioAdministracion(FormularioContratoBase):
     porcentaje_comision = forms.TypedChoiceField(label='Porcentaje de comisión', coerce=Decimal, choices=[])
     penalizacion = forms.DecimalField(label='Penalización por terminación anticipada sin justificación', required=False,
                                       max_digits=14, decimal_places=2, min_value=0)
-    field_order = ['propiedad', 'administrador', 'porcentaje_comision', 'fecha_firma', 'fecha_inicio', 'fecha_fin',
+    field_order = ['fecha_inicio', 'propiedad', 'administrador', 'porcentaje_comision', 'fecha_firma', 'fecha_fin',
                    'penalizacion', 'dias_alerta', 'archivo']
 
     def __init__(self, *args, **kwargs):

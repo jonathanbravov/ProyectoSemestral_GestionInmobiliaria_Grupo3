@@ -1,20 +1,23 @@
-<form method="post" enctype="multipart/form-data" novalidate class="swgi-form"{% if form.numero_documento %} data-verificar-numero="{% url 'movimientos:verificar_numero' %}{{ consulta_flujo }}"{% endif %}>{% csrf_token %}
+{% load swgi_extras %}<form method="post" enctype="multipart/form-data" novalidate class="swgi-form"{% if form.numero_documento %} data-verificar-numero="{% url 'movimientos:verificar_numero' %}{{ consulta_flujo }}"{% endif %}>{% csrf_token %}
   {% if confirmacion_duplicado %}
     <div class="alert alert-warning" role="alert"><strong>Posible duplicado.</strong> Ya existe un movimiento con la misma propiedad, categoría, fecha e importe.</div>
   {% endif %}
   {% if pend %}<input type="hidden" name="documento_pendiente" value="{{ pend.token }}">{% endif %}
   {% if form.is_bound and form.errors %}
-    <div class="alert alert-danger" role="alert">
-      <strong>El movimiento todavía no se ha guardado.</strong>
+    <div class="swgi-avisos"><div class="alert alert-danger swgi-aviso-flotante" role="alert" data-duracion="9000">
+      <span class="swgi-aviso-icono">{% icono 'advertencia' 18 %}</span>
+      <div class="swgi-aviso-texto"><strong>El movimiento todavía no se ha guardado.</strong>
       <ul class="mb-0">
         {% for campo in form %}{% for error in campo.errors %}
           <li>{{ campo.label }}: {{ error }}</li>
         {% endfor %}{% endfor %}
         {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
-      </ul>
-    </div>
+      </ul></div>
+      <button type="button" class="btn-close swgi-aviso-cerrar" aria-label="Cerrar"></button>
+      <span class="swgi-aviso-tiempo" aria-hidden="true"></span>
+    </div></div>
   {% endif %}
-  {% include 'nucleo/_campos.html' %}
+  {% include 'nucleo/_campos.html' with sin_errores_generales=True %}
   <p class="small text-secondary" id="info-saldo"></p>
   {% if confirmacion_duplicado %}
     <button class="btn btn-primary" name="confirmacion_duplicado" value="{{ confirmacion_duplicado }}">Continuar y registrar</button>

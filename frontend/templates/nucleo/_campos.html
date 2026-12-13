@@ -1,5 +1,5 @@
 {% load swgi_extras %}
-{% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+{% if form.non_field_errors and not sin_errores_generales %}<div class="swgi-avisos"><div class="alert alert-danger swgi-aviso-flotante" role="alert" data-duracion="8000"><span class="swgi-aviso-icono">{% icono 'advertencia' 18 %}</span><div class="swgi-aviso-texto">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div><button type="button" class="btn-close swgi-aviso-cerrar" aria-label="Cerrar"></button><span class="swgi-aviso-tiempo" aria-hidden="true"></span></div></div>{% endif %}
 {% for campo in form %}
   <div class="mb-3">
     {% if campo.is_hidden %}
@@ -24,7 +24,9 @@
         <a data-agregar-contraparte class="btn btn-sm btn-outline-primary mb-2" href="{{ persona_url }}"><span aria-hidden="true">＋</span> {{ persona_texto }}</a>
         {% endif %}
       </div>
-      {{ campo|campo_css }}
+      {% if solo_gasto and campo.name == 'tipo' %}
+        {% include 'nucleo/_accion_bloqueada.html' with texto='Egreso (gasto)' motivo='El tipo está fijo porque la propiedad está inactiva. Actívala para registrar ingresos.' selector=True %}
+      {% else %}{{ campo|campo_css }}{% endif %}
     {% endif %}
     {% if not campo.is_hidden %}<div data-validacion class="invalid-feedback" aria-live="polite"></div>{% endif %}
     {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}

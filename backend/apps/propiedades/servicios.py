@@ -15,6 +15,16 @@ class ReglaModalidad(Exception):
     pass
 
 
+def estado_bloqueado(propiedad):
+    """Lee el estado bajo bloqueo para serializarlo con los registros y cambios de estado."""
+    fila = type(propiedad).objects.select_for_update(no_key=True, of=('self',)).select_related('estado').get(pk=propiedad.pk)
+    return fila.estado.nombre_estado
+
+
+def sigue_activa(propiedad):
+    return estado_bloqueado(propiedad) == 'Activa'
+
+
 def fila_vigente(propiedad, dia):
     """Fila de modalidad que rige en la fecha `dia` (o None)."""
     return (PropiedadModalidadRenta.objects.select_related('modalidad')
@@ -40,6 +50,8 @@ def registrar_inicial(propiedad, modalidad, desde):
 @transaction.atomic
 def programar_cambio(propiedad, nueva, hoy):
     """RF-05 / RF-06: cambio efectivo desde el primer día del mes siguiente, conservando el historial."""
+    if estado_bloqueado(propiedad) == 'Inactiva':
+        raise ReglaModalidad('Activa la propiedad para cambiar su modalidad de renta.')
     if cambio_programado(propiedad, hoy):
         raise ReglaModalidad('Ya existe un cambio de modalidad programado. Cancélelo antes de programar otro.')
     actual = fila_vigente(propiedad, hoy)
@@ -55,6 +67,8 @@ def programar_cambio(propiedad, nueva, hoy):
 
 @transaction.atomic
 def cancelar_cambio(propiedad, hoy):
+    if estado_bloqueado(propiedad) == 'Inactiva':
+        raise ReglaModalidad('Activa la propiedad para cambiar su modalidad de renta.')
     pendiente = cambio_programado(propiedad, hoy)
     if pendiente is None:
         raise ReglaModalidad('No hay un cambio de modalidad programado.')
@@ -75,6 +89,8 @@ def tiene_dependencias(propiedad):
 @transaction.atomic
 def corregir_modalidad(propiedad, nueva, hoy):
     """RF-04: corrección inmediata de una modalidad elegida por error, solo si no afecta contratos ni movimientos."""
+    if estado_bloqueado(propiedad) == 'Inactiva':
+        raise ReglaModalidad('Activa la propiedad para cambiar su modalidad de renta.')
     if cambio_programado(propiedad, hoy):
         raise ReglaModalidad('Hay un cambio programado: cancélelo antes de corregir la modalidad.')
     if tiene_dependencias(propiedad):

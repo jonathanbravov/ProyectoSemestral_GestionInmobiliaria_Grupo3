@@ -2,6 +2,7 @@ import datetime
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
@@ -41,6 +42,13 @@ def lista(request):
     f_q = ' '.join((request.GET.get('q') or '').split())[:80]
     if f_estado:
         qs = qs.filter(estado__nombre_estado=f_estado)
+    propiedad_consulta = None
+    desde = request.GET.get('desde_propiedad')
+    if desde is not None:
+        if not desde.isascii() or not desde.isdigit() or len(desde) > 10:
+            raise Http404
+        propiedad_consulta = get_object_or_404(propiedades_visibles(request.user), pk=desde)
+        f_prop = str(propiedad_consulta.pk)
     if f_prop.isdigit():
         qs = qs.filter(documento__propiedad_id=int(f_prop))
     arr = {a.contrato_id: a for a in ContratoArrendamiento.objects.select_related('inquilino__usuario_externo__persona')}
@@ -59,7 +67,7 @@ def lista(request):
     return render(request, 'contratos/lista.html', {
         'filas': filas, 'f_estado': f_estado, 'f_tipo': f_tipo, 'f_prop': f_prop, 'f_q': f_q,
         'filtrado': bool(f_estado or f_tipo or f_prop or f_q),
-        'propiedades': propiedades_visibles(request.user).order_by('nombre_propiedad')})
+        'propiedades': propiedades_visibles(request.user).order_by('nombre_propiedad'), 'propiedad_consulta': propiedad_consulta})
 
 
 @permiso_requerido('contratos.cargar')
@@ -70,6 +78,9 @@ def crear(request, tipo):
         raise PermissionDenied
     propiedad_id = request.GET.get('propiedad')
     propiedad = get_object_or_404(propiedades_visibles(request.user), pk=propiedad_id) if propiedad_id and propiedad_id.isascii() and propiedad_id.isdigit() and len(propiedad_id) <= 10 else None
+    if propiedad and propiedad.estado.nombre_estado != 'Activa':
+        messages.warning(request, 'Activa la propiedad antes de registrar contratos.')
+        return redirect('propiedades:ficha', pk=propiedad.pk)
     inicial = {'propiedad': propiedad}
     form = FORMULARIOS[tipo](request.POST or None, request.FILES or None, usuario=request.user,
                              propiedad_fija=propiedad, initial=inicial)
@@ -107,7 +118,8 @@ def detalle(request, pk):
         'c': contrato, 'arr': arr, 'adm': adm, 'anteriores': anteriores, 'posteriores': posteriores,
         'faltan': fechas.dias_para_vencer(contrato.fecha_fin, hoy),
         'alerta': contrato.estado.nombre_estado == 'Vigente' and fechas.alerta_vencimiento(contrato.fecha_fin, contrato.dias_alerta, hoy),
-        'puede_renovar': contrato.estado.nombre_estado != 'Terminado'})
+        'puede_renovar': (contrato.estado.nombre_estado != 'Terminado'
+                         and contrato.documento.propiedad.estado.nombre_estado == 'Activa')})
 
 
 @permiso_requerido('contratos.cargar')
@@ -119,6 +131,9 @@ def renovar(request, pk):
     if anterior.estado.nombre_estado == 'Terminado':
         messages.error(request, 'Ese contrato ya está terminado (por ejemplo, ya fue renovado).')
         return redirect('contratos:detalle', pk=pk)
+    if anterior.documento.propiedad.estado.nombre_estado != 'Activa':
+        messages.warning(request, 'Activa la propiedad antes de renovar contratos.')
+        return redirect('propiedades:ficha', pk=anterior.documento.propiedad_id)
     tipo = servicios.tipo_de(anterior)
     arr = ContratoArrendamiento.objects.filter(contrato=anterior).first()
     adm = ContratoAdministracion.objects.filter(contrato=anterior).first()
