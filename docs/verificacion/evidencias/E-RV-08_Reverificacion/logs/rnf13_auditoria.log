@@ -1,0 +1,74 @@
+# RNF-13 · auditoría (tabla auditorias, PostgreSQL 17 del contenedor) — 2026-12-13T08:20:32Z
+ id_auditoria | nombre_usuario |         fecha_cambio          |                                      descripcion_auditoria                                      
+--------------+----------------+-------------------------------+-------------------------------------------------------------------------------------------------
+            1 | laura.mendoza  | 2026-12-13 08:07:08.000806+00 | Pago de canon R-2026-000001 por 200.00 (contrato 1)
+            2 | laura.mendoza  | 2026-12-13 08:07:08.019184+00 | Pago de canon R-2026-000002 por 300.00 (contrato 1)
+            3 | laura.mendoza  | 2026-12-13 08:07:08.026082+00 | Egreso 3 registrado: Alícuota condominial 45.50 (Departamento Centro)
+            4 | laura.mendoza  | 2026-12-13 08:07:08.033807+00 | Egreso 4 registrado: Reparación o mantenimiento 80.00 (Departamento Centro)
+            5 | laura.mendoza  | 2026-12-13 08:07:08.042138+00 | Egreso 5 registrado: Luz 30.00 (Local Plaza Norte)
+            6 | laura.mendoza  | 2026-12-13 08:07:08.051051+00 | SWGI:v1:item:1:{"origen":null,"adquisicion":"2026-08-03"}
+            7 | laura.mendoza  | 2026-12-13 08:07:08.053982+00 | Ítem 1 registrado en la propiedad 2
+            8 | laura.mendoza  | 2026-12-13 08:07:08.061617+00 | SWGI:v1:item:2:{"origen":null,"adquisicion":"2026-08-03"}
+            9 | laura.mendoza  | 2026-12-13 08:07:08.063512+00 | Ítem 2 registrado en la propiedad 2
+           10 | laura.mendoza  | 2026-12-13 08:07:08.070365+00 | SWGI:v1:item:3:{"origen":null,"adquisicion":"2026-08-03"}
+           11 | laura.mendoza  | 2026-12-13 08:07:08.072059+00 | Ítem 3 registrado en la propiedad 2
+           12 | laura.mendoza  | 2026-12-13 08:07:56.070857+00 | Propiedad 11: Casa Valle verificación 11
+           13 | laura.mendoza  | 2026-12-13 08:08:19.012205+00 | Modalidad de la propiedad 11: programar -> Temporal
+           14 | laura.mendoza  | 2026-12-13 08:08:41.29842+00  | Propiedad 12: Departamento inactivo verificación
+           15 | laura.mendoza  | 2026-12-13 08:12:17.958659+00 | Egreso 6 registrado: Agua potable 25.40 (Departamento inactivo verificación)
+           16 | laura.mendoza  | 2026-12-13 08:13:00.56102+00  | Propiedad 12: Inactiva → Activa
+           17 | laura.mendoza  | 2026-12-13 08:14:38.612506+00 | Contrato arrendamiento 3 registrado en la propiedad 3
+           18 | laura.mendoza  | 2026-12-13 08:14:43.237632+00 | Contrato 1 renovado por el contrato 4
+           19 | laura.mendoza  | 2026-12-13 08:16:25.034647+00 | Contrato arrendamiento 5 registrado en la propiedad 10
+           20 | laura.mendoza  | 2026-12-13 08:16:28.827772+00 | Pago de canon R-2026-000007 por 150.00 (contrato 5)
+           21 | laura.mendoza  | 2026-12-13 08:16:32.472771+00 | Pago de canon R-2026-000008 por 300.00 (contrato 5)
+           22 | laura.mendoza  | 2026-12-13 08:16:36.125386+00 | Pago de canon R-2026-000009 por 380.00 (contrato 5)
+           23 | laura.mendoza  | 2026-12-13 08:16:38.654399+00 | Egreso 10 registrado: Devolución de pago en exceso 30.00 (Propiedad de prueba 10)
+           24 | admin          | 2026-12-13 08:17:09.818431+00 | Categoría creada: EGRESO / Jardinería
+           25 | laura.mendoza  | 2026-12-13 08:17:13.214083+00 | Egreso 11 registrado: Jardinería 45.00 (Local Plaza Norte)
+           26 | laura.mendoza  | 2026-12-13 08:17:15.464937+00 | Egreso 12 registrado: Internet 30.00 (Local Plaza Norte)
+           27 | laura.mendoza  | 2026-12-13 08:17:18.810149+00 | Movimiento 12 anulado. Motivo: Registro duplicado durante la verificación
+           28 | laura.mendoza  | 2026-12-13 08:17:32.511779+00 | Documento 6 adjuntado al movimiento 11 ya registrado (egreso 45.00); no se creó otro movimiento
+           29 | laura.mendoza  | 2026-12-13 08:18:20.075151+00 | SWGI:v1:item:4:{"origen":null,"adquisicion":"2026-11-02"}
+           30 | laura.mendoza  | 2026-12-13 08:18:20.078305+00 | Ítem 4 registrado en la propiedad 11
+           31 | laura.mendoza  | 2026-12-13 08:18:22.258072+00 | SWGI:v1:item:5:{"origen":null,"adquisicion":"2026-11-02"}
+           32 | laura.mendoza  | 2026-12-13 08:18:22.260565+00 | Ítem 5 registrado en la propiedad 11
+           33 | laura.mendoza  | 2026-12-13 08:18:36.047028+00 | Contrato administracion 6 registrado en la propiedad 5
+           34 | laura.mendoza  | 2026-12-13 08:18:38.492239+00 | SWGI:v1:item:6:{"origen":null,"adquisicion":"2026-11-02"}
+           35 | laura.mendoza  | 2026-12-13 08:18:38.495335+00 | Ítem 6 registrado en la propiedad 5
+           36 | laura.mendoza  | 2026-12-13 08:18:40.66011+00  | SWGI:v1:item:7:{"origen":null,"adquisicion":"2026-11-02"}
+           37 | laura.mendoza  | 2026-12-13 08:18:40.663819+00 | Ítem 7 registrado en la propiedad 5
+           38 | laura.mendoza  | 2026-12-13 08:18:59.041705+00 | SWGI:v1:item:8:{"origen":7,"adquisicion":"2026-11-02"}
+           39 | laura.mendoza  | 2026-12-13 08:18:59.045254+00 | Ítem 7: Baja parcial de 1 unidades. Quedan 1 activas. Pantalla rota (verificación RF-33)
+           40 | admin          | 2026-12-13 08:19:54.530679+00 | Usuario creado: pedro.salas@swgi.test (Propietario)
+           41 | pedro.salas    | 2026-12-13 08:20:20.68352+00  | Egreso 13 registrado: Luz 18.90 (Departamento de Pedro (otro propietario))
+           42 | pedro.salas    | 2026-12-13 08:20:22.681121+00 | Descarga del documento 8 de la propiedad 13
+           43 | laura.mendoza  | 2026-12-13 08:20:24.275806+00 | SWGI:v1:contador:2:{}
+           44 | laura.mendoza  | 2026-12-13 08:20:25.224729+00 | Descarga del documento 6 de la propiedad 3
+           45 | carlos.vera    | 2026-12-13 08:20:28.442303+00 | Descarga del documento 6 de la propiedad 3
+(45 rows)
+
+                              Table "public.accion_auditorias"
+    Column    |         Type          | Collation | Nullable |           Default            
+--------------+-----------------------+-----------+----------+------------------------------
+ id_accion    | integer               |           | not null | generated always as identity
+ id_auditoria | integer               |           | not null | 
+ accion       | character varying(50) |           | not null | 
+Indexes:
+    "pk_accion_auditorias" PRIMARY KEY, btree (id_accion)
+    "idx_accion_auditorias_auditoria" btree (id_auditoria)
+Foreign-key constraints:
+    "fk_accion_auditorias" FOREIGN KEY (id_auditoria) REFERENCES auditorias(id_auditoria)
+
+ id_auditoria |  accion   |                                  left                                  
+--------------+-----------+------------------------------------------------------------------------
+           16 | MODIFICAR | Propiedad 12: Inactiva → Activa
+           18 | RENOVAR   | Contrato 1 renovado por el contrato 4
+           20 | CREAR     | Pago de canon R-2026-000007 por 150.00 (contrato 5)
+           23 | CREAR     | Egreso 10 registrado: Devolución de pago en exceso 30.00 (Propiedad de
+           24 | CREAR     | Categoría creada: EGRESO / Jardinería
+           27 | ANULAR    | Movimiento 12 anulado. Motivo: Registro duplicado durante la verificac
+           28 | MODIFICAR | Documento 6 adjuntado al movimiento 11 ya registrado (egreso 45.00); n
+           39 | ESTADO    | Ítem 7: Baja parcial de 1 unidades. Quedan 1 activas. Pantalla rota (v
+(8 rows)
+

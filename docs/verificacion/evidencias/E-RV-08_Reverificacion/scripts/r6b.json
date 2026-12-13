@@ -1,0 +1,31 @@
+{
+ "adm_temporal": [
+  "http://127.0.0.1:8080/contratos/6/",
+  [
+   "Contrato registrado."
+  ]
+ ],
+ "adm_bd": "2|2|1|2|1|500.00|25.00\n6|5|2|6|1|100.00|20.00",
+ "i1": [
+  "http://127.0.0.1:8080/inventario/propiedad/5/",
+  [
+   "Ítem registrado."
+  ]
+ ],
+ "i2": [
+  "http://127.0.0.1:8080/inventario/propiedad/5/",
+  [
+   "Ítem registrado."
+  ]
+ ],
+ "items_bd": "6|Sofá de tres plazas|1|350.00\n7|Televisor 50 pulgadas|2|420.00",
+ "btns_inv": [
+  "Regresar a la ficha",
+  "Nuevo ítem",
+  "Acta de entrega valorizada (PDF)",
+  "Televisor 50 pulgadas",
+  "Estado",
+  "Sofá de tres plazas",
+  "Estado"
+ ]
+}

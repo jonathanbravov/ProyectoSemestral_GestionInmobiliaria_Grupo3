@@ -1,0 +1,14 @@
+{
+ "detalle_4": "SWGI / Contratos • Diciembre 2026\nRegresar a la ficha\nContrato de arrendamiento N.º 4\nDepartamento Centro · Vigente\nDescargar PDF Renovar o modificar condiciones\nFecha de firma\n12/12/2026\nVigencia\n03/01/2027 → 02/01/2028\nAlerta de vencimiento\n30 días antes\nInquilino\nMarta Ortiz\nCanon mensual\n$ 470,00 (día de pago: 5)\nGarantía\n$ 470,00\nHistorial de renovaciones\nAnterior: contrato 1 (03/08/2026 → 02/01/2027, Terminado)",
+ "detalle_1": "SWGI / Contratos • Diciembre 2026\nRegresar a la ficha\nContrato de arrendamiento N.º 1\nDepartamento Centro · Terminado\nDescargar PDF\nFecha de firma\n03/08/2026\nVigencia\n03/08/2026 → 02/01/2027\nAlerta de vencimiento\n30 días antes\nInquilino\nMarta Ortiz\nCanon mensual\n$ 450,00 (día de pago: 5)\nGarantía\n$ 450,00\nHistorial de renovaciones\nRenovado por: contrato 4 (03/01/2027 → 02/01/2028)",
+ "ficha_p1": [
+  "Tradicional\t03/08/2026\tvigente",
+  "Arrendamiento\tMarta Ortiz\t03/01/2027\t02/01/2028\tVigente",
+  "Arrendamiento\tMarta Ortiz\t03/08/2026\t02/01/2027\tTerminado"
+ ],
+ "post_forzado": [
+  200,
+  "inicio * No se puede registrar el contrato porque la propiedad ya tiene otro contrato de arrendamiento con una vigencia superpuesta. Contrato 3 (Vigente): 15/12/2026 al 14/12/2027. Propiedad * --------- Casa Valle verificación 11 Casa de Playa Departamento Centro Departamento ina"
+ ],
+ "n_contratos_p3": "1"
+}

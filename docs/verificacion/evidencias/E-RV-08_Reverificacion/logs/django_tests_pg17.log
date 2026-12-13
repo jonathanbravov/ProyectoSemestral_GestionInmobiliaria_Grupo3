@@ -1,0 +1,257 @@
+Found 257 test(s).
+Creating test database for alias 'default'...
+System check identified no issues (1 silenced).
+..............Not Found: /contratos/1/corregir/
+..Avisos enviados: 1 · con error: 0 · propietarios sin correo o inactivos: 0
+.Avisos enviados: 0 · con error: 0 · propietarios sin correo o inactivos: 0
+Correo no enviado: El envío de correos todavía no está activado. Sigue los pasos de «Cómo activar el correo» que aparecen más abajo.
+..Correo no enviado: El envío de correos todavía no está activado. Sigue los pasos de «Cómo activar el correo» que aparecen más abajo.
+.Forbidden (Permission denied): /correo/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+...Correo no enviado: El envío de correos todavía no está activado. Sigue los pasos de «Cómo activar el correo» que aparecen más abajo.
+......Forbidden (Permission denied): /usuarios/95/estado/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+.......Not Found: /propiedades/73/
+Not Found: /gestion-contable/seleccionar/115/
+Correo no enviado: El envío de correos todavía no está activado. Sigue los pasos de «Cómo activar el correo» que aparecen más abajo.
+Correo no enviado: El envío de correos todavía no está activado. Sigue los pasos de «Cómo activar el correo» que aparecen más abajo.
+Not Found: /propiedades/75/
+Not Found: /propiedades/73/
+Not Found: /propiedades/75/
+.....Not Found: /movimientos/documento/vista-previa/
+..Forbidden (Permission denied): /movimientos/categorias/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+....Forbidden (Permission denied): /documentos/9/descargar/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+..Forbidden (Permission denied): /contratos/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+Forbidden (Permission denied): /propiedades/nueva/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+Forbidden (Permission denied): /usuarios/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+.Not Found: /propiedades/102/
+....................Forbidden (Permission denied): /movimientos/categorias/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+Forbidden (Permission denied): /movimientos/categorias/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+Forbidden (Permission denied): /movimientos/categorias/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+Forbidden (Permission denied): /movimientos/categorias/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+....................Not Found: /personas/
+...........Not Found: /registro/
+......Not Found: /movimientos/documento/vista-previa/
+.....................................Forbidden (Permission denied): /soporte/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+.Forbidden (Permission denied): /propiedades/294/activar/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+Method Not Allowed (GET): /propiedades/294/activar/
+Forbidden (CSRF cookie not set.): /propiedades/294/activar/
+.....Not Found: /movimientos/pagos/13/recibo/
+Forbidden (Permission denied): /movimientos/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+Forbidden (Permission denied): /movimientos/pagos/13/recibo/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+.....Not Found: /movimientos/registrar/
+......Not Found: /movimientos/70/adjuntar/
+....Forbidden (Permission denied): /contratos/personas/335/editar/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 73, in envoltura
+    return vista(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
+    return func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/personas/views.py", line 94, in formulario
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+........................Forbidden (Permission denied): /usuarios/nuevo/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+...Bad Request: /movimientos/pagos/resumen/
+......Forbidden (Permission denied): /propiedades/nueva/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+Forbidden (Permission denied): /propiedades/402/editar/
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/apps/nucleo/permisos.py", line 72, in envoltura
+    raise PermissionDenied
+django.core.exceptions.PermissionDenied
+...Correo no enviado: El envío de correos todavía no está activado. Sigue los pasos de «Cómo activar el correo» que aparecen más abajo.
+...Fallo SMTP con smtp.gmail.com:587: SMTPAuthenticationError: (535, b'bad')
+.Correo no enviado: El envío de correos todavía no está activado. Sigue los pasos de «Cómo activar el correo» que aparecen más abajo.
+..............................Correo no enviado: El envío de correos todavía no está activado. Sigue los pasos de «Cómo activar el correo» que aparecen más abajo.
+.......Bad Request: /cuenta/validar/
+Method Not Allowed (GET): /cuenta/validar/
+.....Too Many Requests: /cuenta/validar/
+........Avisos enviados: 1 · con error: 0 · propietarios sin correo o inactivos: 0
+Avisos enviados: 0 · con error: 0 · propietarios sin correo o inactivos: 0
+..
+----------------------------------------------------------------------
+Ran 257 tests in 204.008s
+
+OK
+Destroying test database for alias 'default'...

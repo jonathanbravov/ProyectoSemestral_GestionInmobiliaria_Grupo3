@@ -1,0 +1,96 @@
+{
+ "pid": 12,
+ "ficha": [
+  "Propiedad registrada.",
+  "Propiedad registrada.",
+  "Puedes consultar el inventario y los contratos, y registrar gastos.\nActivar propiedad"
+ ],
+ "botones_ficha": [
+  "",
+  "Regresar a propiedades",
+  "Modalidad",
+  "Inventario",
+  "Movimientos",
+  "Contratos",
+  "Activar propiedad"
+ ],
+ "bloqueo_contrato": {
+  "url": "/propiedades/12/",
+  "avisos": [
+   "Activa la propiedad antes de registrar contratos.",
+   "Activa la propiedad antes de registrar contratos.",
+   "Puedes consultar el inventario y los contratos, y registrar gastos.\nActivar propiedad"
+  ]
+ },
+ "contrato_props": null,
+ "bloqueo_inventario": {
+  "url": "/propiedades/12/",
+  "avisos": [
+   "Activa la propiedad antes de agregar inventario.",
+   "Activa la propiedad antes de agregar inventario.",
+   "Puedes consultar el inventario y los contratos, y registrar gastos.\nActivar propiedad"
+  ]
+ },
+ "bloqueo_modalidad": {
+  "url": "/propiedades/12/",
+  "avisos": [
+   "Activa la propiedad para cambiar su modalidad de renta.",
+   "Activa la propiedad para cambiar su modalidad de renta.",
+   "Puedes consultar el inventario y los contratos, y registrar gastos.\nActivar propiedad"
+  ]
+ },
+ "bloqueo_ingreso": {
+  "url": "/movimientos/registrar/?propiedad=12&tipo=INGRESO",
+  "avisos": []
+ },
+ "gasto": {
+  "url": "/movimientos/registrar/?propiedad=12",
+  "avisos": [],
+  "tipos": [
+   "Egreso (gasto)",
+   "Ingreso"
+  ]
+ },
+ "estado_form": {
+  "INGRESO": {
+   "tipo_disabled": false,
+   "prop": "---------"
+  },
+  "EGRESO": {
+   "tipo_disabled": false,
+   "prop": "---------"
+  }
+ },
+ "ingreso_post": {
+  "url": "/movimientos/registrar/?propiedad=12",
+  "avisos": [
+   "Please select an item in the list.",
+   "Please select an item in the list.",
+   "Please fill out this field."
+  ],
+  "cats": [
+   "---------",
+   "Egreso · Agua potable (deshabilitada)",
+   "Egreso · Alícuota condominial (deshabilitada)",
+   "Egreso · Internet (deshabilitada)",
+   "Egreso · Luz (deshabilitada)",
+   "Egreso · Otros gastos (deshabilitada)"
+  ]
+ },
+ "gasto_post": {
+  "url": "/movimientos/registrar/?propiedad=12",
+  "avisos": [
+   "Please select an item in the list.",
+   "Please select an item in the list.",
+   "Please fill out this field."
+  ],
+  "cats": [
+   "---------",
+   "Egreso · Agua potable",
+   "Egreso · Alícuota condominial",
+   "Egreso · Internet",
+   "Egreso · Luz",
+   "Egreso · Otros gastos"
+  ]
+ }
+}

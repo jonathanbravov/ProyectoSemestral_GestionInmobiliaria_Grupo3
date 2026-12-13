@@ -1,0 +1,38 @@
+{
+ "adm_tradicional": [
+  "http://127.0.0.1:8080/contratos/nuevo/administracion/",
+  [
+   "Este contrato solo aplica a propiedades de renta temporal (modalidad actual: Tradicional).",
+   "Una vez registrada, la información de este contrato no se podrá modificar."
+  ]
+ ],
+ "adm_temporal": [
+  "http://127.0.0.1:8080/contratos/nuevo/administracion/",
+  [
+   "Este contrato solo aplica a propiedades de renta temporal (modalidad actual: Tradicional).",
+   "Una vez registrada, la información de este contrato no se podrá modificar."
+  ]
+ ],
+ "adm_bd": "2|2|1|2|1|500.00|25.00",
+ "i1": [
+  "http://127.0.0.1:8080/inventario/propiedad/11/",
+  [
+   "Ítem registrado."
+  ]
+ ],
+ "i2": [
+  "http://127.0.0.1:8080/inventario/propiedad/11/",
+  [
+   "Ítem registrado."
+  ]
+ ],
+ "items_bd": "4|Sofá de tres plazas|1|350.00\n5|Televisor 50 pulgadas|2|420.00",
+ "btns_inv": [
+  "Regresar a la ficha",
+  "Nuevo ítem",
+  "Televisor 50 pulgadas",
+  "Estado",
+  "Sofá de tres plazas",
+  "Estado"
+ ]
+}

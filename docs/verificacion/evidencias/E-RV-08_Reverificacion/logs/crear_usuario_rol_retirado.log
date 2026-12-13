@@ -1,0 +1,2 @@
+CommandError: Rol no válido: Administrador externo. Use uno de: Propietario | Contador/Asistente | Administrador del sistema.
+(ejecutado desde el zip final en /tmp/final, PostgreSQL 17.12, 2026-12-13T09:03:03Z)

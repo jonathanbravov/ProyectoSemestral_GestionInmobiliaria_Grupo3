@@ -1,0 +1,69 @@
+{
+ "pedro_login": "http://127.0.0.1:8080/",
+ "pedro_gasto": [
+  "http://127.0.0.1:8080/movimientos/?anio=2026&mes=12&desde_propiedad=13",
+  [
+   "Movimiento registrado con su documento."
+  ]
+ ],
+ "doc_pedro": "8",
+ "pedro_a_laura": {
+  "/propiedades/1/": 404,
+  "/contratos/1/": 404,
+  "/documentos/1/descargar/": 404,
+  "/documentos/6/descargar/": 404,
+  "/movimientos/pagos/3/recibo/": 404,
+  "/movimientos/pagos/3/recibo/?pdf=1": 404,
+  "/inventario/propiedad/5/": 404,
+  "/inventario/propiedad/5/acta/": 404,
+  "/movimientos/11/adjuntar/": 404,
+  "/inventario/item/6/": 404
+ },
+ "pedro_lista": [
+  "Departamento de Pedro (otro propietario)\tDepartamento\t—\tQuito\tActiva"
+ ],
+ "pedro_propio_doc": 200,
+ "autoriza": [
+  "Acceso autorizado a carlos.vera. No se pudo enviar el aviso por correo; el acceso quedó activo."
+ ],
+ "laura_doc_pedro": 404,
+ "laura_doc_propio": 200,
+ "contador_opciones": [
+  [
+   "Regresar",
+   "/"
+  ],
+  [
+   "Gestionar",
+   null
+  ]
+ ],
+ "contador_p12_boton": false,
+ "contador_p12_texto": "SWGI / Propiedades • Diciembre 2026 • Propiedad inactiva\n\nGestionando a laura.mendoza · Cambiar propietario\n\nRegresar a propiedades\nDepartamento inactivo verificación\nDepartamento · Inactiva\nInventario\nMovimientos\nContratos\nPuedes consultar el inventario y los contratos, y registrar gastos.\nDatos pr",
+ "contador_post_activar": 403,
+ "estado_p12": "Inactiva",
+ "contador_restringido": {
+  "/usuarios/": 403,
+  "/usuarios/nuevo/": 403,
+  "/catalogos/": 403,
+  "/propiedades/nueva/": 403,
+  "/propiedades/1/editar/": 403,
+  "/propiedades/1/modalidad/": 403,
+  "/movimientos/categorias/": 403,
+  "/solicitudes/": 403
+ },
+ "contador_permitido": {
+  "/propiedades/1/": 200,
+  "/contratos/1/": 200,
+  "/documentos/6/descargar/": 200,
+  "/movimientos/": 200,
+  "/movimientos/nuevo/": 200,
+  "/inventario/propiedad/5/": 200
+ },
+ "contador_a_pedro": {
+  "/propiedades/13/": 404,
+  "/documentos/8/descargar/": 404,
+  "/movimientos/13/adjuntar/": 404,
+  "/gestion-contable/seleccionar/5/": 405
+ }
+}

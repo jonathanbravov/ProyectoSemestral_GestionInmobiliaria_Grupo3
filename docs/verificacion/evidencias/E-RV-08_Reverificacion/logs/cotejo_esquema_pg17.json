@@ -1,0 +1,12 @@
+{
+  "servidor": "17.12",
+  "tablas_modelo": 32,
+  "tablas_base": 32,
+  "columnas_modelo": 173,
+  "columnas_base": 173,
+  "tablas_sin_modelo": [],
+  "tablas_sin_base": [],
+  "columnas_sin_base": {},
+  "columnas_sin_modelo": {},
+  "diferencias": false
+}
