@@ -1,0 +1,50 @@
+NOTICE:  database "integ" does not exist, skipping
+schema_rc=0
+SET
+psql:/tmp/pi.sql:54: NOTICE:  OK     rechazado: contrato de administración con comisión 0 %  [23514]
+psql:/tmp/pi.sql:57: NOTICE:  OK     rechazado: contrato de administración con comisión 100 %  [23514]
+psql:/tmp/pi.sql:60: NOTICE:  OK     aceptado:  contrato de administración con comisión 25 %
+psql:/tmp/pi.sql:63: NOTICE:  OK     rechazado: segundo contrato de administración sobre el mismo contrato (1:1)  [23505]
+psql:/tmp/pi.sql:69: NOTICE:  OK     rechazado: contrato con fecha_fin <= fecha_inicio  [23514]
+psql:/tmp/pi.sql:71: NOTICE:  OK     rechazado: contrato con dias_alerta <= 0  [23514]
+psql:/tmp/pi.sql:75: NOTICE:  OK     rechazado: documento con ruta repetida  [23505]
+psql:/tmp/pi.sql:77: NOTICE:  OK     rechazado: documento de tamaño 0  [23514]
+psql:/tmp/pi.sql:82: NOTICE:  OK     aceptado:  primera modalidad abierta
+psql:/tmp/pi.sql:85: NOTICE:  OK     rechazado: segunda modalidad abierta en la misma propiedad  [23505]
+psql:/tmp/pi.sql:87: NOTICE:  OK     rechazado: cierre de modalidad a mitad de mes  [23514]
+psql:/tmp/pi.sql:89: NOTICE:  OK     aceptado:  cierre de modalidad el último día del mes
+psql:/tmp/pi.sql:92: NOTICE:  OK     rechazado: período con mes 13  [23514]
+psql:/tmp/pi.sql:93: NOTICE:  OK     rechazado: período repetido  [23505]
+psql:/tmp/pi.sql:100: NOTICE:  OK     rechazado: movimiento con monto 0  [23514]
+psql:/tmp/pi.sql:105: NOTICE:  OK     rechazado: movimiento con tipo desconocido  [23514]
+psql:/tmp/pi.sql:110: NOTICE:  OK     aceptado:  egreso válido
+psql:/tmp/pi.sql:112: NOTICE:  OK     rechazado: anulación con fecha pero sin motivo  [23514]
+psql:/tmp/pi.sql:114: NOTICE:  OK     aceptado:  anulación con fecha y motivo
+psql:/tmp/pi.sql:133: NOTICE:  OK     rechazado: pago con importe 0  [23514]
+psql:/tmp/pi.sql:135: NOTICE:  OK     aceptado:  saldo a favor de 50
+psql:/tmp/pi.sql:137: NOTICE:  OK     rechazado: saldo aplicado mayor que el saldo a favor  [23514]
+psql:/tmp/pi.sql:139: NOTICE:  OK     aceptado:  saldo aplicado parcial
+psql:/tmp/pi.sql:141: NOTICE:  OK     rechazado: segundo saldo a favor para el mismo pago (1:1)  [23505]
+psql:/tmp/pi.sql:154: NOTICE:  OK     rechazado: segundo informe de la misma propiedad, período y plataforma  [23505]
+psql:/tmp/pi.sql:155: NOTICE:  OK     rechazado: informe con ingreso bruto negativo  [23514]
+psql:/tmp/pi.sql:159: NOTICE:  OK     rechazado: comisión con porcentaje 120 %  [23514]
+psql:/tmp/pi.sql:163: NOTICE:  OK     aceptado:  comisión 25 % = 250 y restante 750
+psql:/tmp/pi.sql:167: NOTICE:  OK     rechazado: segunda comisión para el mismo informe (1:1)  [23505]
+psql:/tmp/pi.sql:173: NOTICE:  OK     aceptado:  factura del administrador
+psql:/tmp/pi.sql:177: NOTICE:  OK     rechazado: factura repetida del mismo administrador  [23505]
+psql:/tmp/pi.sql:183: NOTICE:  OK     rechazado: ítem con cantidad 0  [23514]
+psql:/tmp/pi.sql:187: NOTICE:  OK     rechazado: ítem con valor unitario negativo  [23514]
+psql:/tmp/pi.sql:191: NOTICE:  OK     aceptado:  ítem válido
+psql:/tmp/pi.sql:192: NOTICE:  OK     rechazado: ítem que se reemplaza a sí mismo  [23514]
+psql:/tmp/pi.sql:195: NOTICE:  OK     rechazado: correo de persona repetido  [23505]
+psql:/tmp/pi.sql:196: NOTICE:  OK     rechazado: cédula/RUC repetida  [23505]
+psql:/tmp/pi.sql:199: NOTICE:  OK     rechazado: dos usuarios con la misma persona (1:1)  [23505]
+psql:/tmp/pi.sql:201: NOTICE:  OK     rechazado: dos registros externos con la misma persona (1:1)  [23505]
+psql:/tmp/pi.sql:203: NOTICE:  OK     rechazado: teléfono repetido para la misma persona  [23505]
+psql:/tmp/pi.sql:205: NOTICE:  OK     aceptado:  varias personas sin cédula (NULL no cuenta como repetido)
+psql:/tmp/pi.sql:206: NOTICE:  OK     rechazado: estado con entidad inválida  [23514]
+psql:/tmp/pi.sql:207: NOTICE:  OK     rechazado: borrar una propiedad con documentos y contratos (sin cascada)  [23503]
+psql:/tmp/pi.sql:208: NOTICE:  OK     rechazado: borrar un rol en uso  [23503]
+
+TODAS LAS PRUEBAS DE INTEGRIDAD PASARON (se revierte todo con ROLLBACK).
+ROLLBACK

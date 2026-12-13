@@ -1,0 +1,34 @@
+{
+ "externo_externo.heredado@swgi.test": [
+  "http://127.0.0.1:8080/acceso/",
+  [
+   "Tu cuenta está desactivada. Comunícate con el administrador del sistema."
+  ]
+ ],
+ "externo_externo.heredado": [
+  "http://127.0.0.1:8080/acceso/",
+  [
+   "Tu cuenta está desactivada. Comunícate con el administrador del sistema."
+  ]
+ ],
+ "usuarios_lista": [
+  "A | admin | Tú | \tadmin@swgi.test\tAdministrador del sistema\tActiva\t",
+  "C | carlos.vera | \tcontador@swgi.test\tContador/Asistente\tActiva\t | Desactivar",
+  "L | laura.mendoza | \tpropietario@swgi.test\tPropietario\tActiva\t | Desactivar"
+ ],
+ "roles_form": [
+  "---------",
+  "Propietario",
+  "Contador/Asistente",
+  "Administrador del sistema"
+ ],
+ "alta_pedro": [
+  "http://127.0.0.1:8080/usuarios/",
+  [
+   "Usuario guardado."
+  ]
+ ],
+ "pedro": "5",
+ "prop_pedro_out": "36 objects imported automatically (use -v 2 for details).\n\nPROP 13\n",
+ "prop_pedro": "13"
+}

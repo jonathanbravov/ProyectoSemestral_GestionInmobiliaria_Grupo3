@@ -1,0 +1,52 @@
+{
+ "contrato10": [
+  "http://127.0.0.1:8080/contratos/5/",
+  [
+   "Contrato registrado."
+  ]
+ ],
+ "ca": "4",
+ "p1_parcial": {
+  "url": "http://127.0.0.1:8080/movimientos/pagos/3/recibo/",
+  "msgs": [
+   "Pago registrado. Recibo R-2026-000007. Pendiente del canon del contrato 5 después de este cobro: $ 250.00."
+  ],
+  "main": "SWGI / Movimientos financieros • Diciembre 2026\nPago registrado. Recibo R-2026-000007. Pendiente del canon del contrato 5 después de este cobro: $ 250.00.\nRecibo R-2026-000007\nPropiedad\nPropiedad de prueba 10\nContrato de arrendamiento\nContrato 5\nInquilino\nMarta Ortiz\nFecha de pago\n05/11/2026\nCanon\n$ 400,00\nPendiente antes de este cobro\n$ 400,00\nImporte recibido\n$ 150,00\nSaldo a favor aplicado\n$ 0,00\nExcedente guardado como saldo a favor\n$ 0.00\nPendiente del canon después de este cobro\n$ 250,00\nVer / imprimir PDF Volver"
+ },
+ "p2_excedente_saldo": {
+  "url": "http://127.0.0.1:8080/movimientos/pagos/4/recibo/",
+  "msgs": [
+   "Pago registrado. Recibo R-2026-000008. Pendiente del canon del contrato 5 después de este cobro: $ 0.00."
+  ],
+  "main": "SWGI / Movimientos financieros • Diciembre 2026\nPago registrado. Recibo R-2026-000008. Pendiente del canon del contrato 5 después de este cobro: $ 0.00.\nRecibo R-2026-000008\nPropiedad\nPropiedad de prueba 10\nContrato de arrendamiento\nContrato 5\nInquilino\nMarta Ortiz\nFecha de pago\n20/11/2026\nCanon\n$ 400,00\nPendiente antes de este cobro\n$ 250,00\nImporte recibido\n$ 300,00\nSaldo a favor aplicado\n$ 0,00\nExcedente guardado como saldo a favor\n$ 50,00\nPendiente del canon después de este cobro\n$ 0,00\nVer / imprimir PDF Volver"
+ },
+ "p3_excedente_devolucion": {
+  "url": "http://127.0.0.1:8080/movimientos/pagos/5/recibo/",
+  "msgs": [
+   "Pago registrado. Recibo R-2026-000009. Pendiente del canon del contrato 5 después de este cobro: $ 0.00."
+  ],
+  "main": "SWGI / Movimientos financieros • Diciembre 2026\nPago registrado. Recibo R-2026-000009. Pendiente del canon del contrato 5 después de este cobro: $ 0.00.\nRecibo R-2026-000009\nPropiedad\nPropiedad de prueba 10\nContrato de arrendamiento\nContrato 5\nInquilino\nMarta Ortiz\nFecha de pago\n05/12/2026\nCanon\n$ 400,00\nPendiente antes de este cobro\n$ 400,00\nImporte recibido\n$ 380,00\nSaldo a favor aplicado\n$ 50,00\nExcedente guardado como saldo a favor\n$ 0.00\nExcedente asignado a devolución\n$ 30,00\nPendiente de devolver\n$ 30,00\nPendiente del canon después de este cobro\n$ 0,00\nVer / imprimir PDF Volver"
+ },
+ "saldos": "1|2|50.00|0.00\n2|4|50.00|50.00",
+ "pagos": "1|R-2026-000001|2026-12-05|200.00|200.00|INGRESO\n2|R-2026-000002|2026-12-13|300.00|300.00|INGRESO\n3|R-2026-000007|2026-11-05|150.00|150.00|INGRESO\n4|R-2026-000008|2026-11-20|300.00|300.00|INGRESO\n5|R-2026-000009|2026-12-05|380.00|380.00|INGRESO",
+ "dev_opts": [
+  [
+   "",
+   "---------"
+  ],
+  [
+   "5",
+   "R-2026-000009 — Marta Ortiz — 2026-12-05 — 380.00"
+  ]
+ ],
+ "devolucion": {
+  "url": "http://127.0.0.1:8080/movimientos/",
+  "msgs": [
+   "Devolución registrada como egreso."
+  ]
+ },
+ "dev_opts_despues": [
+  "---------"
+ ],
+ "egresos_dev": "7|INGRESO|150.00|Canon 2026-11\n8|INGRESO|300.00|Canon 2026-11\n9|INGRESO|380.00|Canon 2026-12 [reembolso_pendiente=30.00] [saldo_aplicado=50.00]\n10|EGRESO|30.00|Devolución a Marta Ortiz del pago R-2026-000009 [devolucion_pago=5] Devolución del excedente al arrendatario (verificación)"
+}

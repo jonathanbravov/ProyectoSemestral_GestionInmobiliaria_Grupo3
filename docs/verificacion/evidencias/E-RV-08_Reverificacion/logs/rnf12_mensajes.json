@@ -1,0 +1,82 @@
+{
+ "1_login_invalido": [
+  "Correo, usuario o contraseña incorrectos."
+ ],
+ "2_propiedad_vacia": [
+  "Please fill out this field.",
+  "Please select an item in the list.",
+  "Please select an item in the list.",
+  "Please select an item in the list.",
+  "Please select an item in the list.",
+  "Please select one of these options.",
+  "Please select an item in the list."
+ ],
+ "3_movimiento_invalido": [
+  "Value must be greater than or equal to 0.01."
+ ],
+ "4_archivo_txt": [
+  "El movimiento todavía no se ha guardado.\nDocumento (opcional): PDF o imagen, máx. 10 MB: El archivo debe estar en formato PDF, PNG, JPG, JPEG, WEBP. Seleccione otro archivo.",
+  "El archivo debe estar en formato PDF, PNG, JPG, JPEG, WEBP. Seleccione otro archivo."
+ ],
+ "5a_contrato_cliente": [
+  "El vencimiento debe ser posterior al inicio.",
+  "Value must be greater than or equal to 0.01.",
+  "Value must be greater than or equal to 0.",
+  "Value must be less than or equal to 31.",
+  "Una vez registrada, la información de este contrato no se podrá modificar."
+ ],
+ "5b_contrato_servidor": [
+  "El vencimiento debe ser posterior al inicio.",
+  "Value must be greater than or equal to 0.01.",
+  "Value must be greater than or equal to 0.",
+  "Value must be less than or equal to 31.",
+  "Elige un archivo del formato indicado.",
+  "Una vez registrada, la información de este contrato no se podrá modificar."
+ ],
+ "6_item_invalido": [
+  "Please select an item in the list.",
+  "Value must be greater than or equal to 1.",
+  "Value must be greater than or equal to 0.",
+  "Please fill out this field."
+ ],
+ "7_cobro_sin_tratamiento": [
+  "El movimiento todavía no se ha guardado.\nLa fecha debe corresponder a un contrato de arrendamiento aplicable."
+ ],
+ "8_404": "SWGI / Propiedades • Diciembre 2026\n404\n\nNo se encontró lo que busca.\n\nVolver al panel",
+ "servidor": {
+  "propiedad_vacia": [
+   "Este campo es obligatorio.",
+   "Este campo es obligatorio.",
+   "Este campo es obligatorio.",
+   "Este campo es obligatorio.",
+   "Este campo es obligatorio.",
+   "Este campo es obligatorio.",
+   "Este campo es obligatorio.",
+   "Este campo es obligatorio."
+  ],
+  "movimiento_neg_futuro": [
+   "Este campo es obligatorio.",
+   "La fecha del movimiento no puede ser posterior a hoy.",
+   "Asegúrese de que este valor es mayor o igual a 0.01."
+  ],
+  "item_invalido": [
+   "Este campo es obligatorio.",
+   "Este campo es obligatorio.",
+   "Asegúrese de que este valor es mayor o igual a 1.",
+   "Asegúrese de que este valor es mayor o igual a 0.",
+   "Este campo es obligatorio.",
+   "La fecha de adquisición es obligatoria.",
+   "Este campo es obligatorio."
+  ],
+  "contrato_invalido": [
+   "La fecha de firma no puede ser posterior al inicio del contrato.",
+   "La fecha de vencimiento debe ser posterior a la fecha de inicio.",
+   "Asegúrese de que este valor es mayor o igual a 0.01.",
+   "Asegúrese de que este valor es mayor o igual a 0.",
+   "Asegúrese de que este valor es menor o igual a 31.",
+   "Este campo es obligatorio.",
+   "Revisa y confirma el resumen antes de registrar el contrato.",
+   "Revisa y confirma el resumen antes de registrar el contrato."
+  ]
+ }
+}

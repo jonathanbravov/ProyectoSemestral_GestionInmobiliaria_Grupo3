@@ -1,0 +1,35 @@
+{
+ "/contratos/3/renovar/": [
+  "http://127.0.0.1:8080/propiedades/3/",
+  [
+   "Activa la propiedad antes de renovar contratos.",
+   "Puedes consultar el inventario y los contratos, y registrar gastos.\nActivar propiedad"
+  ]
+ ],
+ "/inventario/item/7/estado/": [
+  "http://127.0.0.1:8080/inventario/item/7/estado/",
+  []
+ ],
+ "/inventario/item/8/reponer/": [
+  "http://127.0.0.1:8080/propiedades/5/",
+  [
+   "Activa la propiedad antes de reponer inventario.",
+   "Puedes consultar el inventario y los contratos, y registrar gastos.\nActivar propiedad"
+  ]
+ ],
+ "/inventario/propiedad/5/": [
+  "http://127.0.0.1:8080/inventario/propiedad/5/",
+  [
+   "Activa la propiedad desde su ficha para agregar o reponer ítems."
+  ]
+ ],
+ "post_estado": [
+  302,
+  "/inventario/propiedad/5/"
+ ],
+ "estado_item7": "Regular",
+ "post_renovar": [
+  302,
+  "/propiedades/3/"
+ ]
+}

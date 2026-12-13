@@ -1,0 +1,10 @@
+{
+ "req": true,
+ "adjuntar": [
+  "http://127.0.0.1:8080/movimientos/?anio=2026&mes=12",
+  [
+   "Documento adjuntado al movimiento 11. No se creó otro movimiento."
+  ]
+ ],
+ "doc_bd": ""
+}

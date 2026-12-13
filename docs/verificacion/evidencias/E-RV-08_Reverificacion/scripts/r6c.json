@@ -1,0 +1,25 @@
+{
+ "baja": [
+  "http://127.0.0.1:8080/inventario/propiedad/5/",
+  [
+   "Estado actualizado."
+  ]
+ ],
+ "item_baja": "8",
+ "btns_item_baja": [
+  "Regresar al inventario",
+  "Propiedad de prueba 5",
+  "Televisor 50 pulgadas"
+ ],
+ "reponer_forzado": [
+  "http://127.0.0.1:8080/inventario/propiedad/5/",
+  [
+   "En renta temporal la reposición la gestiona el administrador externo"
+  ]
+ ],
+ "acta": [
+  200,
+  "application/pdf"
+ ],
+ "items_bd": "6|Sofá de tres plazas|1|350.00|Nuevo|\n7|Televisor 50 pulgadas|1|420.00|Bueno|\n8|Televisor 50 pulgadas|1|420.00|Dado de baja|"
+}

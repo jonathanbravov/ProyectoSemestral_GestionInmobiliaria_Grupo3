@@ -1,0 +1,21 @@
+{
+ "contador_ficha_url": "http://127.0.0.1:8080/propiedades/12/",
+ "contador_boton": false,
+ "contador_post_status": 403,
+ "contador_post_loc": null,
+ "estado_tras_contador": "Inactiva",
+ "admin_ficha_url": "http://127.0.0.1:8080/propiedades/12/",
+ "admin_boton": true,
+ "prop_boton": true,
+ "prop_msgs": [
+  "Propiedad activada."
+ ],
+ "estado_final": "Activa",
+ "opciones_tras_activar": [
+  "Cobro de canon",
+  "Otro ingreso",
+  "Gasto",
+  "Devolución de pago en exceso"
+ ],
+ "auditoria": "Propiedad 12: Departamento inactivo verificación\nPropiedad 12: Inactiva → Activa"
+}

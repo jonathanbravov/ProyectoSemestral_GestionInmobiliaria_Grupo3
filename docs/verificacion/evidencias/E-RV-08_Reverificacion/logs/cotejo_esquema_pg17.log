@@ -1,0 +1,8 @@
+PostgreSQL 17.12
+Tablas: 32 en modelos, 32 en la base (sin contar las 6 tablas internas de Django).
+Columnas: 173 en modelos, 173 en la base.
+Tablas de la base sin modelo: ninguna
+Modelos sin tabla en la base: ninguna
+Columnas del modelo que faltan en la base: ninguna
+Columnas de la base sin campo en el modelo: ninguna
+Resultado: sin diferencias

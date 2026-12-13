@@ -1,0 +1,90 @@
+{
+ "/": {
+  "status": 200,
+  "min": 0.019,
+  "mediana": 0.022,
+  "max": 0.069,
+  "bytes": 10607
+ },
+ "/propiedades/": {
+  "status": 200,
+  "min": 0.016,
+  "mediana": 0.017,
+  "max": 0.02,
+  "bytes": 17872
+ },
+ "/propiedades/?modalidad=1": {
+  "status": 200,
+  "min": 0.016,
+  "mediana": 0.017,
+  "max": 0.023,
+  "bytes": 15891
+ },
+ "/propiedades/1/": {
+  "status": 200,
+  "min": 0.021,
+  "mediana": 0.024,
+  "max": 0.033,
+  "bytes": 10432
+ },
+ "/contratos/": {
+  "status": 200,
+  "min": 0.021,
+  "mediana": 0.022,
+  "max": 0.027,
+  "bytes": 16259
+ },
+ "/movimientos/?anio=2026&mes=12": {
+  "status": 200,
+  "min": 0.046,
+  "mediana": 0.049,
+  "max": 0.084,
+  "bytes": 115474
+ },
+ "/movimientos/?anio=2025&mes=6": {
+  "status": 200,
+  "min": 0.04,
+  "mediana": 0.043,
+  "max": 0.055,
+  "bytes": 100474
+ },
+ "/movimientos/?anio=2025&mes=6&propiedad=1&tipo=EGRESO": {
+  "status": 200,
+  "min": 0.019,
+  "mediana": 0.023,
+  "max": 0.032,
+  "bytes": 19158
+ },
+ "/inventario/": {
+  "status": 200,
+  "min": 0.039,
+  "mediana": 0.041,
+  "max": 0.043,
+  "bytes": 19724
+ },
+ "/inventario/propiedad/5/acta/": {
+  "status": 200,
+  "min": 0.015,
+  "mediana": 0.016,
+  "max": 0.022,
+  "bytes": 2366
+ },
+ "/movimientos/pagos/5/recibo/?pdf=1": {
+  "status": 200,
+  "min": 0.019,
+  "mediana": 0.021,
+  "max": 0.024,
+  "bytes": 2496
+ },
+ "navegador /": {
+  "max": 0.055
+ },
+ "navegador /movimientos/?anio=2025&mes=6": {
+  "max": 0.09
+ },
+ "_entorno": {
+  "nproc": 4,
+  "kernel": "6.18.44-fc-v1607",
+  "datos": "21 propiedades del propietario; 1453 movimientos; 24 periodos"
+ }
+}

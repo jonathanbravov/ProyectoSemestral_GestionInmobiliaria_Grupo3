@@ -1,0 +1,27 @@
+{
+ "cat_alta": [
+  "Categoría «Jardinería» creada. Ya puede elegirla al registrar."
+ ],
+ "cat_bd": "15|EGRESO|Jardinería",
+ "g1": [
+  "Movimiento registrado."
+ ],
+ "g2": [
+  "Movimiento registrado."
+ ],
+ "ids": "11|Poda de jardín (verificación)\n12|Internet diciembre (verificación anulación)",
+ "adjuntar": [
+  "http://127.0.0.1:8080/movimientos/11/adjuntar/",
+  [
+   "Please fill out this field."
+  ]
+ ],
+ "doc_bd": "",
+ "anular": [
+  "http://127.0.0.1:8080/movimientos/",
+  [
+   "Movimiento anulado."
+  ]
+ ],
+ "anul_bd": "12|Anulado|t|Registro duplicado durante la verificación"
+}

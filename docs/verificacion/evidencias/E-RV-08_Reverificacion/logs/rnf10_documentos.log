@@ -1,0 +1,23 @@
+# RNF-10 · documentos fuera de la base de datos (2026-12-13T08:17:42Z)
+## Columnas binarias en el esquema public (bytea/oid/lo):
+(fin; vacío = ninguna)
+## Tabla documentos (solo metadatos):
+ id_documento | id_propiedad |                                     ruta                                      | tamano |          fecha_carga          
+--------------+--------------+-------------------------------------------------------------------------------+--------+-------------------------------
+            1 |            1 | contratos/1/5ea7d3904e1d468b8ae99aa80896665d_contrato_arrendamiento.pdf       |   1381 | 2026-12-13 08:07:07.960963+00
+            2 |            2 | contratos/2/5ffc9caebc4e4f389e40e0f6a5d669a8_contrato_administracion.pdf      |   1386 | 2026-12-13 08:07:07.969848+00
+            3 |            3 | contratos/3/aa55cfe8e4cc4c92aed572dc2df1bb33_contrato_v.pdf                   |   1392 | 2026-12-13 08:14:38.607661+00
+            4 |            1 | contratos/1/f1212aea8d3642f995d5cf2d0a226eff_renov_v.pdf                      |   1388 | 2026-12-13 08:14:43.231335+00
+            5 |           10 | contratos/10/c71ede62e1c84cd5a61f084737e47260_contrato_v.pdf                  |   1392 | 2026-12-13 08:16:25.027918+00
+            6 |            3 | movimientos/comprobantes/3/57bee9e61e544249a8c1b67ac3a33a41_comprobante_v.pdf |   1388 | 2026-12-13 08:17:32.491846+00
+(6 rows)
+
+## Volumen montado en el backend:
+volume swgi_documentos -> /data/documentos
+
+-rw-r--r-- 1 root root 1392 Dec 13 08:14 ./contratos/3/aa55cfe8e4cc4c92aed572dc2df1bb33_contrato_v.pdf
+-rw-rw-rw- 1 root root 1386 Dec 13 08:07 ./contratos/2/5ffc9caebc4e4f389e40e0f6a5d669a8_contrato_administracion.pdf
+-rw-r--r-- 1 root root 1392 Dec 13 08:16 ./contratos/10/c71ede62e1c84cd5a61f084737e47260_contrato_v.pdf
+-rw-rw-rw- 1 root root 1381 Dec 13 08:07 ./contratos/1/5ea7d3904e1d468b8ae99aa80896665d_contrato_arrendamiento.pdf
+-rw-r--r-- 1 root root 1388 Dec 13 08:14 ./contratos/1/f1212aea8d3642f995d5cf2d0a226eff_renov_v.pdf
+-rw-r--r-- 1 root root 1388 Dec 13 08:17 ./movimientos/comprobantes/3/57bee9e61e544249a8c1b67ac3a33a41_comprobante_v.pdf

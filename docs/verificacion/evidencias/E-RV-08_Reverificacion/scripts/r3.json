@@ -1,0 +1,30 @@
+{
+ "superpuesto": [
+  "http://127.0.0.1:8080/contratos/nuevo/arrendamiento/",
+  [
+   "BOTON_DESHABILITADO",
+   "No se puede registrar el contrato porque la propiedad ya tiene otro contrato de arrendamiento con una vigencia superpuesta. Contrato 1 (Vigente): 3/8/2026 al 2/1/2027.",
+   "Una vez registrada, la información de este contrato no se podrá modificar."
+  ]
+ ],
+ "n_contratos_p1": "1",
+ "registro": [
+  "http://127.0.0.1:8080/contratos/3/",
+  [
+   "Contrato registrado."
+  ]
+ ],
+ "listado": [
+  "3\tArrendamiento\tLocal Plaza Norte\tMarta Ortiz\t15/12/2026 → 14/12/2027\tVigente",
+  "1\tArrendamiento\tDepartamento Centro\tMarta Ortiz\t03/08/2026 → 02/01/2027\tVigente vence en 20 días",
+  "2\tAdministración\tCasa de Playa\tInmobiliaria Costa Azul\t03/08/2026 → 08/11/2027\tVigente"
+ ],
+ "renovacion": [
+  "http://127.0.0.1:8080/contratos/4/",
+  [
+   "Contrato renovado. El contrato anterior quedó Terminado y se conserva para consulta."
+  ]
+ ],
+ "renov_url": "http://127.0.0.1:8080/contratos/4/",
+ "contratos_bd": "1|1||2026-08-03|2027-01-02|f|450.00\n2|2||2026-08-03|2027-11-08|f|\n3|3||2026-12-15|2027-12-14|f|600.00\n4|1|1|2027-01-03|2028-01-02|f|470.00"
+}
