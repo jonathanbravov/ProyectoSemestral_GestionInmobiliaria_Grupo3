@@ -5,6 +5,7 @@ from django.db import transaction
 from django.utils.timezone import localdate
 
 from apps.contratos.servicios import modalidad_actual
+from apps.propiedades.servicios import sigue_activa
 from apps.nucleo.auditoria import auditar
 from apps.nucleo.registros import cantidades_repuestas, registrar_metadatos_item, registrar_reposicion, reposicion_confirmada
 from apps.nucleo.models import Estado, HistorialInventario, ItemInventario
@@ -122,6 +123,8 @@ def registrar_item(usuario, propiedad, d):
     """Registra un bien. Si ya existe uno activo con el mismo nombre, categoría, precio y estado, se le suman las
     unidades en lugar de duplicarlo; si existe con el mismo nombre pero otros datos, se pide un nombre que lo distinga.
     El ítem devuelto tiene `sumado=True` cuando las unidades se agregaron a uno existente."""
+    if not sigue_activa(propiedad):
+        raise ReglaInventario('Activa la propiedad antes de agregar inventario.')
     registro, incorporacion = _fechas(d)
     existente, igual = item_existente(propiedad, d)
     if existente and igual:
@@ -205,6 +208,8 @@ def validar_reposicion(item_baja):
 def reponer(usuario, item_baja, d, *, borrador=None):
     """RF-33: crea un ítem nuevo (o suma a uno igual) y lo vincula al bien dado de baja. Se puede reponer en varias veces hasta
     completar las unidades dadas de baja; el vínculo apunta a la reposición más reciente y cada una queda registrada."""
+    if not sigue_activa(item_baja.propiedad):
+        raise ReglaInventario('Activa la propiedad antes de reponer inventario.')
     item_baja = ItemInventario.objects.select_for_update().get(pk=item_baja.pk)
     if reposicion_confirmada(item_baja.pk, borrador):
         raise ReglaInventario('Esta reposición ya fue confirmada.')

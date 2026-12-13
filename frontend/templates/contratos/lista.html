@@ -2,12 +2,18 @@
 {% load swgi_extras %}
 {% block titulo %}Contratos{% endblock %}
 {% block contenido %}
+{% if propiedad_consulta %}
+<a class="btn btn-outline-secondary mb-3" href="{% url 'propiedades:ficha' propiedad_consulta.pk %}">{% icono 'volver' %}Regresar a la ficha</a>
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">Contratos</h1><p class="swgi-sub mb-0">Administración de contratos y vigencias.</p></div>
-  {% if perm.contratos_cargar %}<div class="btn-group"><a class="btn btn-primary" href="{% url 'contratos:crear' 'arrendamiento' %}">{% icono 'agregar' %}Arrendamiento</a>
+  {% if perm.contratos_cargar and not propiedad_consulta %}<div class="btn-group"><a class="btn btn-primary" href="{% url 'contratos:crear' 'arrendamiento' %}">{% icono 'agregar' %}Arrendamiento</a>
   <a class="btn btn-outline-primary" href="{% url 'contratos:crear' 'administracion' %}">{% icono 'agregar' %}Administración</a></div>{% endif %}</div>
+{% if propiedad_consulta.estado.nombre_estado == 'Inactiva' %}
+<div class="alert alert-warning">Activa la propiedad desde <a href="{% url 'propiedades:ficha' propiedad_consulta.pk %}">su ficha</a> para añadir o renovar contratos.</div>
+{% endif %}
 {% escena 'contratos' %}
-{% include 'contratos/_tabs.html' with activa='contratos' %}
-<form class="row g-2 mb-3" method="get">
+{% if not propiedad_consulta %}{% include 'contratos/_tabs.html' with activa='contratos' %}{% endif %}
+<form class="row g-2 mb-3" method="get">{% if propiedad_consulta %}<input type="hidden" name="desde_propiedad" value="{{ propiedad_consulta.pk }}">{% endif %}
   <div class="col-md-3"><input type="search" name="q" value="{{ f_q }}" class="form-control" placeholder="Buscar por persona o propiedad" aria-label="Buscar contrato"></div>
   <div class="col-auto"><select name="tipo" class="form-select"><option value="">Todos los tipos</option>
     <option value="arrendamiento" {% if f_tipo == 'arrendamiento' %}selected{% endif %}>Arrendamiento</option>
@@ -15,9 +21,12 @@
   <div class="col-auto"><select name="estado" class="form-select"><option value="">Todos los estados</option>
     <option {% if f_estado == 'Vigente' %}selected{% endif %}>Vigente</option><option {% if f_estado == 'Vencido' %}selected{% endif %}>Vencido</option>
     <option {% if f_estado == 'Terminado' %}selected{% endif %}>Terminado</option></select></div>
-  <div class="col-auto"><select name="propiedad" class="form-select"><option value="">Todas las propiedades</option>
+  {% if not propiedad_consulta %}  <div class="col-auto"><select name="propiedad" class="form-select"><option value="">Todas las propiedades</option>
     {% for p in propiedades %}<option value="{{ p.pk }}" {% if f_prop == p.pk|stringformat:'s' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
-  {% url 'contratos:lista' as limpiar %}{% include 'nucleo/_acciones_filtro.html' with activo=filtrado limpiar=limpiar %}
+  {% endif %}
+  {% url 'contratos:lista' as limpiar %}
+  {% if propiedad_consulta %}{% with pk=propiedad_consulta.pk|stringformat:'s' %}{% include 'nucleo/_acciones_filtro.html' with activo=filtrado limpiar=limpiar|add:'?desde_propiedad='|add:pk %}{% endwith %}
+  {% else %}{% include 'nucleo/_acciones_filtro.html' with activo=filtrado limpiar=limpiar %}{% endif %}
 </form>
 <table class="table table-hover bg-white"><thead><tr><th>N.º</th><th>Tipo</th><th>Propiedad</th><th>Con</th><th>Vigencia</th><th>Estado</th></tr></thead><tbody>
 {% for f in filas %}<tr><td>{{ f.c.pk }}</td><td><a href="{% url 'contratos:detalle' f.c.pk %}">{{ f.tipo }}</a></td><td>{% if f.propiedad_id %}<a href="{% url 'propiedades:ficha' f.propiedad_id %}">{{ f.propiedad }}</a>{% else %}{{ f.propiedad }}{% endif %}</td><td>{{ f.con }}</td>

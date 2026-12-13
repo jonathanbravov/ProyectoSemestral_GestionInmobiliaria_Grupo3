@@ -41,15 +41,21 @@
     </div>
   </aside>
   <main class="swgi-main">
-    <div class="swgi-migas">SWGI <span>/</span> {{ titulo_seccion }} <span class="punto">•</span> {{ mes_actual_texto }}</div>
+    <div class="swgi-migas">SWGI <span>/</span> {{ titulo_seccion }} <span class="punto">•</span> {{ mes_actual_texto }}
+      {% if propiedad_flujo.estado.nombre_estado == 'Inactiva' or propiedad_consulta.estado.nombre_estado == 'Inactiva' or p.estado.nombre_estado == 'Inactiva' or item.propiedad.estado.nombre_estado == 'Inactiva' or c.documento.propiedad.estado.nombre_estado == 'Inactiva' or pago.movimiento.propiedad.estado.nombre_estado == 'Inactiva' %} <span class="punto">•</span> <span class="badge text-bg-warning">Propiedad inactiva</span>{% endif %}</div>
 {% else %}
 <main class="p-4">
 {% endif %}
     {% if propietario_contable %}<p class="small text-secondary">Gestionando a <strong>{{ propietario_contable }}</strong> · <a href="{% url 'gestion_contable' %}">Cambiar propietario</a></p>{% endif %}
+    {% if messages %}<div class="swgi-avisos" aria-live="polite">
     {% for m in messages %}
-      <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible" role="alert">
-        {% if m.tags == 'success' %}{% icono 'activar' %}{% elif m.tags == 'error' %}{% icono 'advertencia' %}{% elif m.tags == 'warning' %}{% icono 'advertencia' %}{% else %}{% icono 'soporte' %}{% endif %}{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
+      <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} swgi-aviso-flotante" role="{% if m.tags == 'error' or m.tags == 'warning' %}alert{% else %}status{% endif %}" data-duracion="7000">
+        <span class="swgi-aviso-icono">{% if m.tags == 'success' %}{% icono 'activar' 18 %}{% elif m.tags == 'error' or m.tags == 'warning' %}{% icono 'advertencia' 18 %}{% else %}{% icono 'info' 18 %}{% endif %}</span>
+        <div class="swgi-aviso-texto">{{ m }}</div>
+        <button type="button" class="btn-close swgi-aviso-cerrar" aria-label="Cerrar"></button>
+        <span class="swgi-aviso-tiempo" aria-hidden="true"></span></div>
     {% endfor %}
+    </div>{% endif %}
     {% block contenido %}{% endblock %}
   </main>
 {% if user.is_authenticated %}</div>{% endif %}
@@ -59,5 +65,8 @@
 <script src="{% static 'js/validacion-formularios.js' %}" defer></script>
 <script src="{% static 'js/ver-contrasena.js' %}" defer></script>
 <script src="{% static 'js/menu.js' %}" defer></script>
+<div id="swgi-aviso-bloqueo" class="swgi-aviso-bloqueo" role="status" aria-atomic="true"></div>
+<script src="{% static 'js/avisos-bloqueo.js' %}" defer></script>
+<script src="{% static 'js/avisos-flotantes.js' %}" defer></script>
 </body>
 </html>

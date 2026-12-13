@@ -4,7 +4,8 @@ import datetime
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from apps.nucleo.models import (Contrato, ContratoAdministracion, ContratoArrendamiento, Estado, Propiedad)
+from apps.propiedades.servicios import sigue_activa
+from apps.nucleo.models import (Contrato, ContratoAdministracion, ContratoArrendamiento, Estado)
 from apps.nucleo.servicios import documentos as srv_documentos
 from apps.nucleo.servicios import fechas
 from apps.propiedades import servicios as srv_prop
@@ -97,8 +98,9 @@ def registrar_contrato(tipo, propiedad, archivo, d, anterior=None):
     Un contrato de arrendamiento no puede cruzar su vigencia con otro de la misma propiedad: se comprueba aquí,
     con la propiedad bloqueada, para que dos registros simultáneos no pasen ambos."""
     hoy = datetime.date.today()
+    if not sigue_activa(propiedad):
+        raise ValidationError('Activa la propiedad antes de registrar contratos.')
     if tipo == 'arrendamiento':
-        Propiedad.objects.select_for_update(no_key=True).only('pk').get(pk=propiedad.pk)
         exigir_sin_superposicion(propiedad, d['fecha_inicio'], d['fecha_fin'], excluir=anterior)
     doc = srv_documentos.guardar_documento(propiedad, archivo, 'contratos')
     nombre_estado = fechas.estado_por_vigencia(d['fecha_fin'], hoy)

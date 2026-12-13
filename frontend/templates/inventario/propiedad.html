@@ -4,8 +4,11 @@
 {% block contenido %}
 <a class="btn btn-outline-secondary mb-3" href="{{ volver_url }}">{% icono 'volver' %}{{ volver_texto }}</a>
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><h1 class="h3 mb-0">Inventario — {{ p }}</h1>
-  <div class="btn-group">{% if perm.inventario_editar %}<a class="btn btn-primary" href="{% url 'inventario:nuevo_item' p.pk %}{{ origen_q }}">{% icono 'agregar' %}Nuevo ítem</a>{% endif %}
+  <div class="btn-group">{% if perm.inventario_editar and p.estado.nombre_estado == "Activa" %}<a class="btn btn-primary" href="{% url 'inventario:nuevo_item' p.pk %}{{ origen_q }}">{% icono 'agregar' %}Nuevo ítem</a>{% endif %}
   {% if es_temporal %}<a class="btn btn-outline-primary" target="_blank" href="{% url 'inventario:acta' p.pk %}">{% icono 'documento' %}Acta de entrega valorizada (PDF)</a>{% endif %}</div></div>
+{% if p.estado.nombre_estado != 'Activa' %}
+<div class="alert alert-warning">Activa la propiedad desde <a href="{% url 'propiedades:ficha' p.pk %}">su ficha</a> para agregar o reponer ítems.</div>
+{% endif %}
 <div class="row g-3 mb-3">
   <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi swgi-dato-positivo"><span class="swgi-medalla">{% icono 'dinero' %}</span><div><div class="etiqueta">Valor total del equipamiento activo</div><div class="valor fs-4 swgi-dinero">{{ valor_total|dinero }}</div><div class="small text-secondary">excluye ítems dados de baja</div></div></div></div>
   <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi swgi-dato-neutro"><span class="swgi-medalla neutro">{% icono 'estado' %}</span><div><div class="etiqueta">En buen uso</div><div class="valor fs-4 swgi-dinero">{{ resumen.operativo|dinero }}</div><div class="small text-secondary">{{ resumen.unidades_operativas }} unidad{{ resumen.unidades_operativas|pluralize:"es" }}</div></div></div></div>
@@ -29,5 +32,5 @@
       {% unidades i.repuestas i.cantidad %}</div>
     {% if i.remplazo %}<a class="small" href="{% url 'inventario:item' i.remplazo.pk %}{{ origen_q }}">{% icono 'inventario' %}{{ i.remplazo.descripcion_item }}</a>{% endif %}
     {% if i.remplazo and i.faltan %}<span class="faltan">Faltan {{ i.faltan }} por reponer</span>{% endif %}</div></td>
-  <td class="text-end">{% if not es_temporal and i.faltan and perm.inventario_editar %}<a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:reponer' i.pk %}{{ origen_q }}">{% icono 'reponer' %}{% if i.remplazo %}Seguir reponiendo{% else %}Reponer{% endif %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  <td class="text-end">{% if not es_temporal and i.faltan and perm.inventario_editar and p.estado.nombre_estado == 'Activa' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:reponer' i.pk %}{{ origen_q }}">{% icono 'reponer' %}{% if i.remplazo %}Seguir reponiendo{% else %}Reponer{% endif %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
 {% endblock %}

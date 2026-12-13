@@ -5,6 +5,7 @@
 {% if propiedad_flujo %}<a class="btn btn-outline-secondary mb-3" href="{% url 'propiedades:ficha' propiedad_flujo.pk %}">{% icono 'volver' %}Regresar a la ficha</a>{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"><div><h1 class="h3 mb-1">Movimientos financieros</h1><p class="swgi-sub mb-0">Ingresos, egresos y pagos de arrendamiento.</p></div>
   {% if perm.movimientos_registrar %}<a class="btn btn-primary" href="{% url 'movimientos:nuevo' %}{{ consulta_flujo }}">{% icono 'agregar' %}Registrar movimiento</a>{% endif %}</div>
+{% if solo_gasto %}<div class="alert alert-warning">Esta propiedad solo admite el registro de gastos.</div>{% endif %}
 {% escena 'movimientos' %}
 {% include 'movimientos/_tabs.html' with activa='movimientos' %}
 <form class="row g-2 mb-3" method="get">{% if propiedad_flujo %}<input type="hidden" name="desde_propiedad" value="{{ propiedad_flujo.pk }}">{% endif %}

@@ -22,14 +22,21 @@
   </section>
   <section class="swgi-acceso-form">
     <div class="swgi-acceso-caja">
+      {% if messages %}<div class="swgi-avisos" aria-live="polite">
       {% for m in messages %}
-        <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}" role="alert">{{ m }}</div>
+        <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} swgi-aviso-flotante" role="{% if m.tags == 'error' or m.tags == 'warning' %}alert{% else %}status{% endif %}" data-duracion="7000">
+          <span class="swgi-aviso-icono">{% if m.tags == 'success' %}{% icono 'activar' 18 %}{% elif m.tags == 'error' or m.tags == 'warning' %}{% icono 'advertencia' 18 %}{% else %}{% icono 'info' 18 %}{% endif %}</span>
+          <div class="swgi-aviso-texto">{{ m }}</div>
+          <button type="button" class="btn-close swgi-aviso-cerrar" aria-label="Cerrar"></button>
+          <span class="swgi-aviso-tiempo" aria-hidden="true"></span></div>
       {% endfor %}
+      </div>{% endif %}
       {% block contenido %}{% endblock %}
     </div>
   </section>
 </div>
 <script src="{% static 'js/validacion-formularios.js' %}" defer></script>
 <script src="{% static 'js/ver-contrasena.js' %}" defer></script>
+<script src="{% static 'js/avisos-flotantes.js' %}" defer></script>
 </body>
 </html>

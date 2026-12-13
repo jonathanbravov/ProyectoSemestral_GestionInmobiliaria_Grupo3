@@ -94,11 +94,21 @@ class FormularioMovimiento(_ConArchivo, forms.Form):
 
     def __init__(self, *args, usuario, con_documento=False, propiedad=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['propiedad'].queryset = _propiedades(usuario, propiedad)
+        solo_gasto = propiedad and propiedad.estado.nombre_estado == 'Inactiva'
+        self.fields['propiedad'].queryset = (propiedades_visibles(usuario).filter(pk=propiedad.pk)
+                                             if solo_gasto else _propiedades(usuario, propiedad))
         if propiedad:
             self.fields['propiedad'].initial = propiedad
             self.fields['propiedad'].disabled = True
         self.fields['categoria'].queryset = servicios.categorias_libres()
+        if solo_gasto:
+            self.initial['tipo'] = 'EGRESO'
+            self.fields['tipo'].disabled = True
+            self.fields['tipo'].choices = [('EGRESO', 'Egreso (gasto)')]
+            self.fields['categoria'].queryset = self.fields['categoria'].queryset.filter(entidad_categoria='EGRESO')
+            categoria = self.initial.get('categoria')
+            if categoria and not self.fields['categoria'].queryset.filter(pk=getattr(categoria, 'pk', categoria)).exists():
+                self.initial.pop('categoria')
         self.fields['categoria'].label_from_instance = lambda c: (
             f'{"Egreso" if c.entidad_categoria == "EGRESO" else "Ingreso"} · {c.nombre_categoria}')
         # El número es obligatorio cuando el documento es una factura o un recibo (en la pantalla se ajusta al cambiar el tipo).
