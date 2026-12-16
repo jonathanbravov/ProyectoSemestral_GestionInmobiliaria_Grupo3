@@ -4,7 +4,7 @@
 2. Cobro del canon calculado por contrato; resumen, mensaje y recibo coinciden.
 3. «Adjuntar documento» a un movimiento ya registrado sin comprobante (no crea otro movimiento).
 4. Texto de «Corrección inmediata» sin paréntesis y con ayuda visual.
-5. Rol «Administrador externo» en crear/editar usuario.
+5. Sin rol de cuenta «Administrador externo» (CR-07 retirado): solo los tres roles internos inician sesión.
 """
 import datetime
 import io
@@ -133,21 +133,34 @@ class TestCanonPorContrato(_ConContratos):
             self.assertEqual((d['pendiente_antes'], d['pendiente']), (antes, despues))
         self.assertEqual(srv_mov.detalle_recibo(p2)['excedente_a_favor'], D('50.00'))
 
+    def test_importe_minimo_se_muestra_con_coma(self):
+        ca = self.contrato_arr('450')
+        self.entrar(self.prop)
+        r = self.client.post('/movimientos/pagos/nuevo/', {'contrato': ca.pk, 'fecha_pago': self.hoy.isoformat(), 'importe_pagado': '0'})
+        self.assertContains(r, 'El importe mínimo es $ 0,01.')
+        self.assertNotContains(r, 'mayor o igual a 0.01')
+
     def test_mensaje_pantalla_y_pdf_del_recibo_coinciden(self):
         ca = self.contrato_arr('450')
         self.entrar(self.prop)
         r = self.client.post('/movimientos/pagos/nuevo/', {'contrato': ca.pk, 'fecha_pago': self.hoy.isoformat(), 'importe_pagado': '120'},
                              follow=True)
         pago = PagoArrendamiento.objects.get()
-        self.assertContains(r, f'Pendiente del canon del contrato {ca.contrato_id} después de este cobro: $ 330.00')
+        self.assertContains(r, f'Pendiente del canon del contrato {ca.contrato_id} después de este cobro: $ 330,00')
         self.assertContains(r, 'Pendiente del canon después de este cobro')
         self.assertContains(r, '$ 330,00')
+        # INC-12: un solo formato de importes («$ 0,00», no «$ 0.00») en el recibo y en el mensaje.
+        self.assertContains(r, '$ 0,00')
+        self.assertNotContains(r, '$ 0.00')
+        self.assertNotContains(r, '$ 330.00')
         self.assertContains(r, f'Contrato {ca.contrato_id}')
         contenido = self.client.get(reverse('movimientos:recibo', args=[pago.pk]) + '?pdf=1').content
         texto = ''.join(p.extract_text() for p in PdfReader(io.BytesIO(contenido)).pages)
         self.assertIn(f'Contrato {ca.contrato_id}', texto)
         self.assertIn('330,00', texto)
         self.assertIn('450,00', texto)
+        self.assertIn(f'{self.hoy:%d/%m/%Y}', texto)         # INC-12: fecha dd/mm/aaaa, no ISO
+        self.assertNotIn(self.hoy.isoformat(), texto)
 
     def test_previsualizacion_identifica_el_contrato(self):
         ca = self.contrato_arr('450')
@@ -233,16 +246,28 @@ class TestCorreccionInmediata(BaseSWGI):
 
 
 class TestRolAdministradorExterno(BaseSWGI):
+    """CR-07 retirado: el administrador externo es un contacto sin cuenta (SRS RF-24, RF-42)."""
+
+    def _rol_retirado(self):
+        # Una base de una versión anterior puede conservar la fila del rol; aquí se simula.
+        return Rol.objects.get_or_create(nombre_roles='Administrador externo',
+                                         defaults={'descripcion_roles': 'Rol retirado'})[0]
+
+    def test_el_modelo_fisico_solo_tiene_los_tres_roles_internos(self):
+        self.assertSetEqual(set(Rol.objects.values_list('nombre_roles', flat=True)),
+                            {'Propietario', 'Contador/Asistente', 'Administrador del sistema'})
+
     def test_selector_muestra_solo_los_tres_roles_que_inician_sesion(self):
+        self._rol_retirado()
         self.entrar(self.admin)
-        for url in (reverse('usuario_nuevo'), reverse('usuario_editar', args=[self.cont.pk])):
+        for url in (reverse('usuario_nuevo'), reverse('usuario_editar', args=[self.cont.pk]), reverse('usuarios_lista')):
             r = self.client.get(url)
             for rol in ('Propietario', 'Contador/Asistente', 'Administrador del sistema'):
                 self.assertContains(r, f'>{rol}</option>')
             self.assertNotContains(r, '>Administrador externo</option>')
 
     def test_no_se_asigna_desde_crear_ni_editar_usuario(self):
-        externo = Rol.objects.get(nombre_roles='Administrador externo')
+        externo = self._rol_retirado()
         self.entrar(self.admin)
         r = self.client.post(reverse('usuario_nuevo'), {'nombre': 'Ana', 'apellido': 'Ruiz', 'usuario': 'ana.ruiz',
                                                        'email': 'ana@t.test', 'rol': externo.pk, 'password': CLAVE})
@@ -254,23 +279,49 @@ class TestRolAdministradorExterno(BaseSWGI):
         self.cont.refresh_from_db()
         self.assertEqual(self.cont.rol.nombre_roles, 'Contador/Asistente')
 
-    def test_cuenta_del_rol_inicia_sesion_sin_acceso_a_datos(self):
-        u = Usuario.objects.create_user('ext@t.test', CLAVE, nombre_usuario='ext', rol=Rol.objects.get(nombre_roles='Administrador externo'))
-        self.entrar(u)
-        self.assertContains(self.client.get('/'), 'Administrador externo')
-        self.assertEqual(self.client.get('/propiedades/').status_code, 403)
-        self.assertEqual(self.client.get('/movimientos/').status_code, 403)
-        self.assertEqual(self.client.get(reverse('usuarios_lista')).status_code, 403)
+    def test_crear_usuario_por_consola_rechaza_el_rol_retirado(self):
+        from django.core.management.base import CommandError
+        self._rol_retirado()     # la fila existe, como en una base antigua
+        with self.assertRaises(CommandError):
+            call_command('crear_usuario', 'ext2@t.test', 'Ext', 'Administrador externo', '--password', CLAVE,
+                         stdout=io.StringIO())
+        self.assertFalse(Usuario.objects.filter(persona__email='ext2@t.test').exists())
+
+    def test_crear_usuario_por_consola_acepta_los_roles_internos(self):
+        call_command('crear_usuario', 'cont2@t.test', 'Cont', 'Contador/Asistente', '--usuario', 'cont.dos',
+                     '--password', CLAVE, stdout=io.StringIO())
+        self.assertEqual(Usuario.objects.get(persona__email='cont2@t.test').rol.nombre_roles, 'Contador/Asistente')
+
+    def test_cuenta_antigua_del_rol_no_inicia_sesion(self):
+        u = Usuario.objects.create_user('ext@t.test', CLAVE, nombre_usuario='ext', rol=self._rol_retirado())
+        self.assertFalse(Usuario.objects.get(pk=u.pk).is_active)
+        r = self.client.post(reverse('acceso'), {'identificador': 'ext@t.test', 'password': CLAVE})
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertEqual(self.client.get('/propiedades/').status_code, 302)
+        # Una sesión abierta antes de la actualización tampoco sigue activa.
+        self.client.force_login(u)
+        self.assertEqual(self.client.get('/propiedades/').status_code, 302)
+
+    def test_cuenta_antigua_no_aparece_en_usuarios_y_roles(self):
+        Usuario.objects.create_user('ext@t.test', CLAVE, nombre_usuario='ext.antiguo', rol=self._rol_retirado())
+        self.entrar(self.admin)
+        self.assertNotContains(self.client.get(reverse('usuarios_lista')), 'ext.antiguo')
 
     def test_solo_el_administrador_del_sistema_gestiona_usuarios(self):
         self.entrar(self.prop)
         self.assertEqual(self.client.get(reverse('usuario_nuevo')).status_code, 403)
 
-    def test_sincronizar_esquema_agrega_el_rol_si_falta(self):
-        Rol.objects.filter(nombre_roles='Administrador externo').delete()
+    def test_sincronizar_esquema_retira_el_rol_sin_uso(self):
+        self._rol_retirado()
         call_command('sincronizar_esquema', stdout=io.StringIO())
-        call_command('sincronizar_esquema', stdout=io.StringIO())     # repetible, sin duplicar
-        self.assertEqual(Rol.objects.filter(nombre_roles='Administrador externo').count(), 1)
+        call_command('sincronizar_esquema', stdout=io.StringIO())     # repetible
+        self.assertFalse(Rol.objects.filter(nombre_roles='Administrador externo').exists())
+
+    def test_sincronizar_esquema_conserva_el_rol_si_hay_cuentas_antiguas(self):
+        Usuario.objects.create_user('ext@t.test', CLAVE, rol=self._rol_retirado())
+        call_command('sincronizar_esquema', stdout=io.StringIO())
+        self.assertTrue(Rol.objects.filter(nombre_roles='Administrador externo').exists())
 
 class TestAjustesFormulariosRonda10(BaseSWGI):
     def test_modalidad_excluye_la_vigente_e_incluye_las_del_catalogo(self):
@@ -290,7 +341,7 @@ class TestAjustesFormulariosRonda10(BaseSWGI):
         from apps.nucleo.models import AdministradorExterno
         from apps.nucleo.registros import registrar_administrador_externo
         # El selector ya no ofrece este rol; se simula una cuenta registrada antes de quitarlo.
-        rol = Rol.objects.get(nombre_roles='Administrador externo')
+        rol = Rol.objects.get_or_create(nombre_roles='Administrador externo', defaults={'descripcion_roles': 'Rol retirado'})[0]
         email = 'externa@t.test'
         cuenta = Usuario.objects.create_user(email, CLAVE, nombre_usuario='luciaperez', nombre='Lucía', apellido='Pérez', rol=rol)
         registrar_administrador_externo(cuenta.persona_id)
@@ -307,7 +358,7 @@ class TestAjustesFormulariosRonda10(BaseSWGI):
     def test_sincronizacion_vincula_cuenta_externa_existente_sin_duplicar(self):
         from apps.nucleo.models import AdministradorExterno
         cuenta = Usuario.objects.create_user('previa@t.test', CLAVE,
-                                            rol=Rol.objects.get(nombre_roles='Administrador externo'))
+                                            rol=Rol.objects.get_or_create(nombre_roles='Administrador externo', defaults={'descripcion_roles': 'Rol retirado'})[0])
         for _ in range(2):
             call_command('sincronizar_esquema', stdout=io.StringIO())
         self.assertEqual(AdministradorExterno.objects.filter(usuario_externo__persona=cuenta.persona).count(), 1)

@@ -39,7 +39,7 @@ class TestCorreoVerdadero(BaseSWGI):
         self.assertEqual(r.status_code, 302)
 
     def test_registro_rechaza_temporales_y_errores_de_tecleo(self):
-        for correo, texto in (('x@mailinator.com', 'temporales'), ('x@gmial.com', 'gmail.com'), ('x@gmail', 'correo válido')):
+        for correo, texto in (('x@mailinator.com', 'temporales'), ('x@gmial.com', 'gmail.com'), ('x@gmail', 'dirección de correo electrónico válida')):
             r = self.client.post(reverse('registro'), {**self.DATOS, 'email': correo})
             self.assertContains(r, texto, msg_prefix=correo)
 

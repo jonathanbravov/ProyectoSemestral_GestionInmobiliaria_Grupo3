@@ -2,7 +2,7 @@
 
 Notas de diseño (huecos del modelo, ver README):
 - El saldo a favor aplicado a un pago y la asociación de una devolución con su pago original no tienen columna
-  propia; se guardan como marcas en `descripcion_movimiento` ([saldo_aplicado=..], [devolucion_pago=..]).
+  propia; el lector de marcas conserva la compatibilidad con movimientos anteriores.
 - La anulación registra fecha y motivo en el movimiento y el USUARIO en la tabla de auditoría.
 """
 import hashlib
@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from apps.propiedades.servicios import estado_bloqueado, sigue_activa
 from apps.nucleo.auditoria import auditar
-from apps.nucleo.models import (Categoria, Estado, InformeMensual, MovimientoFinanciero, PagoArrendamiento, PagoComision,
+from apps.nucleo.models import (AplicacionSaldo, Devolucion, Categoria, Estado, InformeMensual, MovimientoFinanciero, PagoArrendamiento, PagoComision,
                                 SaldoFavor, Usuario)
 from apps.nucleo.servicios import calculos, documentos as srv_documentos
 from apps.nucleo.servicios.archivos import firma_numero
@@ -88,6 +88,9 @@ def estado(nombre):
 
 
 def saldo_aplicado_de(movimiento):
+    valor = PagoArrendamiento.objects.filter(movimiento=movimiento).values_list('saldo_aplicado', flat=True).first()
+    if valor:
+        return valor
     m = RE_SALDO.search(movimiento.descripcion_movimiento or '')
     return Decimal(m.group(1)) if m else calculos.CERO
 
@@ -118,7 +121,7 @@ def resumen_canon(contrato_arr, fecha, importe=None, aplicar_saldo=True):
         raise ReglaMovimiento('La fecha debe corresponder a un contrato de arrendamiento aplicable.')
     periodo = PeriodoMensual.objects.filter(anio=fecha.year, mes=fecha.month).first()
     if periodo:
-        exigir_periodo_abierto(periodo)
+        exigir_periodo_abierto(periodo, contrato.documento.propiedad.usuario_id)
     pendiente = canon_pendiente(contrato_arr, periodo) if periodo else contrato_arr.pago_mensual
     if pendiente <= 0:
         raise ReglaMovimiento(f'El canon de este mes ya está pagado ({fecha:%m/%Y}).')
@@ -138,6 +141,8 @@ def resumen_canon(contrato_arr, fecha, importe=None, aplicar_saldo=True):
 
 
 def importe_para_devolver(pago):
+    if pago.reembolso:
+        return pago.reembolso
     marca = RE_REEMBOLSO.search(pago.movimiento.descripcion_movimiento or '')
     return Decimal(marca.group(1)) if marca else calculos.CERO
 
@@ -145,11 +150,7 @@ def importe_para_devolver(pago):
 def pendiente_devolucion(pago):
     if pago.movimiento.estado.nombre_estado != 'Activo':
         return calculos.CERO
-    ya_devuelto = MovimientoFinanciero.objects.filter(
-        propiedad_id=pago.movimiento.propiedad_id, estado__nombre_estado='Activo',
-        descripcion_movimiento__contains=f'[devolucion_pago={pago.pk}]',
-    ).aggregate(total=Sum('monto'))['total'] or calculos.CERO
-    return max(calculos.CERO, importe_para_devolver(pago) - ya_devuelto)
+    return pendientes_devolucion([pago]).get(pago.pk, calculos.CERO)
 
 
 def id_pago_devolucion(descripcion):
@@ -173,11 +174,15 @@ def pendientes_devolucion(pagos):
             pendientes[pago.pk] = importe
             propiedades[pago.pk] = pago.movimiento.propiedad_id
     if pendientes:
+        vinculadas = Devolucion.objects.filter(pago_arrendamiento_id__in=pendientes,
+                                               movimiento__estado__nombre_estado='Activo')
+        for pk, monto in vinculadas.values_list('pago_arrendamiento_id', 'importe_devuelto'):
+            pendientes[pk] -= monto
         patron = r'\[devolucion_pago=(' + '|'.join(map(str, pendientes)) + r')\]'
         movimientos = MovimientoFinanciero.objects.filter(
             propiedad_id__in=set(propiedades.values()), estado__nombre_estado='Activo',
             descripcion_movimiento__regex=patron,
-        ).values_list('propiedad_id', 'descripcion_movimiento', 'monto')
+        ).exclude(pk__in=Devolucion.objects.values('movimiento_id')).values_list('propiedad_id', 'descripcion_movimiento', 'monto')
         for propiedad_id, descripcion, monto in movimientos:
             ids = {marca.group(1) for marca in RE_DEVOLUCION.finditer(descripcion)}
             for texto in ids:
@@ -202,7 +207,7 @@ def canon_pendiente(contrato_arr, periodo, hasta_pago_id=None, *, antes_de_pago_
         pagos = pagos.filter(pk__lt=antes_de_pago_id)
     cubierto = calculos.CERO
     for p in pagos:
-        cubierto += p.importe_pagado + saldo_aplicado_de(p.movimiento)
+        cubierto += p.importe_pagado + (p.saldo_aplicado or saldo_aplicado_de(p.movimiento))
     return max(contrato_arr.pago_mensual - cubierto, calculos.CERO)
 
 
@@ -257,7 +262,7 @@ def documento_repetido(propiedad, tipo_documento, numero, excluir_documento=None
         return None
     carpetas = _carpetas(tipo_documento)
     for mov in _del_propietario(propiedad).filter(descripcion_movimiento__icontains='N.º').order_by('-fecha_efectiva', '-pk'):
-        if firma_numero(numero_de(mov.descripcion_movimiento)) != firma:
+        if firma_numero((mov.documento.numero_documento if mov.documento_id else None) or numero_de(mov.descripcion_movimiento)) != firma:
             continue
         # Un número igual en un documento de otro tipo (por ejemplo, una factura y un comprobante) no es el mismo documento.
         if mov.documento_id and carpetas and not mov.documento.ruta.startswith(carpetas):
@@ -359,7 +364,7 @@ def registrar_movimiento(usuario, propiedad, tipo, categoria, fecha, monto, desc
     if fecha > localdate():
         raise ReglaMovimiento('La fecha del movimiento no puede ser posterior a hoy.')
     periodo = obtener_periodo(fecha)
-    exigir_periodo_abierto(periodo)
+    exigir_periodo_abierto(periodo, propiedad.usuario_id)
     estado_propiedad = estado_bloqueado(propiedad)
     if estado_propiedad != 'Activa' and not (estado_propiedad == 'Inactiva' and tipo == 'EGRESO'):
         raise ReglaMovimiento('Una propiedad inactiva solo admite gastos.')
@@ -368,6 +373,9 @@ def registrar_movimiento(usuario, propiedad, tipo, categoria, fecha, monto, desc
     # Una factura, un recibo o un comprobante con el mismo número (o el mismo archivo) no se registra dos veces,
     # en esta propiedad ni en otra del mismo propietario.
     exigir_documento_nuevo(propiedad, tipo_documento, numero_documento, documento)
+    if documento and numero_documento:
+        documento.numero_documento = numero_documento
+        documento.save(update_fields=['numero_documento'])
     if numero_documento and not numero_de(descripcion):
         descripcion = _con_numero(descripcion, numero_documento)
     if not permitir_duplicado and _verificar_duplicado(propiedad, tipo, categoria, fecha, monto):
@@ -402,7 +410,7 @@ def registrar_pago_canon(usuario, contrato_arr, fecha_pago, importe, aplicar_sal
         raise ReglaMovimiento(f'Ese pago ya está registrado con el recibo {repetido.numero_recibo} (misma fecha e importe). '
                               'Si es un pago distinto, revisa el importe o la fecha.')
     periodo = obtener_periodo(fecha_pago)
-    exigir_periodo_abierto(periodo)
+    exigir_periodo_abierto(periodo, propiedad.usuario_id)
     tratamiento = tratamiento or ('SALDO' if aplicar_excedente else None)
     if sobrepago['excedente'] > 0 and tratamiento not in {'SALDO', 'DEVOLUCION'}:
         raise ReglaMovimiento('Elige saldo a favor o devolución para el excedente.')
@@ -411,10 +419,10 @@ def registrar_pago_canon(usuario, contrato_arr, fecha_pago, importe, aplicar_sal
         reparto['saldo_nuevo'] = reparto['excedente']
     categoria = categoria_sistema('INGRESO', CAT_CANON)
     desc = f'Canon {periodo}'
-    if reparto['excedente'] > 0 and tratamiento == 'DEVOLUCION':
-        desc += f' [reembolso_pendiente={reparto["excedente"]:.2f}]'
-    if reparto['saldo_aplicado'] > 0:
-        desc += f' [saldo_aplicado={reparto["saldo_aplicado"]}]'
+    reembolso = reparto['excedente'] if tratamiento == 'DEVOLUCION' else calculos.CERO
+    if documento and numero_documento:
+        documento.numero_documento = numero_documento
+        documento.save(update_fields=['numero_documento'])
     if numero_documento:
         desc = _con_numero(desc, numero_documento)
     mov = MovimientoFinanciero.objects.create(
@@ -422,7 +430,7 @@ def registrar_pago_canon(usuario, contrato_arr, fecha_pago, importe, aplicar_sal
         documento=documento, descripcion_movimiento=desc, fecha_efectiva=fecha_pago, monto=importe)
     pago = PagoArrendamiento.objects.create(
         movimiento=mov, contrato_arrendamiento=contrato_arr, numero_recibo=f'R-{fecha_pago.year}-{mov.pk:06d}',
-        fecha_pago=fecha_pago, importe_pagado=importe)
+        fecha_pago=fecha_pago, importe_pagado=importe, saldo_aplicado=reparto['saldo_aplicado'], reembolso=reembolso)
     if reparto['saldo_aplicado'] > 0:
         restante = reparto['saldo_aplicado']
         for s in _saldos_previos(contrato_arr, fecha_pago).select_for_update(of=('self',)).order_by('pk'):
@@ -432,6 +440,8 @@ def registrar_pago_canon(usuario, contrato_arr, fecha_pago, importe, aplicar_sal
             usar = min(libre, restante)
             s.importe_aplicado += usar
             s.save(update_fields=['importe_aplicado'])
+            AplicacionSaldo.objects.create(saldo=s, pago_arrendamiento=pago, fecha_aplicacion=fecha_pago,
+                                            importe_aplicado=usar)
             restante -= usar
     if reparto['saldo_nuevo'] > 0:
         SaldoFavor.objects.create(pago_arrendamiento=pago, importe_favor=reparto['saldo_nuevo'])
@@ -454,11 +464,15 @@ def registrar_devolucion(usuario, pago, fecha, monto=None, observacion='', docum
     monto = pendiente
     categoria = categoria_sistema('EGRESO', CAT_DEVOLUCION)
     inq = pago.contrato_arrendamiento.inquilino.usuario_externo
-    desc = f'Devolución a {inq} del pago {pago.numero_recibo} [devolucion_pago={pago.pk}]'
+    desc = f'Devolución a {inq} del pago {pago.numero_recibo}'
     if observacion:
         desc += f' {observacion}'
-    return registrar_movimiento(usuario, mov_pago.propiedad, 'EGRESO', categoria, fecha, monto, desc, documento, permitir_duplicado=True,
+    movimiento = registrar_movimiento(usuario, mov_pago.propiedad, 'EGRESO', categoria, fecha, monto, desc, documento, permitir_duplicado=True,
                                 tipo_documento=tipo_documento or 'COMPROBANTE_PAGO', numero_documento=numero_documento)
+
+    Devolucion.objects.create(pago_arrendamiento=pago, movimiento=movimiento, fecha_devolucion=fecha,
+                              importe_devuelto=monto, motivo_devolucion=observacion)
+    return movimiento
 
 
 @transaction.atomic
@@ -474,13 +488,16 @@ def adjuntar_documento(usuario, mov, documento, tipo_documento=None, numero_docu
         raise ReglaMovimiento('Solo se adjuntan documentos a movimientos activos.')
     if mov.documento_id:
         raise ReglaMovimiento('Este movimiento ya tiene un documento asociado.')
-    exigir_periodo_abierto(type(mov.periodo).objects.get(pk=mov.periodo_id))
+    exigir_periodo_abierto(type(mov.periodo).objects.get(pk=mov.periodo_id), mov.propiedad.usuario_id)
     _bloquear_propietario(mov.propiedad)
     numero_documento = (numero_documento or '').strip()
     # El mismo número o el mismo archivo no se registran dos veces (igual que al registrar un movimiento nuevo).
     exigir_documento_nuevo(mov.propiedad, tipo_documento, numero_documento, documento)
     campos = ['documento']
     mov.documento = documento
+    if numero_documento:
+        documento.numero_documento = numero_documento
+        documento.save(update_fields=['numero_documento'])
     if numero_documento and not numero_de(mov.descripcion_movimiento):
         mov.descripcion_movimiento = _con_numero(mov.descripcion_movimiento or '', numero_documento)
         campos.append('descripcion_movimiento')
@@ -499,14 +516,14 @@ def anular_movimiento(usuario, mov, motivo):
         raise ReglaMovimiento('Indique el motivo de la anulación.')
     if mov.estado.nombre_estado == 'Anulado':
         raise ReglaMovimiento('El movimiento ya está anulado.')
-    exigir_periodo_abierto(type(mov.periodo).objects.get(pk=mov.periodo_id))
+    exigir_periodo_abierto(type(mov.periodo).objects.get(pk=mov.periodo_id), mov.propiedad.usuario_id)
     if PagoComision.objects.filter(movimiento=mov).exists():
         raise ReglaMovimiento('Este egreso es el pago de una comisión de administrador y no se anula desde aquí.')
     if mov.documento_id and mov.tipo_movimiento == 'INGRESO' and InformeMensual.objects.filter(documento_id=mov.documento_id).exists():
         raise ReglaMovimiento('Este ingreso proviene de un informe mensual confirmado y no se anula desde aquí.')
     pago = PagoArrendamiento.objects.filter(movimiento=mov).first()
     if pago:
-        if MovimientoFinanciero.objects.filter(estado__nombre_estado='Activo', propiedad=mov.propiedad,
+        if Devolucion.objects.filter(pago_arrendamiento=pago, movimiento__estado__nombre_estado='Activo').exists() or MovimientoFinanciero.objects.filter(estado__nombre_estado='Activo', propiedad=mov.propiedad,
                                                descripcion_movimiento__contains=f'[devolucion_pago={pago.pk}]').exists():
             raise ReglaMovimiento('Este pago tiene una devolución activa asociada.')
         if saldo_aplicado_de(mov) > 0:
@@ -515,10 +532,11 @@ def anular_movimiento(usuario, mov, motivo):
         if saldo and saldo.importe_aplicado > 0:
             raise ReglaMovimiento('El saldo a favor generado por este pago ya se aplicó a otro pago; no se puede anular.')
     mov.estado = estado('Anulado')
+    mov.usuario_anula = usuario
     mov.fecha_anulacion = timezone.now()
     mov.motivo_anulacion = motivo[:250]
-    mov.save(update_fields=['estado', 'fecha_anulacion', 'motivo_anulacion'])
-    auditar(usuario, f'Movimiento {mov.pk} anulado. Motivo: {motivo}', 'ANULAR')
+    mov.save(update_fields=['estado', 'usuario_anula', 'fecha_anulacion', 'motivo_anulacion'])
+    auditar(usuario, f'Movimiento {mov.pk} anulado. Motivo: {motivo}', 'ANULAR', tabla='movimientos_financieros', registro_id=mov.pk)
     return mov
 
 
@@ -526,7 +544,7 @@ def anular_movimiento(usuario, mov, motivo):
 def reactivar_movimiento(usuario, mov, motivo):
     mov = MovimientoFinanciero.objects.select_for_update().get(pk=mov.pk)
     periodo = type(mov.periodo).objects.select_for_update().get(pk=mov.periodo_id)
-    exigir_periodo_abierto(periodo)
+    exigir_periodo_abierto(periodo, mov.propiedad.usuario_id)
     if mov.estado.nombre_estado != 'Anulado':
         raise ReglaMovimiento('Solo se puede reactivar un movimiento anulado.')
     motivo = (motivo or '').strip()
@@ -539,23 +557,22 @@ def reactivar_movimiento(usuario, mov, motivo):
         if saldo_aplicado_de(mov) > 0 or aplicado > canon_pendiente(pago.contrato_arrendamiento, periodo):
             raise ReglaMovimiento('El canon o sus saldos cambiaron. La reactivación requiere revisión.')
     elif mov.categoria.nombre_categoria == CAT_DEVOLUCION:
-        referencia = RE_DEVOLUCION.search(mov.descripcion_movimiento or '')
+        origen_id = (Devolucion.objects.filter(movimiento=mov).values_list('pago_arrendamiento_id', flat=True).first()
+                     or id_pago_devolucion(mov.descripcion_movimiento))
         origen = PagoArrendamiento.objects.filter(
-            pk=referencia.group(1), movimiento__propiedad=mov.propiedad, movimiento__estado__nombre_estado='Activo',
-        ).first() if referencia else None
+            pk=origen_id, movimiento__propiedad=mov.propiedad, movimiento__estado__nombre_estado='Activo').first()
         if not origen:
             raise ReglaMovimiento('El pago original ya no está activo.')
-        total = MovimientoFinanciero.objects.filter(propiedad=mov.propiedad, estado__nombre_estado='Activo',
-            descripcion_movimiento__contains=f'[devolucion_pago={origen.pk}]').aggregate(total=Sum('monto'))['total'] or calculos.CERO
-        if total + mov.monto > importe_para_devolver(origen):
+        if mov.monto > pendiente_devolucion(origen):
             raise ReglaMovimiento('El pago original ya tiene devoluciones que impiden reactivar este registro.')
     elif _verificar_duplicado(mov.propiedad, mov.tipo_movimiento, mov.categoria, mov.fecha_efectiva, mov.monto):
         raise ReglaMovimiento('Existe otro movimiento activo con los mismos datos.')
-    auditar(usuario, f'Movimiento {mov.pk} reactivado. Motivo: {motivo}. Anulación anterior: {mov.motivo_anulacion}', 'REACTIVAR')
+    auditar(usuario, f'Movimiento {mov.pk} reactivado. Motivo: {motivo}. Anulación anterior: {mov.motivo_anulacion}', 'REACTIVAR', tabla='movimientos_financieros', registro_id=mov.pk)
     mov.estado = estado('Activo')
+    mov.usuario_anula = None
     mov.fecha_anulacion = None
     mov.motivo_anulacion = None
-    mov.save(update_fields=['estado', 'fecha_anulacion', 'motivo_anulacion'])
+    mov.save(update_fields=['estado', 'usuario_anula', 'fecha_anulacion', 'motivo_anulacion'])
     return mov
 
 

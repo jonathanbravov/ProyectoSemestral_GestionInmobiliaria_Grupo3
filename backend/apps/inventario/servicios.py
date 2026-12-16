@@ -140,6 +140,7 @@ def registrar_item(usuario, propiedad, d):
         observaciones_item=d.get('observaciones') or None, cantidad=d['cantidad'], valor_unitario=d['valor_unitario'],
         fecha_registro=registro, fecha_incorporacion=incorporacion)
     registrar_metadatos_item(usuario, item.pk, adquisicion=d['fecha_adquisicion'])
+    item.fecha_adquisicion = d['fecha_adquisicion']
     HistorialInventario.objects.create(item=item, estado=item.estado, usuario=usuario, observaciones_historial='Registro inicial')
     auditar(usuario, f'Ítem {item.pk} registrado en la propiedad {propiedad.pk}', 'CREAR')
     item.sumado = False
@@ -150,6 +151,8 @@ def registrar_item(usuario, propiedad, d):
 def cambiar_estado(usuario, item, nuevo, observaciones='', cantidad_baja=None):
     """RF-32. Un ítem dado de baja se conserva en el historial y ya no cambia de estado."""
     item = ItemInventario.objects.select_for_update().get(pk=item.pk)
+    if not sigue_activa(item.propiedad):
+        raise ReglaInventario('Activa la propiedad antes de cambiar el estado o dar de baja ítems.')
     if item.estado.nombre_estado == BAJA:
         raise ReglaInventario('El ítem ya fue dado de baja y se conserva solo para consulta.')
     if nuevo.pk == item.estado_id:
@@ -167,6 +170,8 @@ def cambiar_estado(usuario, item, nuevo, observaciones='', cantidad_baja=None):
                 cantidad=cantidad, valor_unitario=item.valor_unitario, fecha_registro=item.fecha_registro,
                 fecha_incorporacion=item.fecha_incorporacion)
             registrar_metadatos_item(usuario, baja.pk, origen=item.pk, adquisicion=item.fecha_adquisicion)
+            baja.item_origen_id = item.pk
+            baja.fecha_adquisicion = item.fecha_adquisicion
             nota = f'Baja parcial de {cantidad} unidades. Quedan {item.cantidad} activas. {observaciones}'.strip()
             HistorialInventario.objects.create(item=item, estado=item.estado, usuario=usuario, observaciones_historial=nota)
             HistorialInventario.objects.create(item=baja, estado=nuevo, usuario=usuario, observaciones_historial=nota)
@@ -240,6 +245,7 @@ def reponer(usuario, item_baja, d, *, borrador=None):
         observaciones_item=d.get('observaciones') or None, cantidad=d['cantidad'], valor_unitario=d['valor_unitario'],
         fecha_registro=registro, fecha_incorporacion=incorporacion)
     registrar_metadatos_item(usuario, nuevo.pk, adquisicion=d['fecha_adquisicion'])
+    nuevo.fecha_adquisicion = d['fecha_adquisicion']
     HistorialInventario.objects.create(item=nuevo, estado=nuevo.estado, usuario=usuario,
                                        observaciones_historial=f'Reposición del ítem {item_baja.pk}')
     item_baja.item_remplazo = nuevo

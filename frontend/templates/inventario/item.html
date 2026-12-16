@@ -8,7 +8,7 @@
   <div class="text-secondary">{{ item.categoria }} · <span class="badge text-bg-{{ item.estado.nombre_estado|clase_estado }}">{{ item.estado }}</span>
       · <a href="{% url 'propiedades:ficha' item.propiedad_id %}">{{ item.propiedad }}</a></div>
   <nav class="swgi-acciones-ficha" aria-label="Acciones del ítem">
-    {% if perm.inventario_editar and not dado_de_baja %}<a class="btn btn-outline-primary" href="{% url 'inventario:estado' item.pk %}{{ origen_q }}">{% icono 'estado' %}Cambiar estado</a>{% if item.estado.nombre_estado == 'Dañado' %}<a class="btn btn-outline-danger" href="{% url 'inventario:estado' item.pk %}?baja=1{{ origen_a }}">{% icono 'baja' %}Dar de baja</a>{% endif %}{% endif %}
+    {% if perm.inventario_editar and not dado_de_baja and item.propiedad.estado.nombre_estado == 'Activa' %}<a class="btn btn-outline-primary" href="{% url 'inventario:estado' item.pk %}{{ origen_q }}">{% icono 'estado' %}Cambiar estado</a>{% if item.estado.nombre_estado == 'Dañado' %}<a class="btn btn-outline-danger" href="{% url 'inventario:estado' item.pk %}?baja=1{{ origen_a }}">{% icono 'baja' %}Dar de baja</a>{% endif %}{% endif %}
     {% if perm.inventario_editar and puede_reponer %}<a class="btn btn-outline-primary" href="{% url 'inventario:reponer' item.pk %}{{ origen_q }}">{% icono 'reponer' %}{% if item.item_remplazo_id %}Seguir reponiendo{% else %}Reponer{% endif %}</a>{% endif %}
   </nav>
 </header>

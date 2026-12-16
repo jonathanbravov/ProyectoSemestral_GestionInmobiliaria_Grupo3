@@ -59,7 +59,7 @@ def recibo_pdf(d):
     historia = [Paragraph('Recibo de pago de canon de arrendamiento', e['titulo']),
                 Paragraph(f'Recibo N.º {d["numero_recibo"]}', e['sub'])]
     filas = [
-        ['Fecha de pago', str(d['fecha_pago'])],
+        ['Fecha de pago', d['fecha_pago'].strftime('%d/%m/%Y') if hasattr(d['fecha_pago'], 'strftime') else str(d['fecha_pago'])],
         ['Propiedad', d['propiedad']],
         *([['Contrato de arrendamiento', d['contrato']]] if d.get('contrato') else []),
         ['Inquilino', d['inquilino']],

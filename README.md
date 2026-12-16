@@ -5,7 +5,11 @@
 Implementación del sistema descrito en el SRS, DAS y DADS (DD-01 / DCOMP-01 / modelo lógico y físico).
 Python 3.12 · Django 5.2 · PostgreSQL 17 · Nginx · Docker Compose.
 
-**Ronda 10 (10/12/2026):** contratos de arrendamiento sin vigencias superpuestas, cobro del canon por contrato, «Adjuntar documento» en movimientos sin comprobante, nota visual en la corrección inmediata de modalidad y rol «Administrador externo». Detalle en `CAMBIOS_10-12-2026.md`.
+**Ronda 10 (10/12/2026):** contratos de arrendamiento sin vigencias superpuestas, cobro del canon por contrato, «Adjuntar documento» en movimientos sin comprobante, nota visual en la corrección inmediata de modalidad. Detalle en `CAMBIOS_10-12-2026.md`.
+
+**Ronda 12 (13/12/2026):** propiedad inactiva que solo admite gastos, avisos flotantes translúcidos y aviso de acción bloqueada junto al botón. Se retira el rol de cuenta «Administrador externo» (CR-07 retirado): solo Propietario, Contador/Asistente y Administrador del sistema inician sesión; el administrador externo es un contacto sin cuenta. Detalle en `CAMBIOS_13-12-2026.md`.
+
+**Verificación vigente (13/12/2026):** 140 pruebas de lógica aprobadas (`python -m pytest -q tests`); suite Django `tests_django`: 257 pruebas aprobadas en PostgreSQL 16 y en PostgreSQL 17.12 (E-RV-08); las correcciones de INC-12 e INC-13 son posteriores a esa corrida y no están incluidas en la cifra (las 5 que fallaban tenían textos esperados desactualizados y se corrigieron en las pruebas; los cambios de aplicación de esta entrega están en CAMBIOS_13-12-2026.md); `db/pruebas_integridad.sql` pasa sus 44 comprobaciones en una base nueva de PostgreSQL 17.12; `python manage.py cotejar_esquema` coteja 32 tablas y 173 columnas sin diferencias. Las cifras de las secciones siguientes son de verificaciones anteriores.
 
 ## Actualizar una instalación anterior del Incremento 1
 
@@ -235,6 +239,9 @@ docker compose exec backend python manage.py test tests_django
 
 # Integridad del esquema SQL (termina en ROLLBACK, no deja datos)
 docker compose exec -T db psql -U swgi -d inmobiliaria -v ON_ERROR_STOP=1 < db/pruebas_integridad.sql
+
+# Cotejo de tablas y columnas de models.py contra la base conectada (sale con código 1 si hay diferencias)
+docker compose exec backend python manage.py cotejar_esquema
 ```
 
 ## 5. Supuestos y huecos del modelo (para validar con el cliente / docente)

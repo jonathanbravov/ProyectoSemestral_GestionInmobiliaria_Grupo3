@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from apps.nucleo.models import Devolucion
+
 from django.urls import reverse
 from django.utils.timezone import localdate
 
@@ -44,8 +46,10 @@ class TestRecibosLista(BaseSWGI):
             self.assertContains(recibo, self.lista + self.consulta + '&amp;anio=')
         dev.refresh_from_db()
         self.pago.movimiento.refresh_from_db()
-        self.assertIn(f'[devolucion_pago={self.pago.pk}]', dev.descripcion_movimiento)
-        self.assertIn('[reembolso_pendiente=50.00]', self.pago.movimiento.descripcion_movimiento)
+        self.pago.refresh_from_db()
+        self.assertEqual(Devolucion.objects.get(movimiento=dev).pago_arrendamiento_id, self.pago.pk)
+        self.assertEqual(self.pago.reembolso, Decimal('50.00'))
+        self.assertNotIn('[devolucion_pago=', dev.descripcion_movimiento)
 
     def test_sin_pago_y_con_referencias_invalidas(self):
         categoria = self.cat('EGRESO', servicios.CAT_DEVOLUCION)

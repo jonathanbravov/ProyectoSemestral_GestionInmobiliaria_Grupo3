@@ -32,6 +32,7 @@ BEGIN;
 --    No toca ninguna otra tabla de la base.
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS
+    aplicaciones_saldo, devoluciones, reposiciones, accesos_usuario, soporte, avisos_contrato, cierres_periodo, porcentajes_comision,
     roles,
     personas,
     usuarios,
@@ -161,13 +162,11 @@ CREATE TABLE plataformas (
     CONSTRAINT uq_plataformas_nombre UNIQUE (nombre_plataforma)
 );
 
--- Un período es un mes del calendario (cierre mensual de todo el portafolio).
+-- Mes del calendario. Los cierres se registran por propietario en cierres_periodo.
 CREATE TABLE periodos_mensuales (
     id_periodo   INTEGER GENERATED ALWAYS AS IDENTITY,
     anio         SMALLINT NOT NULL,
     mes          SMALLINT NOT NULL,
-    -- NULL = período abierto; con fecha = período cerrado e irreversible (RN-10).
-    fecha_cierre DATE,
     CONSTRAINT pk_periodos_mensuales PRIMARY KEY (id_periodo),
     CONSTRAINT uq_periodos_anio_mes UNIQUE (anio, mes),
     CONSTRAINT ck_periodos_anio CHECK (anio BETWEEN 2000 AND 2100),
@@ -641,8 +640,7 @@ CREATE INDEX idx_accion_auditorias_auditoria ON accion_auditorias (id_auditoria)
 INSERT INTO roles (nombre_roles, descripcion_roles) VALUES
     ('Propietario',               'Gestiona sus propiedades, contratos, movimientos y reportes'),
     ('Contador/Asistente',        'Carga comprobantes, facturas y contratos; no modifica propiedades ni comisiones'),
-    ('Administrador del sistema', 'Gestiona usuarios y roles y consulta todas las propiedades'),
-    ('Administrador externo',     'Cuenta de un administrador externo; la asigna el administrador del sistema (permisos por definir)');
+    ('Administrador del sistema', 'Gestiona usuarios y roles y consulta todas las propiedades');
 
 INSERT INTO tipos_inmueble (nombre_tipo) VALUES
     ('Departamento'), ('Casa'), ('Local comercial');
@@ -689,5 +687,106 @@ INSERT INTO categorias (entidad_categoria, nombre_categoria) VALUES
     ('INGRESO',    'Otros ingresos'),
     ('INVENTARIO', 'Mobiliario'),
     ('INVENTARIO', 'Equipamiento');
+
+ALTER TABLE estados DROP CONSTRAINT IF EXISTS ck_estados_entidad;
+ALTER TABLE estados ADD CONSTRAINT ck_estados_entidad CHECK (entidad_estados IN
+ ('PROPIEDAD','CONTRATO','ITEM','INFORME','MOVIMIENTO','COMISION','USUARIO','PERSONA','DOCUMENTO','FACTURA','SOPORTE','AUDITORIA'));
+ALTER TABLE personas ADD COLUMN IF NOT EXISTS id_estado integer REFERENCES estados;
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS id_estado integer REFERENCES estados,
+ ADD COLUMN IF NOT EXISTS motivo_desactivacion varchar(200);
+ALTER TABLE visitas ADD COLUMN IF NOT EXISTS es_cierre boolean NOT NULL DEFAULT false;
+ALTER TABLE auditorias ADD COLUMN IF NOT EXISTS id_estado integer REFERENCES estados,
+ ADD COLUMN IF NOT EXISTS tabla_afectada varchar(80), ADD COLUMN IF NOT EXISTS id_registro integer;
+ALTER TABLE items_inventario ADD COLUMN IF NOT EXISTS id_item_origen integer REFERENCES items_inventario,
+ ADD COLUMN IF NOT EXISTS fecha_adquisicion date;
+ALTER TABLE documentos ADD COLUMN IF NOT EXISTS id_estado integer REFERENCES estados,
+ ADD COLUMN IF NOT EXISTS numero_documento varchar(50);
+ALTER TABLE contratos ADD COLUMN IF NOT EXISTS salida_justificada boolean,
+ ADD COLUMN IF NOT EXISTS fecha_salida date, ADD COLUMN IF NOT EXISTS motivo_salida text,
+ ADD COLUMN IF NOT EXISTS penalidad_aplicada numeric(14,2);
+ALTER TABLE usuarios_externos ADD COLUMN IF NOT EXISTS id_usuario_registro integer REFERENCES usuarios;
+ALTER TABLE informes_mensuales ADD COLUMN IF NOT EXISTS id_movimiento integer REFERENCES movimientos_financieros;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_informe_movimiento ON informes_mensuales(id_movimiento);
+ALTER TABLE facturas_administrador ADD COLUMN IF NOT EXISTS id_estado integer REFERENCES estados,
+ ADD COLUMN IF NOT EXISTS id_comision integer REFERENCES comisiones;
+UPDATE facturas_administrador f SET id_comision=p.id_comision FROM pago_comision p
+ WHERE p.id_factura=f.id_factura AND f.id_comision IS NULL;
+ALTER TABLE movimientos_financieros ADD COLUMN IF NOT EXISTS id_usuario_anula integer REFERENCES usuarios;
+ALTER TABLE pago_arrendamiento ADD COLUMN IF NOT EXISTS saldo_aplicado numeric(14,2) NOT NULL DEFAULT 0,
+ ADD COLUMN IF NOT EXISTS reembolso numeric(14,2) NOT NULL DEFAULT 0;
+ALTER TABLE pago_comision ADD COLUMN IF NOT EXISTS saldo_aplicado numeric(14,2) NOT NULL DEFAULT 0,
+ ALTER COLUMN id_movimiento DROP NOT NULL, ALTER COLUMN fecha_desembolso DROP NOT NULL;
+ALTER TABLE pago_comision DROP CONSTRAINT IF EXISTS ck_pago_comision_importe;
+ALTER TABLE pago_comision ADD CONSTRAINT ck_pago_comision_importe CHECK (
+ (importe_pago > 0 AND id_movimiento IS NOT NULL AND fecha_desembolso IS NOT NULL)
+ OR (importe_pago = 0 AND saldo_aplicado > 0 AND id_movimiento IS NULL AND fecha_desembolso IS NULL));
+CREATE TABLE IF NOT EXISTS porcentajes_comision (
+ id_porcentaje integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ porcentaje numeric(5,2) NOT NULL CHECK (porcentaje > 0 AND porcentaje < 100),
+ descripcion_porcentaje text, fecha_vigencia_desde date NOT NULL DEFAULT CURRENT_DATE, fecha_vigencia_hasta date
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_porcentaje_vigente ON porcentajes_comision(porcentaje) WHERE fecha_vigencia_hasta IS NULL;
+ALTER TABLE comisiones ADD COLUMN IF NOT EXISTS id_porcentaje integer REFERENCES porcentajes_comision;
+CREATE TABLE IF NOT EXISTS accesos_usuario (
+ id_acceso integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, id_usuario_otorga integer NOT NULL REFERENCES usuarios,
+ id_usuario_recibe integer NOT NULL REFERENCES usuarios, fecha_otorgado timestamptz NOT NULL DEFAULT now(), fecha_revocado timestamptz,
+ CHECK (id_usuario_otorga <> id_usuario_recibe), CHECK (fecha_revocado >= fecha_otorgado)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_acceso_vigente ON accesos_usuario(id_usuario_otorga,id_usuario_recibe) WHERE fecha_revocado IS NULL;
+CREATE TABLE IF NOT EXISTS reposiciones (
+ id_reposicion integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, id_item integer NOT NULL REFERENCES items_inventario,
+ id_item_repone integer REFERENCES items_inventario, id_movimiento integer UNIQUE REFERENCES movimientos_financieros,
+ cantidad_repuesta integer NOT NULL CHECK (cantidad_repuesta > 0), fecha_reposicion timestamptz NOT NULL DEFAULT now(),
+ observaciones_reposicion text
+);
+CREATE TABLE IF NOT EXISTS soporte (
+ id_soporte integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, id_usuario_solicita integer NOT NULL REFERENCES usuarios,
+ id_usuario_atiende integer REFERENCES usuarios, id_categoria integer REFERENCES categorias, id_estado integer REFERENCES estados,
+ asunto_soporte text, descripcion_soporte text, respuesta_soporte text, fecha_solicitud timestamptz NOT NULL DEFAULT now(),
+ fecha_resolucion timestamptz, catalogo_soporte varchar(80), opcion_solicitada varchar(50), correo_enviado boolean NOT NULL DEFAULT false
+);
+CREATE TABLE IF NOT EXISTS devoluciones (
+ id_devolucion integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, id_pago_arrendamiento integer REFERENCES pago_arrendamiento,
+ id_pago_comision integer REFERENCES pago_comision, id_movimiento integer NOT NULL UNIQUE REFERENCES movimientos_financieros,
+ importe_devuelto numeric(14,2) NOT NULL CHECK (importe_devuelto > 0), fecha_devolucion date NOT NULL,
+ motivo_devolucion text, CHECK (num_nonnulls(id_pago_arrendamiento,id_pago_comision)=1)
+);
+CREATE TABLE IF NOT EXISTS avisos_contrato (
+ id_aviso_contrato integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, id_contrato integer NOT NULL REFERENCES contratos,
+ etapa_aviso varchar(50) NOT NULL, fecha_envio timestamptz NOT NULL DEFAULT now(), UNIQUE(id_contrato,etapa_aviso)
+);
+ALTER TABLE saldos_favor ALTER COLUMN id_pago_arrendamiento DROP NOT NULL,
+ ADD COLUMN IF NOT EXISTS id_pago_comision integer UNIQUE REFERENCES pago_comision;
+ALTER TABLE saldos_favor DROP CONSTRAINT IF EXISTS ck_saldo_origen;
+ALTER TABLE saldos_favor ADD CONSTRAINT ck_saldo_origen CHECK (num_nonnulls(id_pago_arrendamiento,id_pago_comision)=1);
+CREATE TABLE IF NOT EXISTS aplicaciones_saldo (
+ id_aplicacion integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, id_saldo integer NOT NULL REFERENCES saldos_favor,
+ id_pago_comision integer REFERENCES pago_comision, id_pago_arrendamiento integer REFERENCES pago_arrendamiento,
+ fecha_aplicacion date NOT NULL, importe_aplicado numeric(14,2) NOT NULL CHECK (importe_aplicado > 0),
+ CHECK (num_nonnulls(id_pago_arrendamiento,id_pago_comision)=1),
+ UNIQUE(id_saldo,id_pago_comision), UNIQUE(id_saldo,id_pago_arrendamiento)
+);
+CREATE TABLE IF NOT EXISTS cierres_periodo (
+ id_cierre integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, id_periodo integer NOT NULL REFERENCES periodos_mensuales,
+ id_propietario integer NOT NULL REFERENCES usuarios, id_usuario_cierre integer REFERENCES usuarios,
+ fecha_cierre date NOT NULL, UNIQUE(id_periodo,id_propietario)
+);
+DO $traslado_cierres$
+BEGIN
+ IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema()
+             AND table_name='periodos_mensuales' AND column_name='fecha_cierre') THEN
+    INSERT INTO cierres_periodo(id_periodo,id_propietario,fecha_cierre)
+      SELECT p.id_periodo,u.id_usuario,p.fecha_cierre
+      FROM periodos_mensuales p CROSS JOIN usuarios u JOIN roles r ON r.id_rol=u.id_rol
+      WHERE p.fecha_cierre IS NOT NULL AND r.nombre_roles='Propietario'
+      ON CONFLICT (id_periodo,id_propietario) DO NOTHING;
+    ALTER TABLE periodos_mensuales DROP COLUMN fecha_cierre;
+ END IF;
+END
+$traslado_cierres$;
+
+INSERT INTO porcentajes_comision(porcentaje,fecha_vigencia_desde)
+ SELECT x, DATE '2000-01-01' FROM (VALUES (20),(25),(30)) AS base(x)
+ WHERE NOT EXISTS (SELECT 1 FROM porcentajes_comision p WHERE p.porcentaje=x);
 
 COMMIT;

@@ -248,10 +248,12 @@ tr.swgi-cuenta-inactiva .swgi-avatar { filter: grayscale(1); opacity: .6; }
 /* ===== Ajustes de esta versión ===== */
 
 /* Sin desplazamiento horizontal: las tablas se ajustan al ancho y el texto pasa a la línea siguiente. */
-.swgi-main { overflow-x: clip; }
+.swgi-main { container: swgi-contenido / inline-size; }
 .swgi-main .table { width: 100%; max-width: 100%; }
 .swgi-main .table th { white-space: normal; }
-.swgi-main .table td { overflow-wrap: break-word; }
+.swgi-main .table td { overflow-wrap: anywhere; }
+.swgi-main .table td .btn { max-inline-size: 100%; }
+.swgi-main .table .swgi-acciones { max-inline-size: 100%; }
 .swgi-tabla-ajustada > thead > tr > th, .swgi-tabla-ajustada > tbody > tr > td { padding: .6rem .7rem !important; }
 .swgi-celda-texto { min-width: 10rem; }
 .swgi-acciones-columna { display: inline-flex; flex-direction: column; align-items: stretch; gap: .35rem; }
@@ -263,7 +265,7 @@ tr.swgi-cuenta-inactiva .swgi-avatar { filter: grayscale(1); opacity: .6; }
 .swgi-fila-anulada > td.swgi-celda-texto, .swgi-fila-anulada > td.text-end:not(:last-child) { text-decoration: line-through; }
 
 /* En pantallas angostas cada fila se muestra como tarjeta (etiquetas tomadas del encabezado por tablas.js). */
-@media (max-width: 767.98px) {
+@container swgi-contenido (max-width: 54rem) {
   .swgi-main .table, .swgi-main .table tbody, .swgi-main .table tr, .swgi-main .table td { display: block; width: 100%; }
   .swgi-main .table thead { display: none; }
   .swgi-main .table.bg-white { border: 0; background: transparent !important; }
@@ -271,6 +273,74 @@ tr.swgi-cuenta-inactiva .swgi-avatar { filter: grayscale(1); opacity: .6; }
   .swgi-main .table > tbody > tr > td { border: 0 !important; padding: .35rem .9rem !important; text-align: left !important; white-space: normal; }
   .swgi-main .table > tbody > tr > td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem; font-weight: 600; color: var(--swgi-suave); }
   .swgi-acciones, .swgi-acciones-columna { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
+}
+
+/* La tabla se adapta al espacio que queda después del menú y del zoom. */
+.swgi-contenedor-movimientos { container: swgi-movimientos / inline-size; min-inline-size: 0; }
+.swgi-tabla-movimientos { table-layout: fixed; }
+.swgi-tabla-movimientos .swgi-mov-fecha { width: 10%; }
+.swgi-tabla-movimientos .swgi-mov-propiedad { width: 12%; }
+.swgi-tabla-movimientos .swgi-mov-categoria { width: 13%; }
+.swgi-tabla-movimientos .swgi-mov-documento { width: 15%; }
+.swgi-tabla-movimientos .swgi-mov-importe { width: 10%; }
+.swgi-tabla-movimientos .swgi-mov-estado { width: 9%; }
+.swgi-tabla-movimientos .swgi-mov-acciones { width: 13%; }
+.swgi-tabla-movimientos .swgi-celda-texto { min-inline-size: 0; }
+.swgi-main .swgi-tabla-movimientos td,
+.swgi-main .swgi-tabla-movimientos td .btn { white-space: normal !important; }
+.swgi-tabla-movimientos .swgi-acciones-columna { inline-size: 100%; }
+.swgi-tabla-movimientos .swgi-acciones .btn { min-inline-size: 0; }
+
+@container swgi-movimientos (max-width: 64rem) {
+  .swgi-main .swgi-tabla-movimientos, .swgi-tabla-movimientos tbody { display: block; }
+  .swgi-tabla-movimientos colgroup { display: none; }
+  .swgi-main .swgi-tabla-movimientos thead { display: table-header-group; }
+  .swgi-main .swgi-tabla-movimientos thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .swgi-main .swgi-tabla-movimientos.bg-white { border: 0; background: transparent !important; }
+  .swgi-main .swgi-tabla-movimientos > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--swgi-borde);
+    border-radius: 12px;
+    margin-bottom: .75rem;
+    padding: .35rem 0;
+    background: #fff;
+  }
+  .swgi-main .swgi-tabla-movimientos > tbody > tr.swgi-fila-anulada { background: #f3f7f7; }
+  .swgi-main .swgi-tabla-movimientos > tbody > tr > td {
+    display: block;
+    min-width: 0;
+    width: auto;
+    border: 0 !important;
+    padding: .4rem .9rem !important;
+    text-align: left !important;
+  }
+  .swgi-main .swgi-tabla-movimientos td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--swgi-suave);
+    font-size: .72rem;
+    font-weight: 600;
+    margin-bottom: .2rem;
+  }
+  .swgi-tabla-movimientos td:last-child { grid-column: 1 / -1; }
+  .swgi-tabla-movimientos .swgi-acciones-columna {
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    align-items: center;
+  }
+}
+
+@container swgi-movimientos (max-width: 24rem) {
+  .swgi-main .swgi-tabla-movimientos > tbody > tr { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Cabecera de las fichas: el nombre y sus enlaces en una línea (pasan abajo juntos si no caben) y las acciones

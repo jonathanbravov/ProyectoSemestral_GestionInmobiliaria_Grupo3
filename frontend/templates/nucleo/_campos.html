@@ -4,7 +4,6 @@
   <div class="mb-3">
     {% if campo.is_hidden %}
       {{ campo }}
-      {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
     {% elif campo.field.widget.input_type == 'radio' %}
       <fieldset class="swgi-opciones">
         <legend class="form-label">{{ campo.label }}{% if campo.field.required %} *{% endif %}{% if campo.help_text %}{% ayuda campo.help_text %}{% endif %}</legend>
