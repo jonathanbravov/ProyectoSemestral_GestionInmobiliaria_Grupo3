@@ -12,7 +12,7 @@
   <dt class="col-6">Pendiente antes de este cobro</dt><dd class="col-6">{{ pendiente_antes|dinero }}</dd>
   <dt class="col-6">Importe recibido</dt><dd class="col-6">{{ pago.importe_pagado|dinero }}</dd>
   <dt class="col-6">Saldo a favor aplicado</dt><dd class="col-6">{{ aplicado|dinero }}</dd>
-  <dt class="col-6">Excedente guardado como saldo a favor</dt><dd class="col-6">{% if saldo %}{{ saldo.importe_favor|dinero }}{% else %}$ 0.00{% endif %}</dd>
+  <dt class="col-6">Excedente guardado como saldo a favor</dt><dd class="col-6">{% if saldo %}{{ saldo.importe_favor|dinero }}{% else %}{{ 0|dinero }}{% endif %}</dd>
   {% if importe_devolucion %}
   <dt class="col-6">Excedente asignado a devolución</dt><dd class="col-6">{{ importe_devolucion|dinero }}</dd>
   <dt class="col-6">Pendiente de devolver</dt><dd class="col-6">{{ pendiente_devolucion|dinero }}</dd>

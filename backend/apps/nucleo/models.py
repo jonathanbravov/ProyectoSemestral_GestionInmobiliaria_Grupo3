@@ -36,6 +36,7 @@ class Persona(models.Model):
     nombre_persona = models.CharField(max_length=100)
     apellido = models.CharField(max_length=100, null=True, blank=True)
 
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
     class Meta:
         db_table = 'personas'
         managed = False
@@ -76,6 +77,8 @@ class Usuario(AbstractBaseUser):
     USERNAME_FIELD = 'nombre_usuario'  # el inicio de sesión usa el correo mediante apps.nucleo.autenticacion.CorreoBackend
     REQUIRED_FIELDS = []
 
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    motivo_desactivacion = models.CharField(max_length=200, null=True, blank=True)
     class Meta:
         db_table = 'usuarios'
         managed = False
@@ -86,8 +89,10 @@ class Usuario(AbstractBaseUser):
         if self.pk is None:
             return True
         if not hasattr(self, '_swgi_activa'):
+            from .permisos import ROLES
             from .registros import cuenta_desactivada
-            self._swgi_activa = not cuenta_desactivada(self.pk)
+            # Solo los tres roles internos inician sesión (RF-42); una cuenta antigua de otro rol queda inactiva.
+            self._swgi_activa = self.rol.nombre_roles in ROLES and not cuenta_desactivada(self.pk)
         return self._swgi_activa
 
     @property
@@ -137,6 +142,9 @@ class Auditoria(models.Model):
     descripcion_auditoria = models.TextField(null=True, blank=True)
     fecha_cambio = models.DateTimeField(default=timezone.now)
 
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    tabla_afectada = models.CharField(max_length=80, null=True, blank=True)
+    id_registro = models.IntegerField(null=True, blank=True)
     class Meta:
         db_table = 'auditorias'
         managed = False
@@ -168,6 +176,7 @@ class Comision(models.Model):
     importe_restante = models.DecimalField(max_digits=14, decimal_places=2)
     porcentaje_aplicado = models.DecimalField(max_digits=5, decimal_places=2)
 
+    porcentaje = models.ForeignKey('PorcentajeComision', db_column='id_porcentaje', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
     class Meta:
         db_table = 'comisiones'
         managed = False
@@ -219,6 +228,10 @@ class Contrato(models.Model):
     renueva = models.BooleanField(default=False)
     salida_justificada = models.BooleanField(null=True, blank=True)
 
+    salida_justificada = models.BooleanField(null=True)
+    fecha_salida = models.DateField(null=True)
+    motivo_salida = models.TextField(null=True)
+    penalidad_aplicada = models.DecimalField(max_digits=14, decimal_places=2, null=True)
     class Meta:
         db_table = 'contratos'
         managed = False
@@ -234,6 +247,8 @@ class Documento(models.Model):
     ruta = models.CharField(max_length=500)
     tamano = models.BigIntegerField()
 
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    numero_documento = models.CharField(max_length=50, null=True, blank=True)
     class Meta:
         db_table = 'documentos'
         managed = False
@@ -264,6 +279,8 @@ class FacturaAdministrador(models.Model):
     fecha_emision = models.DateField()
     importe_facturas = models.DecimalField(max_digits=14, decimal_places=2)
 
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    comision = models.ForeignKey('Comision', db_column='id_comision', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
     class Meta:
         db_table = 'facturas_administrador'
         managed = False
@@ -299,6 +316,7 @@ class InformeMensual(models.Model):
     fecha_generacion = models.DateField(default=datetime.date.today)
     ingresos_brutos = models.DecimalField(max_digits=14, decimal_places=2)
 
+    movimiento = models.ForeignKey('MovimientoFinanciero', db_column='id_movimiento', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
     class Meta:
         db_table = 'informes_mensuales'
         managed = False
@@ -333,16 +351,8 @@ class ItemInventario(models.Model):
     # Columna items_inventario.fecha_incorporacion (antes se guardaba como evento de auditoría).
     fecha_incorporacion = models.DateField(default=datetime.date.today)
 
-    @property
-    def fecha_adquisicion(self):
-        # El modelo físico no tiene columna para la adquisición: se conserva como evento de inventario.
-        from .registros import adquisicion_item
-        return adquisicion_item(self)
-
-    @property
-    def item_origen_id(self):
-        from .registros import origen_item
-        return origen_item(self)
+    fecha_adquisicion = models.DateField(null=True, blank=True)
+    item_origen = models.ForeignKey('self', db_column='id_item_origen', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
 
     class Meta:
         db_table = 'items_inventario'
@@ -378,6 +388,7 @@ class MovimientoFinanciero(models.Model):
     motivo_anulacion = models.CharField(max_length=250, null=True, blank=True)
     monto = models.DecimalField(max_digits=14, decimal_places=2)
 
+    usuario_anula = models.ForeignKey('Usuario', db_column='id_usuario_anula', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
     class Meta:
         db_table = 'movimientos_financieros'
         managed = False
@@ -394,6 +405,8 @@ class PagoArrendamiento(models.Model):
     fecha_pago = models.DateField()
     importe_pagado = models.DecimalField(max_digits=14, decimal_places=2)
 
+    saldo_aplicado = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    reembolso = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     class Meta:
         db_table = 'pago_arrendamiento'
         managed = False
@@ -404,12 +417,13 @@ class PagoArrendamiento(models.Model):
 
 class PagoComision(models.Model):
     id = models.AutoField(primary_key=True, db_column='id_pago_comision')
-    movimiento = models.OneToOneField('MovimientoFinanciero', db_column='id_movimiento', on_delete=models.PROTECT, related_name='+')
+    movimiento = models.OneToOneField('MovimientoFinanciero', db_column='id_movimiento', null=True, on_delete=models.PROTECT, related_name='+')
     factura = models.OneToOneField('FacturaAdministrador', db_column='id_factura', on_delete=models.PROTECT, related_name='+')
     comision = models.OneToOneField('Comision', db_column='id_comision', on_delete=models.PROTECT, related_name='+')
-    fecha_desembolso = models.DateField()
+    fecha_desembolso = models.DateField(null=True)
     importe_pago = models.DecimalField(max_digits=14, decimal_places=2)
 
+    saldo_aplicado = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     class Meta:
         db_table = 'pago_comision'
         managed = False
@@ -422,7 +436,6 @@ class PeriodoMensual(models.Model):
     id = models.AutoField(primary_key=True, db_column='id_periodo')
     anio = models.SmallIntegerField()
     mes = models.SmallIntegerField()
-    fecha_cierre = models.DateField(null=True, blank=True)
 
     class Meta:
         db_table = 'periodos_mensuales'
@@ -536,10 +549,11 @@ class ResumenMensual(models.Model):
 
 class SaldoFavor(models.Model):
     id = models.AutoField(primary_key=True, db_column='id_saldo')
-    pago_arrendamiento = models.OneToOneField('PagoArrendamiento', db_column='id_pago_arrendamiento', on_delete=models.PROTECT, related_name='+')
+    pago_arrendamiento = models.OneToOneField('PagoArrendamiento', db_column='id_pago_arrendamiento', null=True, on_delete=models.PROTECT, related_name='+')
     importe_favor = models.DecimalField(max_digits=14, decimal_places=2)
     importe_aplicado = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0'))
 
+    pago_comision = models.ForeignKey('PagoComision', db_column='id_pago_comision', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
     class Meta:
         db_table = 'saldos_favor'
         managed = False
@@ -579,6 +593,7 @@ class UsuarioExterno(models.Model):
     id = models.AutoField(primary_key=True, db_column='id_externo')
     persona = models.OneToOneField('Persona', db_column='id_persona', on_delete=models.PROTECT, related_name='+')
 
+    usuario_registro = models.ForeignKey('Usuario', db_column='id_usuario_registro', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
     class Meta:
         db_table = 'usuarios_externos'
         managed = False
@@ -594,6 +609,7 @@ class Visita(models.Model):
     fecha_visita = models.DateField()
     observaciones_visitas = models.TextField(null=True, blank=True)
 
+    es_cierre = models.BooleanField(default=False)
     class Meta:
         db_table = 'visitas'
         managed = False
@@ -601,3 +617,111 @@ class Visita(models.Model):
     def __str__(self):
         return f'Visita {self.pk}'
 
+
+
+class CierrePeriodo(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_cierre')
+    periodo = models.ForeignKey('PeriodoMensual', db_column='id_periodo', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    propietario = models.ForeignKey('Usuario', db_column='id_propietario', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    usuario_cierre = models.ForeignKey('Usuario', db_column='id_usuario_cierre', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    fecha_cierre = models.DateField()
+
+    class Meta:
+        db_table = 'cierres_periodo'
+        managed = False
+
+
+class PorcentajeComision(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_porcentaje')
+    porcentaje = models.DecimalField(max_digits=5, decimal_places=2)
+    descripcion_porcentaje = models.TextField(null=True)
+    fecha_vigencia_desde = models.DateField(default=datetime.date.today)
+    fecha_vigencia_hasta = models.DateField(null=True)
+
+    class Meta:
+        db_table = 'porcentajes_comision'
+        managed = False
+
+
+class AccesoUsuario(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_acceso')
+    otorga = models.ForeignKey('Usuario', db_column='id_usuario_otorga', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    recibe = models.ForeignKey('Usuario', db_column='id_usuario_recibe', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    fecha_otorgado = models.DateTimeField(default=timezone.now)
+    fecha_revocado = models.DateTimeField(null=True)
+
+    class Meta:
+        db_table = 'accesos_usuario'
+        managed = False
+
+
+class Reposicion(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_reposicion')
+    item = models.ForeignKey('ItemInventario', db_column='id_item', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    item_repone = models.ForeignKey('ItemInventario', db_column='id_item_repone', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    movimiento = models.ForeignKey('MovimientoFinanciero', db_column='id_movimiento', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    cantidad_repuesta = models.PositiveIntegerField()
+    fecha_reposicion = models.DateTimeField(default=timezone.now)
+    observaciones_reposicion = models.TextField(null=True)
+
+    class Meta:
+        db_table = 'reposiciones'
+        managed = False
+
+
+class Soporte(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_soporte')
+    usuario_solicita = models.ForeignKey('Usuario', db_column='id_usuario_solicita', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    usuario_atiende = models.ForeignKey('Usuario', db_column='id_usuario_atiende', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    categoria = models.ForeignKey('Categoria', db_column='id_categoria', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    estado = models.ForeignKey('Estado', db_column='id_estado', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    asunto_soporte = models.TextField(null=True)
+    descripcion_soporte = models.TextField(null=True)
+    respuesta_soporte = models.TextField(null=True)
+    fecha_solicitud = models.DateTimeField(default=timezone.now)
+    fecha_resolucion = models.DateTimeField(null=True)
+    catalogo_soporte = models.CharField(max_length=80,null=True)
+    opcion_solicitada = models.CharField(max_length=50,null=True)
+    correo_enviado = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = 'soporte'
+        managed = False
+
+
+class Devolucion(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_devolucion')
+    pago_arrendamiento = models.ForeignKey('PagoArrendamiento', db_column='id_pago_arrendamiento', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    pago_comision = models.ForeignKey('PagoComision', db_column='id_pago_comision', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    movimiento = models.ForeignKey('MovimientoFinanciero', db_column='id_movimiento', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    importe_devuelto = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    fecha_devolucion = models.DateField()
+    motivo_devolucion = models.TextField(null=True)
+
+    class Meta:
+        db_table = 'devoluciones'
+        managed = False
+
+
+class AvisoContrato(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_aviso_contrato')
+    contrato = models.ForeignKey('Contrato', db_column='id_contrato', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    etapa_aviso = models.CharField(max_length=50)
+    fecha_envio = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'avisos_contrato'
+        managed = False
+
+
+class AplicacionSaldo(models.Model):
+    id = models.AutoField(primary_key=True, db_column='id_aplicacion')
+    saldo = models.ForeignKey('SaldoFavor', db_column='id_saldo', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    pago_arrendamiento = models.ForeignKey('PagoArrendamiento', db_column='id_pago_arrendamiento', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    pago_comision = models.ForeignKey('PagoComision', db_column='id_pago_comision', on_delete=models.PROTECT, related_name='+', null=True, blank=True)
+    fecha_aplicacion = models.DateField()
+    importe_aplicado = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+
+    class Meta:
+        db_table = 'aplicaciones_saldo'
+        managed = False

@@ -6,7 +6,7 @@ from django.db.models import Q
 from django.utils.timezone import localdate
 
 from apps.nucleo.models import AdministradorExterno, Inquilino, Usuario
-from apps.nucleo.permisos import ADMIN_EXTERNO, externos_visibles, propiedades_visibles, propietario_activo
+from apps.nucleo.permisos import ROL_EXTERNO_RETIRADO, ROLES, externos_visibles, propiedades_visibles, propietario_activo
 from apps.nucleo.registros import cuentas_desactivadas
 from apps.nucleo.servicios import archivos, documentos as srv_documentos
 
@@ -88,7 +88,8 @@ class FormularioArrendamiento(FormularioContratoBase):
     modalidad_requerida = 'Tradicional'
     inquilino = forms.ModelChoiceField(label='Inquilino', queryset=Inquilino.objects.none())
     garantia = forms.DecimalField(label='Garantía', max_digits=14, decimal_places=2, min_value=0)
-    pago_mensual = forms.DecimalField(label='Canon mensual', max_digits=14, decimal_places=2, min_value=0.01)
+    pago_mensual = forms.DecimalField(label='Canon mensual', max_digits=14, decimal_places=2, min_value=0.01,
+                                    error_messages={'min_value': 'El canon mínimo es $ 0,01.'})
     dia_pago = forms.IntegerField(label='Día de pago del canon (1-31)', min_value=1, max_value=31)
     field_order = ['fecha_inicio', 'propiedad', 'inquilino', 'fecha_firma', 'fecha_fin', 'pago_mensual', 'garantia',
                    'dia_pago', 'dias_alerta', 'archivo']
@@ -116,8 +117,10 @@ class FormularioAdministracion(FormularioContratoBase):
             (texto_porcentaje(p), f'{texto_porcentaje(p)} %') for p in porcentajes_disponibles()]
         self.fields['porcentaje_comision'].help_text = '¿Necesitas otro porcentaje? Solicítalo al administrador del sistema desde Soporte.'
         if propietario_activo(self.usuario):
-            personas_con_cuenta = Usuario.objects.values('persona_id')
-            administradores_activos = Usuario.objects.filter(rol__nombre_roles=ADMIN_EXTERNO).exclude(
+            personas_con_cuenta = Usuario.objects.filter(rol__nombre_roles__in=ROLES).values('persona_id')
+            # Administradores externos que una versión anterior registró con cuenta (rol retirado, CR-07): siguen
+            # disponibles como contactos de contrato, aunque su cuenta ya no inicia sesión.
+            administradores_activos = Usuario.objects.filter(rol__nombre_roles=ROL_EXTERNO_RETIRADO).exclude(
                 pk__in=cuentas_desactivadas()).values('persona_id')
             locales = Q(usuario_externo__in=externos_visibles(self.usuario)) & ~Q(
                 usuario_externo__persona_id__in=personas_con_cuenta)

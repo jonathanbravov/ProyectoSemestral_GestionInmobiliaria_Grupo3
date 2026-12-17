@@ -20,7 +20,7 @@ class TestRevisionContrato(BaseSWGI):
                  'fecha_fin': hoy + timedelta(days=90), 'inquilino': self.inquilino.pk,
                  'garantia': 100, 'pago_mensual': 350, 'dia_pago': 5}
         r = self.client.post(url, dict(datos, archivo=pdf()))
-        self.assertContains(r, 'Revisa y confirma el resumen')
+        self.assertContains(r, 'Revisa y confirma el resumen', count=1)       # INC-12: el aviso sale una sola vez
         self.assertFalse(Documento.objects.exists())
         r = self.client.post(url, dict(datos, confirmar_resumen='true', archivo=pdf()))
         contrato = Contrato.objects.get()
@@ -45,8 +45,9 @@ class TestRevisionContrato(BaseSWGI):
         self.entrar(self.admin)
         url = reverse('usuario_editar', args=[self.admin.pk])
         self.assertContains(self.client.get(url), 'No puedes cambiar tu propio rol.')
-        self.assertRedirects(self.client.post(url, {'nombre': self.admin.nombre_usuario, 'email': self.admin.email_usuario,
-                             'rol': self.cont.rol_id}), reverse('usuarios_lista'))
+        # El formulario exige nombre, apellido y nombre de usuario; el rol enviado se ignora para la propia cuenta.
+        self.assertRedirects(self.client.post(url, {'nombre': 'Admin', 'apellido': 'Sistema', 'usuario': self.admin.nombre_usuario,
+                             'email': self.admin.email_usuario, 'rol': self.cont.rol_id}), reverse('usuarios_lista'))
         self.admin.refresh_from_db()
         self.assertEqual(self.admin.rol.nombre_roles, 'Administrador del sistema')
         self.admin.rol = self.cont.rol

@@ -1,6 +1,7 @@
 import re
 
 from django import forms
+from django.db.models import Q
 from django.utils.timezone import localdate
 
 from apps.nucleo.models import Categoria, ContratoArrendamiento, PagoArrendamiento
@@ -55,7 +56,8 @@ class _ConArchivo:
 class FormularioPagoCanon(_ConArchivo, forms.Form):
     contrato = forms.ModelChoiceField(label='Contrato de arrendamiento', queryset=ContratoArrendamiento.objects.none())
     fecha_pago = FechaEfectiva(label='Fecha de pago', widget=FECHA, initial=localdate)
-    importe_pagado = forms.DecimalField(label='Importe recibido', max_digits=14, decimal_places=2, min_value=0.01)
+    importe_pagado = forms.DecimalField(label='Importe recibido', max_digits=14, decimal_places=2, min_value=0.01,
+                                      error_messages={'min_value': 'El importe mínimo es $ 0,01.'})
     tratamiento = forms.ChoiceField(label='¿Qué hacer con el excedente?', required=False, choices=[
         ('', 'Selecciona una opción'), ('SALDO', 'Guardar como saldo a favor'), ('DEVOLUCION', 'Devolver al arrendatario'),
     ])
@@ -84,7 +86,8 @@ class FormularioMovimiento(_ConArchivo, forms.Form):
     propiedad = forms.ModelChoiceField(label='Propiedad', queryset=None)
     categoria = forms.ModelChoiceField(label='Categoría', queryset=Categoria.objects.none())
     fecha_efectiva = FechaEfectiva(label='Fecha', widget=FECHA, initial=localdate)
-    monto = forms.DecimalField(label='Importe', max_digits=14, decimal_places=2, min_value=0.01)
+    monto = forms.DecimalField(label='Importe', max_digits=14, decimal_places=2, min_value=0.01,
+                               error_messages={'min_value': 'El importe mínimo es $ 0,01.'})
     descripcion = forms.CharField(label='Descripción', max_length=250, required=False)
     tipo_documento = forms.ChoiceField(label='Tipo de documento', required=False, initial='FACTURA',
                                        choices=[(k, v) for k, v in ia.TIPOS_DOCUMENTO.items()])
@@ -143,8 +146,8 @@ class FormularioDevolucion(_ConArchivo, forms.Form):
         self.fields['pago'].queryset = (PagoArrendamiento.objects
                                         .select_related('movimiento', 'contrato_arrendamiento__inquilino__usuario_externo__persona')
                                         .filter(movimiento__propiedad__in=_propiedades(usuario, propiedad),
-                                                movimiento__estado__nombre_estado='Activo',
-                                                movimiento__descripcion_movimiento__contains='[reembolso_pendiente=').order_by('-fecha_pago'))
+                                                movimiento__estado__nombre_estado='Activo')
+                                        .filter(Q(reembolso__gt=0) | Q(movimiento__descripcion_movimiento__contains='[reembolso_pendiente=')).order_by('-fecha_pago'))
         disponibles = [p.pk for p in self.fields['pago'].queryset if servicios.pendiente_devolucion(p) > 0]
         self.fields['pago'].queryset = self.fields['pago'].queryset.filter(pk__in=disponibles)
         self.fields['pago'].label_from_instance = lambda p: (

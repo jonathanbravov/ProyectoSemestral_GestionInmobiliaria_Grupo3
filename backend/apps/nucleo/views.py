@@ -14,14 +14,15 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import autenticacion
 from .auditoria import auditar
-from .registros import (contadores_de_propietario, cuentas_desactivadas, registrar_administrador_externo,
+from .registros import (contadores_de_propietario, cuentas_desactivadas,
                        registrar_autorizacion, registrar_estado_cuenta)
 from .forms import (USUARIO_OCUPADO, FormularioAcceso, FormularioPerfil, FormularioRegistro, FormularioUsuario, FormularioVinculo,
                     limpiar_correo, limpiar_usuario)
 from .models import Contrato, Documento, Persona, PeriodoMensual, Rol, Usuario
-from .permisos import ADMIN, ADMIN_EXTERNO, CONTADOR, PROPIETARIO, nombre_rol, permiso_requerido, propiedades_visibles, propietarios_autorizados, tiene_permiso
+from .permisos import ADMIN, CONTADOR, ROLES, PROPIETARIO, nombre_rol, permiso_requerido, propietario_activo, propiedades_visibles, propietarios_autorizados, tiene_permiso
 from .servicios import documentos as srv_documentos
 from .servicios import correo, fechas, rentabilidad
+from .servicios.periodos import fecha_de_cierre
 
 
 @require_http_methods(['GET', 'POST'])
@@ -149,10 +150,11 @@ def inicio(request):
         grafico = {'etiquetas': [str(f['propiedad']) for f in con_datos],
                    'ingresos': [float(f['ingresos']) for f in con_datos],
                    'egresos': [float(f['egresos']) for f in con_datos]}
+        cierre = fecha_de_cierre(periodo, propietario_activo(request.user))
         ctx.update({
             'anio': anio, 'mes': mes, 'periodo_texto': fechas.nombre_periodo(anio, mes), 'tot': tot, 'grafico': grafico,
-            'altura_grafico': 70 + 64 * len(con_datos), 'cerrado': bool(periodo and periodo.fecha_cierre),
-            'fecha_cierre': periodo.fecha_cierre if periodo else None,
+            'altura_grafico': 70 + 64 * len(con_datos), 'cerrado': bool(cierre),
+            'fecha_cierre': cierre,
             'periodos': _opciones_periodo(anio, mes, hoy), 'periodo_valor': f'{anio}-{mes:02d}',
             'propiedades': props.order_by('nombre_propiedad'), 'propiedad_valor': seleccion.pk if seleccion else None,
             'filtrado': bool(seleccion) or (anio, mes) != (hoy.year, hoy.month)})
@@ -160,7 +162,7 @@ def inicio(request):
 
 
 def _panel_admin(request):
-    usuarios = list(Usuario.objects.select_related('rol', 'persona'))
+    usuarios = list(Usuario.objects.filter(rol__nombre_roles__in=ROLES).select_related('rol', 'persona'))
     inactivos = cuentas_desactivadas()
     por_rol = {}
     for u in usuarios:
@@ -186,7 +188,7 @@ def _panel_admin(request):
 
 @permiso_requerido('usuarios.gestionar')
 def usuarios_lista(request):
-    usuarios = list(Usuario.objects.select_related('rol', 'persona').order_by('nombre_usuario'))
+    usuarios = list(Usuario.objects.filter(rol__nombre_roles__in=ROLES).select_related('rol', 'persona').order_by('nombre_usuario'))
     inactivos = cuentas_desactivadas()
     for u in usuarios:
         u.cuenta_activa = u.pk not in inactivos
@@ -199,7 +201,7 @@ def usuarios_lista(request):
                 and (not texto or texto in u.nombre_usuario.lower() or texto in (u.email_usuario or '').lower())]
     return render(request, 'nucleo/usuarios_lista.html', {
         'usuarios': visibles, 'total': len(usuarios), 'n_inactivos': sum(1 for u in usuarios if not u.cuenta_activa),
-        'roles': Rol.objects.order_by('id'), 'f_estado': estado, 'f_rol': rol, 'f_q': request.GET.get('q', '')})
+        'roles': Rol.objects.filter(nombre_roles__in=ROLES).order_by('id'), 'f_estado': estado, 'f_rol': rol, 'f_q': request.GET.get('q', '')})
 
 
 @permiso_requerido('usuarios.gestionar')
@@ -270,8 +272,6 @@ def usuario_form(request, pk=None):
                     usuario.set_password(d['password'])
                 usuario.save()
                 auditar(request.user, f'Usuario modificado: {usuario.email_usuario} ({d["rol"]})', 'MODIFICAR')
-            if usuario.rol.nombre_roles == ADMIN_EXTERNO:
-                registrar_administrador_externo(usuario.persona_id)
         messages.success(request, 'Usuario guardado.')
         return redirect('usuarios_lista')
     return render(request, 'nucleo/formulario.html', {

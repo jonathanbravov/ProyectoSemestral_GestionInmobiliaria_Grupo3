@@ -1,9 +1,12 @@
+from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
 from django.test import Client
 from django.urls import reverse
+from django.utils.timezone import localdate
 
+from apps.inventario import servicios as inventario
 from apps.contratos.forms import FormularioAdministracion, FormularioArrendamiento
 from apps.nucleo.models import Estado, MovimientoFinanciero
 from apps.nucleo.servicios.ia import CAMPOS_VACIOS
@@ -96,4 +99,42 @@ class TestPropiedadInactiva(BaseSWGI):
         self.assertEqual(self.client.post(registrar, datos).status_code, 302)
         self.assertEqual(list(MovimientoFinanciero.objects.filter(propiedad=p).values_list('tipo_movimiento', flat=True)),
                          ['EGRESO', 'EGRESO'])
+
+    def test_inventario_no_cambia_de_estado_ni_da_de_baja_con_la_propiedad_inactiva(self):
+        """INC-13 / CR-13: RN-05 excluye cambios de estado y bajas mientras la propiedad está inactiva."""
+        hoy = localdate()
+        item = inventario.registrar_item(self.prop, self.depto, {
+            'descripcion': 'Silla de prueba', 'categoria': self.cat('INVENTARIO', 'Mobiliario'), 'cantidad': 3,
+            'valor_unitario': Decimal('10'), 'estado': inventario.estado('Bueno'),
+            'fecha_incorporacion': hoy, 'fecha_adquisicion': hoy - timedelta(days=2)})
+        p = self.depto
+        p.estado = Estado.objects.get(entidad_estados='PROPIEDAD', nombre_estado='Inactiva')
+        p.save(update_fields=['estado'])
+        ficha = reverse('propiedades:ficha', args=[p.pk])
+        url = reverse('inventario:estado', args=[item.pk])
+        self.entrar(self.prop)
+        # La pantalla no ofrece los botones de estado ni de baja.
+        self.assertNotContains(self.client.get(reverse('inventario:propiedad', args=[p.pk])), url)
+        # Tampoco en la ficha del ítem.
+        ficha_item = reverse('inventario:item', args=[item.pk])
+        self.assertNotContains(self.client.get(ficha_item), url)
+        # Ni por GET ni por POST directo: se redirige a la ficha y no se guarda nada.
+        self.assertRedirects(self.client.get(url), ficha, fetch_redirect_response=False)
+        regular = inventario.estado('Regular')
+        baja = inventario.estado(inventario.BAJA)
+        self.assertRedirects(self.client.post(url, {'estado': regular.pk, 'observaciones': ''}), ficha, fetch_redirect_response=False)
+        self.assertRedirects(self.client.post(url, {'estado': baja.pk, 'cantidad_baja': 1, 'observaciones': ''}),
+                             ficha, fetch_redirect_response=False)
+        item.refresh_from_db()
+        self.assertEqual((item.estado.nombre_estado, item.cantidad), ('Bueno', 3))
+        # La capa de servicio también lo rechaza.
+        with self.assertRaises(inventario.ReglaInventario):
+            inventario.cambiar_estado(self.prop, item, regular)
+        # Al activar la propiedad, el cambio vuelve a estar permitido.
+        p.estado = Estado.objects.get(entidad_estados='PROPIEDAD', nombre_estado='Activa')
+        p.save(update_fields=['estado'])
+        self.assertContains(self.client.get(ficha_item), url)
+        inventario.cambiar_estado(self.prop, item, regular)
+        item.refresh_from_db()
+        self.assertEqual(item.estado.nombre_estado, 'Regular')
 

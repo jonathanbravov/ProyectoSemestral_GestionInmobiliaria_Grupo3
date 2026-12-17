@@ -70,9 +70,37 @@
     if (name === 'fecha_fin' && value && valor(form, 'fecha_inicio') && value <= valor(form, 'fecha_inicio')) return 'El vencimiento debe ser posterior al inicio.';
     return '';
   }
+  // Mensajes propios en español para las reglas nativas (campo obligatorio, mínimo, máximo...): el navegador los
+  // muestra en su idioma (por ejemplo «Please fill out this field.» en un Chrome en inglés). RNF-12 / INC-12.
+  const fechaLocal = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : iso;
+  function mensajeNativo(el) {
+    const v = el.validity;
+    const fecha = ['date', 'month', 'datetime-local'].includes(el.type);
+    if (v.valueMissing) {
+      if (el.type === 'checkbox') return 'Marca esta casilla para continuar.';
+      if (el.type === 'radio') return 'Elige una de las opciones.';
+      if (el.type === 'file') return 'Elige un archivo.';
+      if (el.tagName === 'SELECT') return 'Elige una opción de la lista.';
+      return 'Completa este campo.';
+    }
+    if (v.typeMismatch) return el.type === 'email' ? 'Escribe un correo válido, por ejemplo nombre@gmail.com.' :
+      el.type === 'url' ? 'Escribe una dirección web válida.' : 'El formato no es válido.';
+    if (v.patternMismatch) return el.title || 'El formato no es válido.';
+    if (v.tooShort) return `Usa al menos ${el.minLength} caracteres.`;
+    if (v.tooLong) return `Usa como máximo ${el.maxLength} caracteres.`;
+    // Números con coma decimal, como en el resto del sistema (0,01 y no 0.01).
+    const numero = valor => fecha ? fechaLocal(valor) : String(valor).replace('.', ',');
+    if (v.rangeUnderflow) return `El valor mínimo permitido es ${numero(el.min)}.`;
+    if (v.rangeOverflow) return `El valor máximo permitido es ${numero(el.max)}.`;
+    if (v.stepMismatch) return 'Escribe un valor con el formato permitido (por ejemplo, con dos decimales como máximo).';
+    if (v.badInput) return 'El valor escrito no es válido.';
+    return 'El valor no es válido.';
+  }
   function validar(el) {
     if (!el.willValidate) return true;
-    const mensaje = regla(el);
+    el.setCustomValidity('');
+    let mensaje = regla(el);
+    if (!mensaje && !el.validity.valid) mensaje = mensajeNativo(el);
     el.setCustomValidity(mensaje);
     const invalido = !el.validity.valid;
     el.classList.toggle('is-invalid', invalido);

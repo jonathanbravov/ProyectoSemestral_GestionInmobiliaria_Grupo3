@@ -1,11 +1,13 @@
-"""Relaciones de aplicación registradas en las tablas originales de auditoría."""
+"""Persistencia de relaciones del modelo Respaldo y lectura de eventos heredados."""
 import json
 from datetime import date
 
 from django.db import transaction
+from django.utils import timezone
 
 from .auditoria import auditar
-from .models import AccionAuditoria, AdministradorExterno, Usuario, UsuarioExterno
+from .models import (AccesoUsuario, AccionAuditoria, AdministradorExterno, AvisoContrato, Contrato,
+                     Estado, ItemInventario, PorcentajeComision, Reposicion, Soporte, Usuario, UsuarioExterno)
 
 AUTORIZAR = 'ACCESO_CONTABLE_AUTORIZAR'
 REVOCAR = 'ACCESO_CONTABLE_REVOCAR'
@@ -42,17 +44,13 @@ def _guardar(actor, accion, clase, pk, datos):
 
 
 def _estados_contables(*, propietario=None, contador=None):
-    eventos = _eventos((AUTORIZAR, REVOCAR), 'contador', contador)
+    qs = AccesoUsuario.objects.order_by('fecha_otorgado', 'pk')
     if propietario is not None:
-        eventos = eventos.filter(auditoria__usuario_id=propietario)
-    estados = {}
-    for dueño, texto, accion in eventos.values_list(
-        'auditoria__usuario_id', 'auditoria__descripcion_auditoria', 'accion',
-    ):
-        sujeto, _ = _leer(texto, 'contador')
-        if sujeto is not None:
-            estados[dueño, sujeto] = accion == AUTORIZAR
-    return estados
+        qs = qs.filter(otorga_id=propietario)
+    if contador is not None:
+        qs = qs.filter(recibe_id=contador)
+    return {(dueno, usuario): fin is None for dueno, usuario, fin in
+            qs.values_list('otorga_id', 'recibe_id', 'fecha_revocado')}
 
 
 def propietarios_de_contador(contador_id):
@@ -65,11 +63,16 @@ def contadores_de_propietario(propietario_id):
 
 @transaction.atomic
 def registrar_autorizacion(propietario, contador, habilitar):
-    # Serializa altas y revocaciones del mismo propietario sin una tabla adicional.
+    # Serializa altas y revocaciones del mismo propietario.
     propietario = Usuario.objects.select_for_update(no_key=True).get(pk=propietario.pk)
     previo = _estados_contables(propietario=propietario.pk, contador=contador)
     if previo.get((propietario.pk, contador), False) == habilitar:
         return False
+    if habilitar:
+        AccesoUsuario.objects.create(otorga=propietario, recibe_id=contador)
+    else:
+        AccesoUsuario.objects.filter(otorga=propietario, recibe_id=contador, fecha_revocado__isnull=True).update(
+            fecha_revocado=timezone.now())
     _guardar(propietario, AUTORIZAR if habilitar else REVOCAR, 'contador', contador, {})
     return True
 
@@ -80,24 +83,18 @@ def importar_autorizacion(propietario, contador):
 
 
 def titular_externo(externo_id):
-    evento = _eventos((EXTERNO,), 'externo', externo_id).values_list(
-        'auditoria__descripcion_auditoria', flat=True,
-    ).last()
-    return _leer(evento, 'externo')[1].get('propietario') if evento else None
+    return UsuarioExterno.objects.filter(pk=externo_id).values_list('usuario_registro_id', flat=True).first()
 
 
 def clasificar_externos(propietario):
-    titulares = {}
-    for texto in _eventos((EXTERNO,), 'externo').values_list('auditoria__descripcion_auditoria', flat=True):
-        pk, datos = _leer(texto, 'externo')
-        if pk is not None and isinstance(datos.get('propietario'), int):
-            titulares[pk] = datos['propietario']
-    propios = [pk for pk, dueño in titulares.items() if dueño == propietario]
-    ajenos = [pk for pk, dueño in titulares.items() if dueño != propietario]
+    titulares = UsuarioExterno.objects.exclude(usuario_registro__isnull=True)
+    propios = list(titulares.filter(usuario_registro_id=propietario).values_list('pk', flat=True))
+    ajenos = list(titulares.exclude(usuario_registro_id=propietario).values_list('pk', flat=True))
     return propios, ajenos
 
 
 def registrar_titular_externo(actor, externo_id, propietario):
+    UsuarioExterno.objects.filter(pk=externo_id).update(usuario_registro_id=propietario)
     return _guardar(actor, EXTERNO, 'externo', externo_id, {'propietario': propietario})
 
 
@@ -108,8 +105,7 @@ def registrar_administrador_externo(persona_id):
 
 
 def registrar_metadatos_item(actor, item_id, origen=None, adquisicion=None):
-    """Datos del ítem que el modelo físico no tiene como columna: el lote original de una baja parcial y la
-    fecha de adquisición. La fecha de incorporación ya se guarda en items_inventario.fecha_incorporacion."""
+    ItemInventario.objects.filter(pk=item_id).update(item_origen_id=origen, fecha_adquisicion=adquisicion)
     return _guardar(actor, INVENTARIO, 'item', item_id, {
         'origen': origen, 'adquisicion': adquisicion.isoformat() if adquisicion else None,
     })
@@ -123,30 +119,15 @@ def _datos_item(item_id):
 
 
 def adquisicion_item(item):
-    valor = _datos_item(item.pk).get('adquisicion')
-    try:
-        return date.fromisoformat(valor) if valor else None
-    except (ValueError, TypeError):
-        return None
+    return item.fecha_adquisicion
 
 
 def adquisiciones_items():
-    """Fecha de adquisición de todos los ítems en una sola consulta (evita una consulta por fila en los listados)."""
-    fechas = {}
-    for texto in _eventos((INVENTARIO,), 'item').values_list('auditoria__descripcion_auditoria', flat=True):
-        pk, datos = _leer(texto, 'item')
-        if pk is None:
-            continue
-        try:
-            fechas[pk] = date.fromisoformat(datos['adquisicion']) if datos.get('adquisicion') else fechas.get(pk)
-        except (ValueError, TypeError):
-            continue
-    return fechas
+    return dict(ItemInventario.objects.exclude(fecha_adquisicion__isnull=True).values_list('pk', 'fecha_adquisicion'))
 
 
 def origen_item(item):
-    origen = _datos_item(item.pk).get('origen')
-    return origen if isinstance(origen, int) else None
+    return item.item_origen_id
 
 
 def incorporaciones_registradas():
@@ -180,67 +161,53 @@ def catastro_propiedades():
 
 
 # --- Porcentajes de comisión habilitados por el administrador del sistema ----------------------------
-# El modelo físico no tiene un catálogo de porcentajes: los 20, 25 y 30 % de RN-01 son la base y los que agrega
-# el administrador del sistema se registran como eventos, igual que las demás relaciones de aplicación.
 PORCENTAJE_ALTA = 'CATALOGO_COMISION_ALTA'
 PORCENTAJE_BAJA = 'CATALOGO_COMISION_BAJA'
 
 
 def porcentajes_habilitados():
-    from decimal import Decimal, InvalidOperation
-    from .servicios.calculos import PORCENTAJES_COMISION
-    estados = dict.fromkeys(PORCENTAJES_COMISION, True)
-    for texto, accion in _eventos((PORCENTAJE_ALTA, PORCENTAJE_BAJA), 'comision').values_list(
-            'auditoria__descripcion_auditoria', 'accion'):
-        _, datos = _leer(texto, 'comision')
-        try:
-            valor = Decimal(str(datos.get('porcentaje')))
-        except (InvalidOperation, TypeError, ValueError):
-            continue
-        estados[valor] = accion == PORCENTAJE_ALTA
-    return sorted(v for v, activo in estados.items() if activo)
+    return list(PorcentajeComision.objects.filter(fecha_vigencia_hasta__isnull=True)
+                .order_by('porcentaje').values_list('porcentaje', flat=True))
 
 
 def registrar_porcentaje(actor, porcentaje, habilitar=True):
+    if habilitar:
+        PorcentajeComision.objects.get_or_create(porcentaje=porcentaje, fecha_vigencia_hasta=None)
+    else:
+        PorcentajeComision.objects.filter(porcentaje=porcentaje, fecha_vigencia_hasta__isnull=True).update(
+            fecha_vigencia_hasta=timezone.localdate())
     centesimas = int(porcentaje * 100)
     return _guardar(actor, PORCENTAJE_ALTA if habilitar else PORCENTAJE_BAJA, 'comision', centesimas,
                     {'porcentaje': str(porcentaje)})
 
 
 # --- Activación y desactivación de cuentas (administrador del sistema) ---------------------------------
-# La tabla usuarios no tiene una columna de estado: la decisión del administrador se registra como evento de
-# auditoría y rige el último evento de cada cuenta. Una cuenta sin eventos está activa.
 CUENTA_ACTIVAR = 'CUENTA_ACTIVAR'
 CUENTA_DESACTIVAR = 'CUENTA_DESACTIVAR'
 
 
 def registrar_estado_cuenta(actor, usuario_id, activa, motivo=''):
+    estado = Estado.objects.get_or_create(entidad_estados='USUARIO', nombre_estado='Activa' if activa else 'Inactiva')[0]
+    Usuario.objects.filter(pk=usuario_id).update(estado=estado, motivo_desactivacion=None if activa else (motivo or '')[:200])
     return _guardar(actor, CUENTA_ACTIVAR if activa else CUENTA_DESACTIVAR, 'cuenta', usuario_id,
                     {'motivo': (motivo or '')[:200]})
 
 
 def cuenta_desactivada(usuario_id):
-    if usuario_id is None:
-        return False
-    ultimo = _eventos((CUENTA_ACTIVAR, CUENTA_DESACTIVAR), 'cuenta', usuario_id).values_list('accion', flat=True).last()
-    return ultimo == CUENTA_DESACTIVAR
+    return Usuario.objects.filter(pk=usuario_id, estado__entidad_estados='USUARIO', estado__nombre_estado='Inactiva').exists()
 
 
 def cuentas_desactivadas():
-    """Conjunto de ids de usuario cuya última decisión fue desactivar la cuenta."""
-    estados = {}
-    for texto, accion in _eventos((CUENTA_ACTIVAR, CUENTA_DESACTIVAR), 'cuenta').values_list(
-            'auditoria__descripcion_auditoria', 'accion'):
-        pk, _ = _leer(texto, 'cuenta')
-        if pk is not None:
-            estados[pk] = accion == CUENTA_DESACTIVAR
-    return {pk for pk, desactivada in estados.items() if desactivada}
+    return set(Usuario.objects.filter(estado__entidad_estados='USUARIO', estado__nombre_estado='Inactiva')
+               .values_list('pk', flat=True))
 
 
 # --- Avisos por correo ya enviados (para no repetirlos) --------------------------------------------------
 
 def aviso_enviado(accion, clase, pk, referencia=None):
     """True si ya se registró ese aviso; `referencia` distingue, por ejemplo, el vencimiento de un contrato renovado."""
+    if clase == 'contrato':
+        return AvisoContrato.objects.filter(contrato_id=pk, etapa_aviso=accion).exists()
     for texto in _eventos((accion,), clase, pk).values_list('auditoria__descripcion_auditoria', flat=True):
         if referencia is None or _leer(texto, clase)[1].get('referencia') == referencia:
             return True
@@ -248,79 +215,55 @@ def aviso_enviado(accion, clase, pk, referencia=None):
 
 
 def registrar_aviso(actor, accion, clase, pk, referencia=None):
+    if clase == 'contrato':
+        AvisoContrato.objects.get_or_create(contrato_id=pk, etapa_aviso=accion)
     return _guardar(actor, accion, clase, pk, {'referencia': referencia})
 
 
 # --- Solicitudes de soporte (resumen para el administrador del sistema) --------------------------------
-# Cada solicitud se registra como evento en las tablas de auditoría; descartarla agrega otro evento que apunta
-# al id de auditoría de la solicitud. Una solicitud está atendida cuando la opción ya existe en el catálogo.
 SOPORTE_SOLICITUD = 'SOPORTE_SOLICITUD'
 SOPORTE_DESCARTAR = 'SOPORTE_DESCARTAR'
 
 
 def registrar_solicitud_soporte(actor, catalogo, opcion, enviado):
-    return _guardar(actor, SOPORTE_SOLICITUD, 'soporte', actor.pk,
-                    {'catalogo': catalogo, 'opcion': opcion[:50], 'enviado': bool(enviado)})
+    _guardar(actor, SOPORTE_SOLICITUD, 'soporte', actor.pk, {'catalogo': catalogo, 'opcion': opcion[:50], 'enviado': bool(enviado)})
+    return Soporte.objects.create(usuario_solicita=actor, catalogo_soporte=catalogo,
+                                  opcion_solicitada=opcion[:50], correo_enviado=enviado)
 
 
 def solicitudes_soporte_registradas():
-    """[(id_auditoria, fecha, usuario, {'catalogo', 'opcion', 'enviado'})] de la más reciente a la más antigua."""
-    filas = []
-    eventos = (_eventos((SOPORTE_SOLICITUD,), 'soporte').select_related('auditoria__usuario__rol', 'auditoria__usuario__persona')
-               .order_by('-auditoria_id'))
-    for ev in eventos:
-        _, datos = _leer(ev.auditoria.descripcion_auditoria, 'soporte')
-        if datos.get('catalogo') and datos.get('opcion'):
-            filas.append((ev.auditoria_id, ev.auditoria.fecha_cambio, ev.auditoria.usuario, datos))
-    return filas
+    return [(s.pk, s.fecha_solicitud, s.usuario_solicita, {'catalogo': s.catalogo_soporte,
+             'opcion': s.opcion_solicitada, 'enviado': s.correo_enviado})
+            for s in Soporte.objects.select_related('usuario_solicita__rol', 'usuario_solicita__persona').order_by('-pk')]
 
 
 def registrar_descarte_solicitud(actor, solicitud_id, motivo=''):
-    return _guardar(actor, SOPORTE_DESCARTAR, 'soporte_cierre', solicitud_id, {'motivo': (motivo or '')[:200]})
+    _guardar(actor, SOPORTE_DESCARTAR, 'soporte_cierre', solicitud_id, {'motivo': (motivo or '')[:200]})
+    Soporte.objects.filter(pk=solicitud_id).update(usuario_atiende=actor, fecha_resolucion=timezone.now(),
+                                                  respuesta_soporte=(motivo or '')[:200])
 
 
 def solicitudes_descartadas():
-    """{id_auditoria de la solicitud: motivo}"""
-    cerradas = {}
-    for texto in _eventos((SOPORTE_DESCARTAR,), 'soporte_cierre').values_list('auditoria__descripcion_auditoria', flat=True):
-        pk, datos = _leer(texto, 'soporte_cierre')
-        if pk is not None:
-            cerradas[pk] = datos.get('motivo') or ''
-    return cerradas
+    return dict(Soporte.objects.filter(fecha_resolucion__isnull=False).values_list('pk', 'respuesta_soporte'))
 
 
 # --- Reposiciones de inventario ---------------------------------------------------------------------------
-# items_inventario.id_item_remplazo enlaza la baja con el ítem que la repone. Cuando la reposición se suma a un ítem
-# que ya existía (mismo nombre, categoría, precio y estado) ese ítem tiene más unidades que las repuestas; aquí se
-# guarda cuántas unidades se repusieron para mostrarlo sin confusión.
 REPOSICION = 'INVENTARIO_REPOSICION'
 
 
 def registrar_reposicion(actor, item_baja_id, cantidad, item_nuevo_id=None, *, borrador=None):
-    """Cada reposición queda registrada con sus unidades (y el ítem que las recibió): una baja se puede reponer en varias veces."""
-    datos = {'cantidad': int(cantidad)}
-    if item_nuevo_id:
-        datos['item'] = int(item_nuevo_id)
-    if borrador:
-        datos['borrador'] = borrador
-    return _guardar(actor, REPOSICION, 'reposicion', item_baja_id, datos)
+    return Reposicion.objects.create(item_id=item_baja_id, item_repone_id=item_nuevo_id, cantidad_repuesta=cantidad,
+                                     observaciones_reposicion=borrador)
 
 
 def reposicion_confirmada(item_baja_id, borrador):
-    if not borrador:
-        return False
-    eventos = _eventos((REPOSICION,), 'reposicion', item_baja_id)
-    return any(_leer(texto, 'reposicion')[1].get('borrador') == borrador
-               for texto in eventos.values_list('auditoria__descripcion_auditoria', flat=True))
+    return bool(borrador and Reposicion.objects.filter(item_id=item_baja_id, observaciones_reposicion=borrador).exists())
 
 
 def reposiciones():
-    """{id del ítem dado de baja: [(id del ítem que repuso o None, unidades), ...]} en el orden en que se hicieron."""
     lista = {}
-    for texto in _eventos((REPOSICION,), 'reposicion').values_list('auditoria__descripcion_auditoria', flat=True):
-        pk, datos = _leer(texto, 'reposicion')
-        if pk is not None and isinstance(datos.get('cantidad'), int):
-            lista.setdefault(pk, []).append((datos.get('item') if isinstance(datos.get('item'), int) else None, datos['cantidad']))
+    for pk, item, cantidad in Reposicion.objects.order_by('pk').values_list('item_id', 'item_repone_id', 'cantidad_repuesta'):
+        lista.setdefault(pk, []).append((item, cantidad))
     return lista
 
 

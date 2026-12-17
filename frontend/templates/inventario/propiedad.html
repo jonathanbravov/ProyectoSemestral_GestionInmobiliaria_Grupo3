@@ -7,7 +7,7 @@
   <div class="btn-group">{% if perm.inventario_editar and p.estado.nombre_estado == "Activa" %}<a class="btn btn-primary" href="{% url 'inventario:nuevo_item' p.pk %}{{ origen_q }}">{% icono 'agregar' %}Nuevo ítem</a>{% endif %}
   {% if es_temporal %}<a class="btn btn-outline-primary" target="_blank" href="{% url 'inventario:acta' p.pk %}">{% icono 'documento' %}Acta de entrega valorizada (PDF)</a>{% endif %}</div></div>
 {% if p.estado.nombre_estado != 'Activa' %}
-<div class="alert alert-warning">Activa la propiedad desde <a href="{% url 'propiedades:ficha' p.pk %}">su ficha</a> para agregar o reponer ítems.</div>
+<div class="alert alert-warning">Activa la propiedad desde <a href="{% url 'propiedades:ficha' p.pk %}">su ficha</a> para agregar, reponer o cambiar el estado de ítems.</div>
 {% endif %}
 <div class="row g-3 mb-3">
   <div class="col-md-4"><div class="swgi-indicador swgi-resumen-kpi swgi-dato-positivo"><span class="swgi-medalla">{% icono 'dinero' %}</span><div><div class="etiqueta">Valor total del equipamiento activo</div><div class="valor fs-4 swgi-dinero">{{ valor_total|dinero }}</div><div class="small text-secondary">excluye ítems dados de baja</div></div></div></div>
@@ -18,7 +18,7 @@
 {% for i in activos %}<tr class="{% if i.danado %}table-danger-suave{% endif %}"><td><a href="{% url 'inventario:item' i.pk %}{{ origen_q }}">{{ i.descripcion_item }}</a>{% if i.observaciones_item %}<div class="small text-secondary">{{ i.observaciones_item }}</div>{% endif %}</td><td>{{ i.categoria }}</td>
   <td class="text-end">{{ i.cantidad }}</td><td class="text-end">{{ i.valor_unitario|dinero }}</td><td class="text-end">{{ i.total|dinero }}</td>
   <td><span class="badge text-bg-{{ i.estado.nombre_estado|clase_estado }}">{{ i.estado }}</span></td><td>{{ i.adquisicion|date:'d/m/Y'|default:'—' }}</td><td>{{ i.fecha_incorporacion|date:'d/m/Y' }}</td>
-  <td class="text-end">{% if perm.inventario_editar %}<span class="swgi-acciones swgi-acciones-columna"><a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:estado' i.pk %}{{ origen_q }}">{% icono 'estado' %}Estado</a>
+  <td class="text-end">{% if perm.inventario_editar and p.estado.nombre_estado == "Activa" %}<span class="swgi-acciones swgi-acciones-columna"><a class="btn btn-sm btn-outline-primary" href="{% url 'inventario:estado' i.pk %}{{ origen_q }}">{% icono 'estado' %}Estado</a>
     {% if i.danado %}<a class="btn btn-sm btn-outline-danger" href="{% url 'inventario:estado' i.pk %}?baja=1{{ origen_a }}" title="Retirar el ítem dañado del inventario activo">{% icono 'baja' %}Dar de baja</a>{% endif %}</span>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="9"><div class="swgi-vacio">{% icono 'inventario' %}<div>No hay ítems activos.</div></div></td></tr>{% endfor %}</tbody></table>
 {% if baja %}<h2 class="h5 mt-4">Ítems dados de baja (historial)</h2>

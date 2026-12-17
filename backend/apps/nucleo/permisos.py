@@ -5,9 +5,7 @@ Matriz basada en el SRS (§ roles):
 - Contador/Asistente: carga comprobantes, facturas y contratos; NO modifica propiedades ni comisiones.
 - Administrador del sistema: gestiona usuarios y roles, consulta todas las propiedades y puede registrarlas a nombre de un
   propietario, editarlas y cambiar su modalidad con las mismas reglas del propietario (nadie elimina propiedades).
-- Administrador externo: rol de cuenta que asigna el Administrador del sistema desde Usuarios y roles. Sus permisos
-  finales aún no están definidos: puede iniciar sesión y ver su inicio, pero no consulta propiedades, contratos ni
-  movimientos hasta que se le asignen permisos en PERMISOS.
+- Inquilinos y administradores externos son contactos sin cuenta (SRS RF-24/RF-42, CR-07 retirado): no inician sesión.
 
 El contador trabaja con el propietario autorizado que seleccionó en la sesión.
 """
@@ -19,9 +17,10 @@ from django.core.exceptions import PermissionDenied
 PROPIETARIO = 'Propietario'
 CONTADOR = 'Contador/Asistente'
 ADMIN = 'Administrador del sistema'
-ADMIN_EXTERNO = 'Administrador externo'
-# Roles que el Administrador del sistema puede asignar en crear/editar usuario (todos los del catálogo `roles`).
-ROLES = (PROPIETARIO, CONTADOR, ADMIN, ADMIN_EXTERNO)
+# Únicos roles autenticables (RF-42). Una cuenta con otro rol no inicia sesión (ver Usuario.is_active).
+ROLES = (PROPIETARIO, CONTADOR, ADMIN)
+# Rol de cuenta retirado (CR-07). Solo se nombra para retirar las cuentas creadas por versiones anteriores.
+ROL_EXTERNO_RETIRADO = 'Administrador externo'
 
 PERMISOS = {
     # clave: roles autorizados

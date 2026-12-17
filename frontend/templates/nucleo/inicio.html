@@ -4,7 +4,6 @@
 {% block contenido %}
 <h1>Rentabilidad mensual</h1>
 <p class="swgi-sub">Consulta de indicadores{% if ver_finanzas %} y cierre por período{% endif %}.</p>
-{% if rol_actual == 'Administrador externo' %}<div class="alert alert-info d-flex gap-2 align-items-start">{% icono 'info' 18 %}<span>Tu cuenta tiene el rol <strong>Administrador externo</strong>. El administrador del sistema todavía no ha habilitado módulos para este rol.</span></div>{% endif %}
 {% if ver_finanzas %}
 <div class="row g-3 mb-3">
   <div class="col-sm-6 col-xl-3"><div class="swgi-indicador swgi-dato-positivo"><div class="etiqueta">Ingresos brutos</div><div class="valor">{{ tot.ingresos|dinero }}</div></div></div>

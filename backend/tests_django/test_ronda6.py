@@ -138,7 +138,7 @@ class TestCorreoDeSoporte(BaseSWGI):
         self.entrar(self.prop)
         with patch('django.core.mail.message.EmailMessage.send', side_effect=SMTPAuthenticationError(535, b'bad')):
             r = self.client.post(reverse('soporte'), self.DATOS)
-        self.assertContains(r, 'Motivo: Gmail rechazó el usuario o la contraseña')
+        self.assertContains(r, 'Motivo: Gmail no aceptó la cuenta')
         self.assertContains(r, 'Abrir en Gmail')
         texto = r.context['respaldo']['gmail']
         self.assertIn('mail.google.com', texto)
@@ -148,7 +148,7 @@ class TestCorreoDeSoporte(BaseSWGI):
     def test_sin_configurar_dice_que_falta(self):
         self.entrar(self.prop)
         r = self.client.post(reverse('soporte'), self.DATOS)
-        self.assertContains(r, 'SMTP_USUARIO ni SMTP_CLAVE')
+        self.assertContains(r, 'El envío de correos todavía no está activado')
 
     def test_el_borrador_esta_escrito_en_primera_persona_con_los_pasos(self):
         self.entrar(self.prop)

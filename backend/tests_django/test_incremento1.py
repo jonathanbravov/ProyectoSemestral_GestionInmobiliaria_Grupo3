@@ -1,3 +1,5 @@
+from apps.nucleo.models import CierrePeriodo, Devolucion
+
 from unittest.mock import patch
 """Pruebas del Incremento 1 (ejecutar con: python manage.py test tests_django)."""
 import datetime
@@ -218,7 +220,7 @@ class TestMovimientos(BaseSWGI):
         pago, _ = srv_mov.registrar_pago_canon(self.prop, ca, self.hoy, D('500'), tratamiento='DEVOLUCION')
         dev = srv_mov.registrar_devolucion(self.prop, pago, self.hoy, D('50'))
         self.assertEqual(dev.tipo_movimiento, 'EGRESO')
-        self.assertIn(f'[devolucion_pago={pago.pk}]', dev.descripcion_movimiento)
+        self.assertEqual(Devolucion.objects.get(movimiento=dev).pago_arrendamiento_id, pago.pk)
         with self.assertRaises(srv_mov.ReglaMovimiento):
             srv_mov.registrar_devolucion(self.prop, pago, self.hoy, D('500'))     # más de lo pagado
 
@@ -236,7 +238,7 @@ class TestMovimientos(BaseSWGI):
     def test_periodo_cerrado_bloquea_movimientos_y_anulaciones(self):  # RF-40 / RNF-03
         cat = self.cat('EGRESO', 'Luz')
         m = srv_mov.registrar_movimiento(self.prop, self.depto, 'EGRESO', cat, self.hoy, D('30'))
-        PeriodoMensual.objects.filter(pk=obtener_periodo(self.hoy).pk).update(fecha_cierre=self.hoy)
+        CierrePeriodo.objects.create(periodo=obtener_periodo(self.hoy), propietario=self.prop, usuario_cierre=self.prop, fecha_cierre=self.hoy)
         with self.assertRaises(PeriodoCerrado):
             srv_mov.registrar_movimiento(self.prop, self.depto, 'EGRESO', cat, self.hoy, D('10'))
         with self.assertRaises(PeriodoCerrado):
@@ -648,8 +650,13 @@ class TestFlujoMovimientos(BaseSWGI):
         self.client.post(f'/movimientos/categorias/{c.pk}/editar/', {'nombre': 'Vigilancia', 'descripcion': ''})
         c.refresh_from_db()
         self.assertEqual(c.nombre_categoria, 'Vigilancia')
-        r = self.client.get(f'/movimientos/categorias/{self.cat("INGRESO", "Canon de arrendamiento").pk}/editar/', follow=True)
-        self.assertContains(r, 'categoría está en uso')
+        # Una categoría del sistema sin uso se edita como las demás (se recrea cuando el sistema la necesita).
+        self.assertEqual(self.client.get(f'/movimientos/categorias/{self.cat("INGRESO", "Canon de arrendamiento").pk}/editar/').status_code, 200)
+        # Una categoría en uso no se edita.
+        luz = self.cat('EGRESO', 'Luz')
+        srv_mov.registrar_movimiento(self.prop, self.depto, 'EGRESO', luz, self.hoy, D('30'))
+        r = self.client.get(f'/movimientos/categorias/{luz.pk}/editar/', follow=True)
+        self.assertContains(r, 'La categoría está en uso y no se puede editar.')
 
     def test_solo_admin_gestiona_categorias(self):
         for usuario in (self.prop, self.cont):

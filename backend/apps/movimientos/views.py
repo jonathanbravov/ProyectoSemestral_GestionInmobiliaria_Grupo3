@@ -21,10 +21,10 @@ from apps.inventario import servicios as srv_inventario
 from apps.inventario.forms import FormularioItem
 from apps.nucleo import registros
 from apps.nucleo.auditoria import auditar
-from apps.nucleo.models import (Categoria, ItemInventario, MovimientoFinanciero, PagoArrendamiento, PeriodoMensual)
-from apps.nucleo.permisos import permiso_requerido, propiedades_visibles, tiene_permiso
+from apps.nucleo.models import (Categoria, Devolucion, Reposicion, ItemInventario, MovimientoFinanciero, PagoArrendamiento, PeriodoMensual)
+from apps.nucleo.permisos import permiso_requerido, propiedades_visibles, propietario_activo, tiene_permiso
 from apps.nucleo.servicios import calculos, documentos as srv_documentos, ia, pdfs
-from apps.nucleo.servicios.periodos import PeriodoCerrado
+from apps.nucleo.servicios.periodos import PeriodoCerrado, fecha_de_cierre
 
 from . import servicios
 from .forms import (FormularioAdjuntarDocumento, FormularioAnulacion, FormularioCategoria, FormularioCategoriaEdicion, FormularioDevolucion,
@@ -67,11 +67,12 @@ def _volver_al_periodo(propiedad_flujo, movimiento):
 
 def _datos_recibos(movs):
     """RF-19: solo pagos asociados a movimientos y propiedades visibles."""
-    devoluciones = {}
+    devoluciones = dict(Devolucion.objects.filter(movimiento_id__in=[m.pk for m in movs], pago_arrendamiento__isnull=False)
+                        .values_list('movimiento_id', 'pago_arrendamiento_id'))
     for mov in movs:
         if mov.tipo_movimiento == 'EGRESO' and mov.categoria.nombre_categoria == servicios.CAT_DEVOLUCION:
             pago_id = servicios.id_pago_devolucion(mov.descripcion_movimiento)
-            if pago_id is not None:
+            if pago_id is not None and mov.pk not in devoluciones:
                 devoluciones[mov.pk] = pago_id
     pagos = PagoArrendamiento.objects.select_related('movimiento__estado').filter(
         Q(movimiento_id__in=[mov.pk for mov in movs]) |
@@ -84,7 +85,7 @@ def _datos_recibos(movs):
     for mov in movs:
         pago = por_movimiento.get(mov.pk)
         if pago:
-            mov.saldo_aplicado_visible = servicios.saldo_aplicado_de(mov)
+            mov.saldo_aplicado_visible = pago.saldo_aplicado or servicios.saldo_aplicado_de(mov)
             mov.excedente_por_devolver = pendientes.get(pago.pk)
         else:
             pago = por_id.get(devoluciones.get(mov.pk))
@@ -123,7 +124,7 @@ def lista(request):
         'movs': movs, 'ingresos': ingresos, 'egresos': egresos, 'balance': ingresos - egresos, 'anio': anio, 'mes': mes,
         'propiedades': props, 'f_prop': f_prop, 'f_tipo': request.GET.get('tipo', ''), 'f_q': f_q,
         'filtrado': bool((f_prop and not propiedad_flujo) or request.GET.get('tipo') or f_q or (anio, mes) != (hoy.year, hoy.month)),
-        'cerrado': bool(periodo and periodo.fecha_cierre), 'anios': range(min(hoy.year - 4, anio), max(hoy.year + 1, anio) + 1),
+        'cerrado': bool(fecha_de_cierre(periodo, propietario_activo(request.user))), 'anios': range(min(hoy.year - 4, anio), max(hoy.year + 1, anio) + 1),
         'meses': range(1, 13), **_contexto_flujo(propiedad_flujo)})
 
 
@@ -393,6 +394,8 @@ def registrar(request):
                                                d['monto'], d['descripcion'], doc, permitido or borrador is not None,
                                                tipo_documento=d.get('tipo_documento') or None,
                                                numero_documento=d.get('numero_documento', ''))
+                if borrador:
+                    Reposicion.objects.filter(item=baja, observaciones_reposicion=token).update(movimiento=movimiento)
         except servicios.MovimientoDuplicado:
             if archivo:
                 archivo.seek(0)
@@ -453,7 +456,7 @@ def pago_canon(request):
         else:
             _fin_registro(request, pend)
             messages.success(request, f'Pago registrado. Recibo {pago.numero_recibo}. Pendiente del canon del contrato '
-                                      f'{reparto["contrato_id"]} después de este cobro: $ {reparto["pendiente_final"]}.')
+                                      f'{reparto["contrato_id"]} después de este cobro: {calculos.formato_dinero(reparto["pendiente_final"])}.')
             return _volver_a('movimientos:recibo', propiedad_flujo, pk=pago.pk)
     return render(request, 'movimientos/pago_canon.html', {
         'form': form, 'titulo': 'Cobro de canon',

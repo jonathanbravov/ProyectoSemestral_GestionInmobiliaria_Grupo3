@@ -24,19 +24,25 @@
   <div class="col-md-4"><div class="card swgi-kpi swgi-dato-negativo"><div class="card-body"><div class="small text-secondary">Egresos</div><div class="fs-4">{{ egresos|dinero }}</div></div></div></div>
   <div class="col-md-4"><div class="card swgi-kpi swgi-dato-neutro"><div class="card-body"><div class="small text-secondary">Diferencia</div><div class="fs-4">{{ balance|dinero }}</div></div></div></div>
 </div>
-<table class="table table-hover bg-white swgi-tabla-ajustada"><thead><tr><th>Fecha</th><th>Propiedad</th><th>Tipo y categoría</th><th>Descripción</th><th>Documento</th><th class="text-end">Importe</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>
-{% for m in movs %}<tr class="{% if m.estado.nombre_estado == 'Anulado' %}swgi-fila-anulada{% endif %}">
-  <td class="text-nowrap">{{ m.fecha_efectiva|date:'d/m/Y' }}</td>
-  <td><a href="{% url 'propiedades:ficha' m.propiedad_id %}" title="Abrir la ficha de la propiedad">{{ m.propiedad }}</a></td>
-  <td><span class="swgi-etiqueta-tipo {% if m.tipo_movimiento == 'INGRESO' %}ingreso{% else %}egreso{% endif %}">{{ m.tipo_movimiento|title }}</span><div>{{ m.categoria }}</div></td>
-  <td class="swgi-celda-texto">{{ m.descripcion_movimiento|descripcion_visible }}
+<div class="swgi-contenedor-movimientos">
+<table class="table table-hover bg-white swgi-tabla-ajustada swgi-tabla-movimientos" role="table">
+<colgroup>
+  <col class="swgi-mov-fecha"><col class="swgi-mov-propiedad"><col class="swgi-mov-categoria"><col>
+  <col class="swgi-mov-documento"><col class="swgi-mov-importe"><col class="swgi-mov-estado"><col class="swgi-mov-acciones">
+</colgroup><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Fecha</th><th role="columnheader" scope="col">Propiedad</th><th role="columnheader" scope="col">Tipo y categoría</th><th role="columnheader" scope="col">Descripción</th><th role="columnheader" scope="col">Documento</th><th role="columnheader" scope="col" class="text-end">Importe</th><th role="columnheader" scope="col">Estado</th><th role="columnheader" scope="col" class="text-end">Acciones</th></tr></thead><tbody role="rowgroup">
+{% for m in movs %}<tr role="row" class="{% if m.estado.nombre_estado == 'Anulado' %}swgi-fila-anulada{% endif %}">
+  <td role="cell" class="text-nowrap">{{ m.fecha_efectiva|date:'d/m/Y' }}</td>
+  <td role="cell"><a href="{% url 'propiedades:ficha' m.propiedad_id %}" title="Abrir la ficha de la propiedad">{{ m.propiedad }}</a></td>
+  <td role="cell"><span class="swgi-etiqueta-tipo {% if m.tipo_movimiento == 'INGRESO' %}ingreso{% else %}egreso{% endif %}">{{ m.tipo_movimiento|title }}</span><div>{{ m.categoria }}</div></td>
+  <td role="cell" class="swgi-celda-texto">{{ m.descripcion_movimiento|descripcion_visible }}
     {% if m.excedente_por_devolver %}<div class="small text-secondary">Excedente por devolver: {{ m.excedente_por_devolver|dinero }}</div>{% endif %}
     {% if m.saldo_aplicado_visible %}<div class="small text-secondary">Saldo aplicado: {{ m.saldo_aplicado_visible|dinero }}</div>{% endif %}
   </td>
-  <td class="small">{% if m.documento_id %}{% if perm.documentos_descargar %}<a href="{% url 'documento_descargar' m.documento_id %}">{% icono 'documento' %}{{ m.documento.ruta|tipo_documento }}</a>{% else %}{{ m.documento.ruta|tipo_documento }}{% endif %}{% elif m.estado.nombre_estado == 'Activo' and perm.movimientos_registrar and not cerrado %}<a class="btn btn-sm btn-outline-secondary text-nowrap" href="{% url 'movimientos:adjuntar_documento' m.pk %}{{ consulta_flujo }}" title="Cargar la factura o el comprobante de este movimiento">{% icono 'adjuntar' %}Adjuntar documento</a>{% else %}<span class="text-secondary">—</span>{% endif %}</td>
-  <td class="text-end">{{ m.monto|dinero }}</td>
-  <td><span class="badge text-bg-{{ m.estado.nombre_estado|clase_estado }}">{{ m.estado }}</span>{% if m.motivo_anulacion %}<div class="small">{{ m.motivo_anulacion }}</div>{% endif %}</td>
-  <td class="text-end"><span class="swgi-acciones swgi-acciones-columna">{% if m.pago_recibo_id %}<a class="btn btn-sm btn-outline-primary" href="{% url 'movimientos:recibo' m.pago_recibo_id %}{{ consulta_flujo }}">{% icono 'recibo' %}Ver recibo</a>{% endif %}{% if m.estado.nombre_estado == 'Activo' and perm.movimientos_anular and not cerrado %}<a class="btn btn-sm btn-outline-danger" href="{% url 'movimientos:anular' m.pk %}{{ consulta_flujo }}">{% icono 'anular' %}Anular</a>{% elif m.estado.nombre_estado == 'Anulado' and perm.movimientos_anular and not cerrado %}<a class="btn btn-sm btn-outline-primary" href="{% url 'movimientos:reactivar' m.pk %}{{ consulta_flujo }}">{% icono 'reponer' %}Reactivar</a>{% endif %}</span></td></tr>
-{% empty %}<tr><td colspan="8" class="text-secondary">{% if f_q %}Ningún movimiento coincide con la búsqueda.{% else %}No hay movimientos en este período.{% endif %}</td></tr>{% endfor %}
+  <td role="cell" class="small">{% if m.documento_id %}{% if perm.documentos_descargar %}<a href="{% url 'documento_descargar' m.documento_id %}">{% icono 'documento' %}{{ m.documento.ruta|tipo_documento }}</a>{% else %}{{ m.documento.ruta|tipo_documento }}{% endif %}{% elif m.estado.nombre_estado == 'Activo' and perm.movimientos_registrar and not cerrado %}<a class="btn btn-sm btn-outline-secondary text-nowrap" href="{% url 'movimientos:adjuntar_documento' m.pk %}{{ consulta_flujo }}" title="Cargar la factura o el comprobante de este movimiento">{% icono 'adjuntar' %}Adjuntar documento</a>{% else %}<span class="text-secondary">—</span>{% endif %}</td>
+  <td role="cell" class="text-end">{{ m.monto|dinero }}</td>
+  <td role="cell"><span class="badge text-bg-{{ m.estado.nombre_estado|clase_estado }}">{{ m.estado }}</span>{% if m.motivo_anulacion %}<div class="small">{{ m.motivo_anulacion }}</div>{% endif %}</td>
+  <td role="cell" class="text-end"><span class="swgi-acciones swgi-acciones-columna">{% if m.pago_recibo_id %}<a class="btn btn-sm btn-outline-primary" href="{% url 'movimientos:recibo' m.pago_recibo_id %}{{ consulta_flujo }}">{% icono 'recibo' %}Ver recibo</a>{% endif %}{% if m.estado.nombre_estado == 'Activo' and perm.movimientos_anular and not cerrado %}<a class="btn btn-sm btn-outline-danger" href="{% url 'movimientos:anular' m.pk %}{{ consulta_flujo }}">{% icono 'anular' %}Anular</a>{% elif m.estado.nombre_estado == 'Anulado' and perm.movimientos_anular and not cerrado %}<a class="btn btn-sm btn-outline-primary" href="{% url 'movimientos:reactivar' m.pk %}{{ consulta_flujo }}">{% icono 'reponer' %}Reactivar</a>{% endif %}</span></td></tr>
+{% empty %}<tr role="row"><td role="cell" colspan="8" class="text-secondary">{% if f_q %}Ningún movimiento coincide con la búsqueda.{% else %}No hay movimientos en este período.{% endif %}</td></tr>{% endfor %}
 </tbody></table>
+</div>
 {% endblock %}

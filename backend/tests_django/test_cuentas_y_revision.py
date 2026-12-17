@@ -1,3 +1,5 @@
+from apps.nucleo.models import CierrePeriodo
+
 from decimal import Decimal
 
 from django.urls import reverse
@@ -43,7 +45,7 @@ class TestCuentasYRevision(BaseSWGI):
         self.assertEqual(totales([mov]), (0, Decimal('20')))
         self.assertTrue(AccionAuditoria.objects.filter(accion='REACTIVAR').exists())
         self.client.post(anular, {'motivo': 'Prueba', 'confirmar': 'on'})
-        PeriodoMensual.objects.filter(pk=mov.periodo_id).update(fecha_cierre=localdate())
+        CierrePeriodo.objects.create(periodo_id=mov.periodo_id, propietario=self.prop, usuario_cierre=self.prop, fecha_cierre=localdate())
         self.assertContains(self.client.post(reactivar, {'motivo': 'Prueba', 'confirmar': 'on'}), 'está cerrado')
 
     def test_contador_se_registra_y_cambia_entre_propietarios_autorizados(self):

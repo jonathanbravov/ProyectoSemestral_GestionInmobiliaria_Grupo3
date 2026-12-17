@@ -102,6 +102,9 @@ def cambiar_estado(request, pk):
     """RF-32"""
     item = get_object_or_404(ItemInventario.objects.select_related('estado', 'propiedad'), pk=pk,
                              propiedad__in=propiedades_visibles(request.user))
+    if item.propiedad.estado.nombre_estado != 'Activa':
+        messages.warning(request, 'Activa la propiedad antes de cambiar el estado o dar de baja ítems.')
+        return redirect('propiedades:ficha', pk=item.propiedad_id)
     inicial = {'estado': item.estado_id}
     if request.GET.get('baja'):
         baja = servicios.estado(servicios.BAJA)
