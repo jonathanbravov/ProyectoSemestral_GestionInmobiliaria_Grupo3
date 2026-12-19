@@ -1,70 +1,334 @@
 # SWGI — Sistema Web de Gestión Inmobiliaria (Grupo 3)
 
-**Paquete: Incremento 1 — entrega parcial (27 RF).** No incluye visitas, plataformas, terminación de contratos, liquidaciones/comisiones ni reportes y cierre de período (Incremento 2).
+Aplicación web para que propietarios y contadores gestionen propiedades, contratos, movimientos financieros e inventario, con lectura asistida de facturas y comprobantes mediante IA.
 
-Implementación del sistema descrito en el SRS, DAS y DADS (DD-01 / DCOMP-01 / modelo lógico y físico).
 Python 3.12 · Django 5.2 · PostgreSQL 17 · Nginx · Docker Compose.
+Implementa lo descrito en el SRS, el DAS y el DADS (`docs/`), con el modelo lógico y físico de `database/` y `db/`.
 
-**Ronda 10 (10/12/2026):** contratos de arrendamiento sin vigencias superpuestas, cobro del canon por contrato, «Adjuntar documento» en movimientos sin comprobante, nota visual en la corrección inmediata de modalidad. Detalle en `CAMBIOS_10-12-2026.md`.
+**Alcance de este paquete: Incremento 1 (entrega parcial).** Incluye propiedades, contratos, personas externas, movimientos, inventario y usuarios y roles. No incluye visitas, plataformas, terminación de contratos, liquidaciones y comisiones, ni reportes y cierre de período (Incremento 2). El esquema de la base de datos ya contiene las tablas del Incremento 2, pero esta entrega no habilita sus pantallas ni sus procesos. El mapa de requisitos está en `INCREMENTOS.md`.
 
-**Ronda 12 (13/12/2026):** propiedad inactiva que solo admite gastos, avisos flotantes translúcidos y aviso de acción bloqueada junto al botón. Se retira el rol de cuenta «Administrador externo» (CR-07 retirado): solo Propietario, Contador/Asistente y Administrador del sistema inician sesión; el administrador externo es un contacto sin cuenta. Detalle en `CAMBIOS_13-12-2026.md`.
+## Contenido
 
-**Verificación vigente (13/12/2026):** 140 pruebas de lógica aprobadas (`python -m pytest -q tests`); suite Django `tests_django`: 257 pruebas aprobadas en PostgreSQL 16 y en PostgreSQL 17.12 (E-RV-08); las correcciones de INC-12 e INC-13 son posteriores a esa corrida y no están incluidas en la cifra (las 5 que fallaban tenían textos esperados desactualizados y se corrigieron en las pruebas; los cambios de aplicación de esta entrega están en CAMBIOS_13-12-2026.md); `db/pruebas_integridad.sql` pasa sus 44 comprobaciones en una base nueva de PostgreSQL 17.12; `python manage.py cotejar_esquema` coteja 32 tablas y 173 columnas sin diferencias. Las cifras de las secciones siguientes son de verificaciones anteriores.
+1. [Estado y verificación](#1-estado-y-verificación)
+2. [Ejecutar con Docker (recomendado)](#2-ejecutar-con-docker-recomendado)
+3. [Ejecutar sin Docker](#3-ejecutar-sin-docker)
+4. [Configuración (`.env`)](#4-configuración-env)
+5. [Lectura de documentos con IA (Gemini)](#5-lectura-de-documentos-con-ia-gemini)
+6. [Correo y avisos](#6-correo-y-avisos)
+7. [Actualizar una instalación existente](#7-actualizar-una-instalación-existente)
+8. [Cómo se usa](#8-cómo-se-usa)
+9. [Arquitectura y estructura del proyecto](#9-arquitectura-y-estructura-del-proyecto)
+10. [Pruebas](#10-pruebas)
+11. [Comandos útiles](#11-comandos-útiles)
+12. [Supuestos y huecos del modelo](#12-supuestos-y-huecos-del-modelo)
 
-## Actualizar una instalación anterior del Incremento 1
+## 1. Estado y verificación
 
-Extraiga esta versión en una carpeta nueva y copie a ella el `.env` de la instalación anterior. Mantenga el nombre de proyecto Compose `swgi` para reutilizar la cuenta, la base de datos y los documentos. El ZIP no contiene el archivo `.env`.
+**Versión:** 1.2.0 (16/12/2026). El esquema de la base de datos es el modelo lógico «Respaldo»: **40 tablas**. El detalle de la adaptación está en `ACTUALIZAR_MODELO_RESPALDO.md`.
 
-Desde la carpeta nueva que contiene `docker-compose.yml`, ejecute:
+| Verificación | Resultado | Cuándo |
+|---|---|---|
+| Pruebas de lógica (`python -m pytest -q tests`) | 140 aprobadas | 19/12/2026, sobre este código |
+| Pruebas Django (`tests_django`) | 257 aprobadas en PostgreSQL 16 y en PostgreSQL 17.12 (E-RV-08) | 13/12/2026 |
+| `db/pruebas_integridad.sql` | 44 comprobaciones aprobadas en una base nueva de PostgreSQL 17.12 (E-RV-08) | 13/12/2026 |
+| `python manage.py cotejar_esquema` | 32 tablas y 173 columnas sin diferencias (E-RV-08) | 13/12/2026 |
 
+**Documentación del proyecto** (en `docs/`): SRS, DAS, DADS, acta de inicio, acta de validación, RV (`docs/verificacion/Grupo3_RV.docx`) y RVAL. Los diagramas están en `modelos/` (casos de uso, dominio, componentes, contexto, despliegue, actividades, secuencia, interfaces) y los modelos de datos en `database/` (modelo lógico y modelo entidad–relación en draw.io).
+
+## 2. Ejecutar con Docker (recomendado)
+
+Docker inicia PostgreSQL, Django y Nginx en tres contenedores y crea la base de datos solo. No hay que instalar Python ni PostgreSQL.
+
+**Requisitos:** Git y Docker (Docker Desktop en Windows; Docker Engine con el plugin Compose en Ubuntu). Compruébelos con `git --version` y `docker compose version`. En Windows, Docker Desktop debe estar **abierto y en ejecución**.
+
+**1. Descargar el proyecto.**
+
+```bash
+git clone --config core.autocrlf=false https://github.com/jonathanbravov/ProyectoSemestral_GestionInmobiliaria_Grupo3.git
+cd ProyectoSemestral_GestionInmobiliaria_Grupo3
+```
+
+La opción `core.autocrlf=false` importa en Windows: evita que Git convierta los saltos de línea de `deploy/backend-entrypoint.sh`, que con saltos de línea de Windows no arranca dentro del contenedor. Si descarga el ZIP en lugar de clonar, extraiga y entre a la carpeta que contiene `docker-compose.yml`.
+
+**2. Crear el `.env`** (debe quedar en la misma carpeta que `docker-compose.yml`). Complete como mínimo `DB_PASSWORD` y `DJANGO_SECRET_KEY`; el resto de variables está en la [sección 4](#4-configuración-env).
+
+Windows (PowerShell):
 ```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+Ubuntu:
+```bash
+cp .env.example .env
+nano .env
+```
+
+**3. Arrancar.** La primera vez descarga imágenes y construye el backend; puede tardar varios minutos.
+
+```bash
 docker compose up -d --build
 ```
 
-Al arrancar, el backend importa las autorizaciones y los metadatos de instalaciones anteriores a la auditoría existente. La importación se puede repetir y no crea, elimina ni altera tablas o columnas. Mantenga los volúmenes de la instalación anterior.
+**4. Comprobar que está en marcha.**
 
-### Cambios de esta actualización (validaciones, inventario y catálogos)
+```bash
+docker compose ps
+```
 
-**Base de datos.** El modelo físico incluye las dos columnas nuevas del diagrama:
+Deben aparecer `db` (healthy), `backend` y `frontend` en estado *Up* o *running*. Si el backend se reinicia, vea el motivo con `docker compose logs backend`.
 
-| Tabla | Columna | Uso en el sistema |
+**5. Cargar datos de demostración** (opcional, no usar en producción):
+
+```bash
+docker compose exec backend python manage.py seed_demo
+```
+
+**6. Abrir** <http://127.0.0.1:8080> e iniciar sesión.
+
+En Ubuntu escriba `sudo` antes de cada comando `docker` si su usuario no está en el grupo `docker`.
+
+**Cuentas de demostración** (solo con `seed_demo`). Se inicia sesión con el correo o con el nombre de usuario. La contraseña es el valor de `SEED_PASSWORD` del `.env`
+
+| Rol | Correo | Usuario |
 |---|---|---|
-| `propiedades` | `identificador VARCHAR(60)` | Número de predio o clave catastral. El usuario elige primero el tipo y el valor se guarda como `PREDIO:<valor>` o `CATASTRAL:<valor>`. |
-| `items_inventario` | `fecha_incorporacion DATE NOT NULL` | Fecha de incorporación del bien. |
+| Propietario | `propietario@swgi.test` | `laura.mendoza` |
+| Contador/Asistente | `contador@swgi.test` | `carlos.vera` |
+| Administrador del sistema | `admin@swgi.test` | `admin` |
 
-Ya no se usa la tabla de auditoría para estos dos datos. Al arrancar, `python manage.py sincronizar_esquema` agrega las columnas solo si faltan (si ya las agregó a mano, no cambia su tipo). Después copia a las columnas los valores que versiones anteriores guardaron en auditoría. El comando se puede ejecutar varias veces sin duplicar datos. La fecha de adquisición sigue guardándose como evento de inventario porque el diagrama no tiene una columna para ella. Ahora es obligatoria.
+**Usuarios reales.** Cualquier persona puede registrarse desde «Crear una cuenta» (Propietario o Contador/asistente); para desactivar el registro público ponga `SWGI_REGISTRO_ABIERTO=0`. El administrador del sistema se crea por consola:
 
-**Porcentajes de comisión.** El administrador del sistema puede habilitar porcentajes además de 20, 25 y 30 %. Por eso el CHECK de `contrato_administracion.porcentaje_comision` y `comisiones.porcentaje_aplicado` pasa a ser «mayor que 0 y menor que 100», y `sincronizar_esquema` lo actualiza en bases existentes. Los porcentajes habilitados se registran como eventos globales, igual que las demás relaciones de aplicación, porque el modelo no tiene un catálogo de porcentajes.
+```bash
+docker compose exec backend python manage.py crear_usuario correo@dominio.com "Nombre" "Administrador del sistema" --password '...'
+```
 
-**Pantallas.**
-- En la ficha de la propiedad, «＋ Nueva propiedad» es un enlace con icono junto a «✎ Editar». Los accesos Modalidad, Inventario, Movimientos y Añadir contrato tienen icono.
-- Calle principal, calle secundaria y referencia no pueden repetir el mismo texto. La comparación ignora mayúsculas, minúsculas y espacios repetidos.
-- En el inventario, el nombre de cada ítem abre su ficha con características, fechas, vínculos de baja y reposición, e historial.
-- Teléfonos de inquilinos y administradores: cada uno debe tener exactamente 10 dígitos.
-- Nuevo inquilino o administrador: solo se puede marcar un tipo. Los registros anteriores que ya tenían los dos tipos los conservan.
-- Soporte: el usuario elige módulo, campo o lista y la opción que necesita, sin descripción libre. El correo indica al administrador dónde verá el usuario la opción, dónde agregarla y un enlace que abre Catálogos con los datos ya completados.
-- Catálogos del administrador: agrega y elimina opciones no usadas de tipos de inmueble, estados de propiedad e inventario, categorías de ingreso, egreso e inventario, porcentajes de comisión y plataformas. Lo que agrega aparece para todos los usuarios. Las opciones del sistema y las que están en uso no se eliminan.
+Los roles válidos son tres: Propietario, Contador/Asistente y Administrador del sistema. El administrador externo es un contacto sin cuenta.
 
-**Verificación de estos cambios.** El script SQL y `db/pruebas_integridad.sql` se ejecutaron en PostgreSQL 16 (44 comprobaciones correctas). También se probaron los cambios de columnas y del CHECK sobre una base con el esquema anterior. Pasaron las pruebas de cálculo (`pytest tests/test_calculos.py`). El código Python compila sin nombres sin definir y el JavaScript pasa `node --check`. Las pruebas Django se actualizaron y ampliaron, pero no se ejecutaron en este entorno. Ejecútelas con `docker compose exec backend python manage.py test tests_django`.
+**Vincular un contador.** El propietario abre «Acceso de contadores», escribe el correo de una cuenta de contador ya registrada y pulsa «Autorizar acceso». El contador abre «Elegir propietario» y pulsa «Gestionar». Cada propietario autoriza o revoca su acceso.
 
-### Verificación de esta actualización
+**Uso diario**
 
-- Pasaron 75 pruebas de integración Django en PostgreSQL 17.9 y 89 pruebas de lógica.
-- `compileall` completó sin errores; Pyflakes no encontró nombres sin definir.
-- El SQL original se cargó dos veces en una base temporal. Tras cada carga quedaron exactamente las 32 tablas de negocio del XML.
-- Se comprobó una actualización sobre el esquema ampliado: se importaron permisos, propietarios de contactos y metadatos de inventario; volver a importar no duplicó eventos ni recuperó permisos revocados.
+```bash
+docker compose down          # apaga; los datos se conservan en los volúmenes pgdata y documentos
+docker compose up -d         # vuelve a encender
+docker compose logs -f backend   # ver los registros del sistema (Ctrl + C para salir)
+docker compose down -v       # ¡borra la base de datos y los documentos!
+```
 
-### Modelo original
+Después de cambiar el `.env` o de actualizar el código, aplique con `docker compose up -d --build`.
 
-El SQL de negocio es idéntico al anterior y crea 32 tablas. `usuarios`, `personas` y `usuarios_externos` identifican cuentas y contactos. La propiedad del contrato se conoce por su documento y la propiedad de este. Ninguna de esas relaciones registra una autorización contable ni el titular de un contacto nuevo sin contrato, por lo que se guardan como eventos de auditoría usando columnas existentes. La fecha de incorporación y la referencia al lote original de una baja parcial también se conservan como eventos de inventario.
+**Problemas frecuentes con Docker**
 
-En una base nueva solo se instala el esquema original. Al actualizar una base procedente de una versión ampliada, el arranque copia los datos que ya existían en esa estructura a los eventos originales. La aplicación deja de depender de las estructuras anteriores, que no se eliminan físicamente de esa base porque la actualización no ejecuta cambios de esquema.
+| Qué pasa | Qué hacer |
+|---|---|
+| `Cannot connect to the Docker daemon` o `docker` no responde | Abra Docker Desktop y espere a que indique que está en ejecución. En Ubuntu: `sudo systemctl start docker`. |
+| «Defina DB_PASSWORD en el archivo .env» | El `.env` no existe o no está junto a `docker-compose.yml`, o `DB_PASSWORD` está vacío. |
+| El puerto 8080 está ocupado | Ponga otro valor en `SWGI_PUERTO` (por ejemplo `8081`), ejecute `docker compose up -d` y abra ese puerto. |
+| Cambió `DB_PASSWORD` y el backend ya no entra a la base | PostgreSQL guarda la contraseña la primera vez que crea el volumen. Vuelva al valor original o, si no hay datos que conservar, ejecute `docker compose down -v` y arranque de nuevo. |
+| El contenedor `backend` se reinicia sin parar y el log menciona `\r` o «no such file» | El script de arranque quedó con saltos de línea de Windows. Vuelva a clonar con `--config core.autocrlf=false`. |
+| «Bad Request (400)» o error CSRF al entrar por un dominio o por la IP de la máquina | Agregue el nombre a `DJANGO_ALLOWED_HOSTS` y, si usa HTTPS, a `DJANGO_CSRF_TRUSTED_ORIGINS` (ver «Servidor con Apache2»). |
+| La IA no lee los documentos | Ver la [sección 5](#5-lectura-de-documentos-con-ia-gemini). |
 
-### Revisión de contratos, cobros y fechas
+**Servidor con Apache2.** Apache sigue en los puertos 80/443 y no se modifica el resto del sitio: agregue un VirtualHost que reenvíe a `127.0.0.1:8080` (ejemplo en `deploy/apache-swgi.conf.example`). Con HTTPS ponga `DJANGO_HTTPS=1` y `DJANGO_CSRF_TRUSTED_ORIGINS=https://su-dominio` en `.env`.
 
-El registro y la renovación muestran un resumen de los datos y una vista previa local del PDF antes de confirmar. Una vez registrado, el contrato queda fijo. La renovación conserva la versión anterior y registra una nueva.
+**Paquetes por incremento.** Con `SWGI_INCREMENTO=1` el menú muestra Rentabilidad (inicio), Propiedades, Contratos (con la pestaña Inquilinos y administradores), Movimientos (con la pestaña Categorías) e Inventario; el administrador ve además Usuarios y roles, Catálogos, Soporte y Correo y avisos. Las pantallas de Incremento 2 solo se activan con `SWGI_INCREMENTO=2` y su carpeta existente en el paquete del Incremento 2.
 
-El resumen del canon toma el pendiente del período, descuenta el saldo de períodos anteriores y compara el resultado con el efectivo recibido. Un excedente requiere elegir saldo a favor o devolución. Las devoluciones se seleccionan por cobro y persona, se calculan en el servidor y se registran como egreso cuando se confirma el desembolso. Los pagos anteriores sin una devolución pendiente identificable se mantienen para revisión. Esta versión gestiona devoluciones del canon de arrendatarios. Los excedentes de administradores externos siguen dependiendo del flujo y la regla contable del Incremento 2. La aplicación de un saldo que cubre el 100 % sin un cobro positivo no crea un ingreso.
+## 3. Ejecutar sin Docker
+
+Sirve para desarrollar o para equipos donde no se puede usar Docker. Usted instala PostgreSQL y Python, y arranca Django directamente.
+
+**Requisitos:** Git, **PostgreSQL 16 o 17** y **Python 3.12** (la versión con la que se probó). El sistema necesita su propia base de datos PostgreSQL; no funciona con SQLite.
+
+**1. Descargar el proyecto** (igual que en la sección 2) y abrir una terminal en la carpeta que contiene `docker-compose.yml`. A esa carpeta la llamamos «raíz».
+
+**2. Instalar PostgreSQL y crear la base de datos.**
+
+* Windows: instale PostgreSQL desde <https://www.postgresql.org/download/windows/>. Anote la contraseña del usuario `postgres` y el puerto (5432 por defecto; si usa otro, anótelo, lo necesitará en `DB_PORT`). Abra «SQL Shell (psql)» o PowerShell con `psql` en el PATH (por ejemplo `C:\Program Files\PostgreSQL\17\bin`).
+* Ubuntu: `sudo apt install postgresql` y entre con `sudo -u postgres psql`.
+
+En `psql`, cree el usuario y la base (elija su propia contraseña y use la misma en `DB_PASSWORD`):
+
+```sql
+CREATE USER swgi WITH PASSWORD 'su_clave';
+CREATE DATABASE inmobiliaria OWNER swgi;
+\q
+```
+
+**3. Cargar el esquema** (desde la raíz). El script crea las 40 tablas y los datos iniciales (roles, estados, categorías, catálogos). **Borra las tablas del proyecto si ya existen**, así que úselo solo en una base nueva.
+
+```bash
+psql -U swgi -h localhost -p 5432 -d inmobiliaria -f db/Modelo_Fisico_PostgreSQL_Inmobiliaria.sql
+```
+
+**4. Preparar Python.** Dentro de `backend`:
+
+Windows (PowerShell):
+```powershell
+cd backend
+py -3.12 -m venv venv
+venv\Scripts\Activate.ps1          # si PowerShell lo bloquea: Set-ExecutionPolicy -Scope Process Bypass
+pip install -r requirements.txt
+```
+Ubuntu:
+```bash
+cd backend
+sudo apt install python3-venv
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+**5. Variables de entorno.** Django **no lee el archivo `.env` por sí mismo** (lo hace Docker): hay que cargar las variables en la terminal. Cree el `.env` en la raíz como en la sección 2 (`DB_PASSWORD` debe ser la del paso 2) y cárguelo; después agregue las tres variables propias de la ejecución local. Estas órdenes se repiten en cada terminal nueva.
+
+Windows (PowerShell, dentro de `backend`):
+```powershell
+Get-Content ..\.env | Where-Object { $_ -match '^\s*[A-Za-z_][A-Za-z0-9_]*=' } | ForEach-Object { $n,$v = $_ -split '=',2; Set-Item "env:$($n.Trim())" $v.Trim() }
+$env:DB_HOST="localhost"; $env:DB_PORT="5432"; $env:DJANGO_DEBUG="1"
+```
+Ubuntu (dentro de `backend`):
+```bash
+set -a; source ../.env; set +a
+export DB_HOST=localhost DB_PORT=5432 DJANGO_DEBUG=1
+```
+
+`DB_HOST` es obligatorio sin Docker: su valor por defecto es `db`, el nombre del contenedor. Cambie `DB_PORT` si su PostgreSQL usa otro puerto.
+
+**6. Preparar la aplicación** (las mismas tareas que hace el arranque del contenedor):
+
+```bash
+python manage.py migrate
+python manage.py sincronizar_esquema
+python manage.py importar_metadatos_anteriores
+python manage.py seed_demo        # opcional: datos de demostración (no usar en producción)
+```
+
+**7. Arrancar.**
+
+```bash
+python manage.py runserver 127.0.0.1:8080
+```
+
+Abra <http://127.0.0.1:8080>. Las cuentas de demostración son las de la sección 2. Los documentos que se suban se guardan en `backend/documentos` (otra ruta con `DOCUMENTOS_DIR`).
+
+**Avisos de contratos por correo.** En Docker se revisan solos. Sin Docker, déjelos corriendo en otra terminal (con las mismas variables cargadas): `python manage.py enviar_alertas_contratos --cada 360`.
+
+**Servidor más parecido a producción (solo Linux).** Con `DJANGO_DEBUG=0`:
+
+```bash
+python manage.py collectstatic --noinput
+gunicorn config.wsgi:application --bind 127.0.0.1:8080 --workers 2 --timeout 90
+```
+
+WhiteNoise sirve los archivos estáticos. Con `DJANGO_DEBUG=0` ponga en `DJANGO_ALLOWED_HOSTS` el nombre con el que se accede.
+
+**Problemas frecuentes sin Docker**
+
+| Qué pasa | Qué hacer |
+|---|---|
+| `could not translate host name "db"` | Falta `DB_HOST=localhost` (paso 5). |
+| `password authentication failed` o `connection refused` | Revise `DB_USER`, `DB_PASSWORD` y `DB_PORT`, y que el servicio PostgreSQL esté encendido. |
+| `relation "roles" does not exist` o tablas que faltan | No se cargó el esquema (paso 3) en la base que está usando. |
+| La página sale sin estilos | Use `DJANGO_DEBUG=1` con `runserver`, o ejecute `collectstatic` si usa `DJANGO_DEBUG=0`. |
+| `ModuleNotFoundError` | No está activado el entorno virtual (`venv`) o falta `pip install -r requirements.txt`. |
+
+## 4. Configuración (`.env`)
+
+El archivo `.env` **no se sube a GitHub** (está en `.gitignore`) y contiene claves reales: no lo comparta por canales abiertos. `.env.example` es la plantilla.
+
+| Variable | Para qué sirve | Por defecto |
+|---|---|---|
+| `DB_NAME`, `DB_USER` | Base de datos y usuario de PostgreSQL | `inmobiliaria`, `swgi` |
+| `DB_PASSWORD` | Contraseña de PostgreSQL (**obligatoria**) | — |
+| `DJANGO_SECRET_KEY` | Clave secreta de Django (cadena larga y aleatoria) | — |
+| `DJANGO_DEBUG` | `1` solo en desarrollo | `0` |
+| `DJANGO_ALLOWED_HOSTS` | Hosts permitidos | `localhost,127.0.0.1,backend` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_HTTPS` | Para acceso por dominio con HTTPS | vacío, `0` |
+| `SWGI_INCREMENTO` | Incremento a ejecutar (1 o 2) | `1` |
+| `SWGI_PUERTO` | Puerto local de la aplicación | `8080` |
+| `SWGI_REGISTRO_ABIERTO` | `0` desactiva el registro público | `1` |
+| `SEED_PASSWORD` | Contraseña de las cuentas de `seed_demo` | `Swgi2026!` |
+| `IA_PROVEEDOR`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `IA_URL`, `IA_API_KEY`, `IA_TIMEOUT` | Lectura con IA (sección 5) | `gemini`, vacío, `gemini-3.5-flash`, vacío, vacío, `45` |
+| `SMTP_USUARIO`, `SMTP_CLAVE`, `SWGI_SOPORTE_CORREO`, `SWGI_SOPORTE_TELEFONO`, `SWGI_URL_BASE` | Correo (sección 6) | vacío |
+| `SWGI_ALERTAS_CADA_MINUTOS`, `SWGI_AVISOS_AUTOMATICOS` | Revisión automática de contratos | `360`, `1` |
+| `SWGI_VERIFICAR_CORREO` | Al crear cuentas, comprueba que el dominio del correo exista (DNS). `0` lo desactiva | `1` |
+
+Consejos para los valores: use cadenas largas y distintas para `DB_PASSWORD`, `DJANGO_SECRET_KEY` y `SEED_PASSWORD`, **sin espacios ni los símbolos `$`, `#`, comillas simples o dobles**, porque Docker Compose los interpreta. Después de cambiar el `.env`, aplique con `docker compose up -d --build`.
+
+Las claves también pueden entregarse como archivos de secretos de solo lectura montados en el contenedor, con `GEMINI_API_KEY_FILE`, `SMTP_CLAVE_FILE` e `IA_API_KEY_FILE` (rutas internas al contenedor).
+
+## 5. Lectura de documentos con IA (Gemini)
+
+Al subir una factura, comprobante o recibo en **Movimientos → + Registrar movimiento**, la IA identifica si es factura, comprobante de pago o recibo, si es gasto o ingreso, y sugiere importe, fecha, número, descripción y categoría. **Nada se registra sin que la persona lo revise y lo confirme.**
+
+1. Entre a <https://aistudio.google.com/apikey> con una cuenta de Google y pulse **Create API key** (no pide tarjeta).
+2. Pegue la clave en `GEMINI_API_KEY` del `.env` y reinicie con `docker compose up -d`.
+
+**Cómo se procesa.** Las facturas PDF con texto, un total etiquetado y una fecha inequívoca se leen localmente. Los escaneos, las fotos y las capturas (PDF, PNG, JPG, JPEG, WEBP) se envían a Gemini. Si la lectura obtiene solo parte de los campos, la pantalla conserva el documento para completar la revisión manual. HEIC (fotos de iPhone sin convertir) no está soportado. La respuesta de la IA se trata como dato no confiable: se validan tipos, rangos y longitudes, y el tipo de documento, el sentido y la categoría solo se aceptan si están en las listas permitidas.
+
+**Si la IA falla** (sin clave, sin internet, límite agotado, modelo inexistente), el sistema deja los campos vacíos y la persona los captura a mano. Con la clave puesta, la VM o el equipo necesita salida a internet hacia `generativelanguage.googleapis.com`.
+
+* **Límites.** El nivel gratuito tiene un tope de solicitudes por minuto y por día (se ve en Google AI Studio y puede cambiar).
+* **Modelo.** `GEMINI_MODEL` (por defecto `gemini-3.5-flash`). Google retira o redirige modelos con el tiempo. Si aparece «el modelo ya no existe», cambie el nombre por uno vigente de <https://ai.google.dev/gemini-api/docs/pricing>. Para ver los modelos que acepta su clave en PowerShell:
+  `(Invoke-RestMethod -Uri "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" -Headers @{"x-goog-api-key"=$env:GEMINI_API_KEY}).models | Where-Object { $_.supportedGenerationMethods -contains "generateContent" } | ForEach-Object name`
+* **Privacidad.** Según la página oficial de precios, en el nivel gratuito Google puede usar el contenido enviado para mejorar sus productos. No suba documentos que no deban salir de la empresa, o use un proyecto con facturación.
+* **Otros proveedores.** `IA_PROVEEDOR=ninguno` desactiva la IA (captura manual). `IA_PROVEEDOR=http` usa un servicio propio en `IA_URL` (HTTPS, o HTTP solo en la máquina local) que responda JSON con importe, fecha, número, descripción y confianza.
+* El código del adaptador está en `backend/apps/nucleo/servicios/ia.py`.
+
+## 6. Correo y avisos
+
+Configure en `.env` `SMTP_USUARIO` (una cuenta de Gmail) y `SMTP_CLAVE` (**contraseña de aplicación** de 16 letras, que exige la verificación en dos pasos; se puede escribir con o sin espacios), además de `SWGI_SOPORTE_CORREO` y, para que los correos lleven botón, `SWGI_URL_BASE` (dirección pública del sistema, sin barra final). Reinicie con `docker compose up -d --build`. Las contraseñas de aplicación se crean en <https://myaccount.google.com/apppasswords>.
+
+El administrador comprueba el envío en **Correo y avisos** (menú lateral): estado, correo de prueba y revisión de contratos al instante. Si Gmail rechaza la clave, esa página muestra el motivo.
+
+**Qué avisos salen**
+1. Al propietario, por cada contrato vigente: un correo al entrar en su plazo de alerta, otro cuando faltan 3 días o menos y otro el día del vencimiento. Cada uno se envía una sola vez por vencimiento (si el contrato se renueva, vuelve a avisar).
+2. Al contador, cuando un propietario le autoriza o le retira el acceso.
+3. Al usuario, cuando el administrador activa o desactiva su cuenta.
+4. Las solicitudes de **Soporte** llegan a `SWGI_SOPORTE_CORREO` o, si está vacío, a los administradores activos. Si el servidor no puede enviar, la pantalla ofrece «Abrir en Gmail» con el texto ya escrito.
+
+**Revisión automática.** El contenedor revisa los contratos cada `SWGI_ALERTAS_CADA_MINUTOS` (360 por defecto); `SWGI_AVISOS_AUTOMATICOS=0` la apaga. No hace falta `crontab`. Para forzarla: `docker compose exec backend python manage.py enviar_alertas_contratos`. Los fallos de SMTP no se marcan como enviados y se reintentan en la siguiente revisión.
+
+## 7. Actualizar una instalación existente
+
+1. **Respalde** PostgreSQL y el volumen de documentos antes de actualizar, y pruebe primero sobre una copia.
+2. Extraiga o descargue esta versión en una carpeta nueva y copie a ella el `.env` de la instalación anterior (el ZIP no contiene `.env`).
+3. Mantenga el nombre de proyecto Compose (`swgi`, definido en `docker-compose.yml`) y los volúmenes `pgdata` y `documentos`.
+4. Desde la carpeta que contiene `docker-compose.yml`:
+   ```bash
+   docker compose up -d --build
+   ```
+
+Al arrancar, el backend ejecuta `migrate`, `sincronizar_esquema` e `importar_metadatos_anteriores`. `sincronizar_esquema` aplica `db/adaptacion_modelo_respaldo.sql` sobre una base existente y traslada los datos que versiones anteriores guardaban como eventos de auditoría a sus tablas propias. La actualización es transaccional y se puede repetir.
+
+* **Base nueva:** Docker inicializa el esquema con `db/Modelo_Fisico_PostgreSQL_Inmobiliaria.sql`, que solo se ejecuta la primera vez, cuando el volumen `pgdata` está vacío. Contiene operaciones de reinicio: **no lo ejecute a mano sobre una base con datos**.
+* Los cierres globales de la versión anterior pasan a los propietarios existentes. Los saldos aplicados históricos conservan sus totales y recibos; no se generan aplicaciones de saldo por suposición.
+* Tablas que antes eran eventos de auditoría y ahora son propias: `accesos_usuario` (acceso de contadores), `porcentajes_comision`, `soporte`, `devoluciones`, `aplicaciones_saldo`, `reposiciones`, `avisos_contrato` y `cierres_periodo` (por propietario).
+
+**Recuperar al administrador.** Si el administrador fue degradado y no queda otra cuenta administradora, inicie el contenedor y ejecute con el correo de la cuenta que se va a recuperar:
+
+```bash
+docker compose exec backend python manage.py recuperar_admin admin@swgi.test
+```
+
+El comando conserva la contraseña de la cuenta. Si ya queda otro administrador, el cambio se hace desde **Usuarios y roles**.
+
+## 8. Cómo se usa
+
+* **Propiedades.** Alta con tipo, modalidad (renta tradicional o temporal), ubicación (provincia, cantón y parroquia del catálogo del INEC) y al menos un identificador catastral. Calle principal, calle secundaria y referencia no pueden repetir el mismo texto. El cambio de modalidad se programa desde el mes siguiente (uno por mes). Una propiedad **inactiva** solo admite el registro de gastos: no admite ingresos ni cambios de estado o baja de ítems.
+* **Contratos → pestaña «Inquilinos y administradores».** Una sola pantalla para ambos tipos de persona: se registra la persona una vez y se marca su tipo (Inquilino, Administrador externo o ambos; solo uno al crearla). Un tipo no se puede quitar si ya tiene contratos. Los teléfonos tienen exactamente 10 dígitos.
+* **Contratos.** Contrato de arrendamiento = propiedad de renta tradicional; contrato de administración = renta temporal. Antes de confirmar se muestran un resumen y una vista previa del PDF. Una vez registrado, el contrato queda fijo; la renovación conserva la versión anterior y registra una nueva. Los contratos de arrendamiento de una misma propiedad no pueden tener vigencias superpuestas. Solo se aceptan PDF de hasta 10 MB.
+* **Movimientos → + Registrar movimiento** es la única entrada para registrar dinero:
+  1. *Con documento:* se carga la factura, comprobante o recibo; la IA lo identifica y se abre la pantalla de registro con el documento a la vista. Desde ahí se confirma como gasto o ingreso, o se usa el mismo documento para el cobro de un canon o una devolución de pago en exceso.
+  2. *Sin documento:* se elige directamente gasto/ingreso, cobro de canon o devolución (en todos se puede adjuntar un documento opcional, y después se puede usar «Adjuntar documento»).
+* **Cobro de canon.** El resumen toma el pendiente del contrato en el período, descuenta el saldo de períodos anteriores y lo compara con el efectivo recibido. Un excedente exige elegir saldo a favor o devolución. Un mes cubierto impide otro cobro. Se genera un recibo en PDF.
+* **Devoluciones.** Se seleccionan por cobro y persona, se calculan en el servidor y se registran como egreso cuando se confirma el desembolso. Esta versión gestiona devoluciones del canon de arrendatarios.
+* **Movimientos → Categorías.** Lista por tipo (Ingreso, Egreso, Inventario) con cuántos movimientos o ítems las usan; se crean, renombran y eliminan solo si nadie las usa. Las categorías que el sistema usa en sus cálculos (canon, devolución, comisión, renta temporal) están marcadas como **Sistema**: no se editan y no aparecen en el formulario de gasto/ingreso.
+* **Anular o reactivar un movimiento.** Exige motivo y confirmación, un período abierto y se audita. Se conserva el comprobante.
+* **Inventario.** El nombre de cada ítem abre su ficha (características, fechas, vínculos de baja y reposición, historial). La fecha de incorporación es obligatoria. Las bajas parciales y las reposiciones conservan el historial y el valor activo se recalcula. El **acta de entrega valorizada** es exclusiva de renta temporal.
+* **Administrador del sistema.** *Usuarios y roles* (activar o desactivar cuentas, cambiar roles; su propio rol está protegido), *Catálogos* (tipos de inmueble, estados de propiedad e inventario, categorías, porcentajes de comisión y plataformas; las opciones en uso o del sistema no se eliminan), *Soporte* y *Correo y avisos*.
+* **Soporte.** El usuario elige módulo, campo o lista y la opción que necesita; el correo al administrador trae un enlace que abre Catálogos con los datos ya completados.
+* **Perfil.** Cada cuenta puede cambiar nombre, apellido, correo y contraseña; para el correo o la contraseña se pide la contraseña actual.
+
+**Reglas de fechas**
 
 | Fecha | Regla |
 |---|---|
@@ -74,161 +338,48 @@ El resumen del canon toma el pendiente del período, descuenta el saldo de perí
 | Registro e incorporación de un bien | Registro automático. Incorporación hoy o anterior. |
 | Movimiento, cobro y devolución | Fecha efectiva hoy o anterior, en un período abierto. La devolución tampoco puede anteceder al cobro original. |
 
-Las facturas PDF con texto, un total etiquetado y una fecha inequívoca se pueden leer localmente. Los escaneos y las imágenes siguen usando Gemini. Si una lectura solo obtiene parte de los campos, la pantalla conserva el documento para completar la revisión manual.
+**Ubicación.** El catálogo territorial se carga localmente desde el Clasificador Geográfico Estadístico 2025 del INEC (corte al 31 de diciembre de 2024): <https://aplicaciones2.ecuadorencifras.gob.ec/SIN/descargas/cge2025.pdf>. El control de duplicados compara cada tipo de identificador dentro del cantón, sin distinguir espacios, guiones, puntos ni mayúsculas. El identificador se guarda en `propiedades.identificador` como `PREDIO:<valor>` o `CATASTRAL:<valor>`. Los inmuebles anteriores pueden editarse conservando su ubicación original.
 
-### Recuperación del administrador
-
-El perfil muestra un campo de nombre completo. El administrador puede editar otros roles, y su propio rol está protegido.
-
-Si el administrador fue degradado y no queda otra cuenta administradora, actualice e inicie primero el contenedor. Después ejecute el comando con el correo de la cuenta que se va a recuperar:
-
-```powershell
-docker compose exec backend python manage.py recuperar_admin admin@swgi.test
-```
-
-El comando actúa sobre una cuenta existente y conserva su contraseña. Si ya queda otro administrador, ese cambio debe hacerse desde **Usuarios y roles**.
-
-### Perfiles, contactos y movimientos
-
-- El formulario de contactos valida nombres y apellidos con letras y espacios, y cédula/RUC con dígitos. Las listas de contratos muestran los nombres completos de las personas.
-- Los movimientos requieren motivo y confirmación para anular o reactivar. La reactivación se verifica contra el período, las dependencias y los registros activos. Se conserva el comprobante y se audita el cambio.
-- El cobro de canon aparece dentro de Ingresos y mantiene su formulario de contrato, aplicación de saldo y recibo.
-- El contenedor aplica la actualización de cuentas sobre la base existente. Copie su `.env` y mantenga el proyecto Compose `swgi` para conservar los datos. Evite eliminar los volúmenes durante la actualización.
-
-### Guardado después de extraer datos con IA
-
-Al guardar un movimiento se abre el período de la fecha confirmada, aunque sea anterior al mes actual. Si falta una categoría compatible u otro dato obligatorio, el formulario muestra por qué no se guardó y mantiene el documento listo para corregirlo. Si el documento de la revisión ya fue descartado o reemplazado, vuelve a cargarlo antes de guardar.
-
-Esta corrección parte del ZIP v2 y conserva la navegación contextual entre Movimientos y Categorías. Puede reutilizar el mismo `.env` y los volúmenes existentes.
-
-### Cambios en esta actualización
-
-- Desde la ficha puede iniciar inventario, contrato o movimiento y regresar al paso anterior. Si abre Movimientos desde el menú lateral, el formulario permite elegir la propiedad.
-- El formulario de inventario pide la fecha de incorporación. El servidor registra automáticamente el día de alta. Las bajas parciales y las reposiciones conservan el historial y el valor activo se recalcula.
-- Los movimientos aceptan la fecha actual o una anterior en un período abierto. Se rechazan fechas futuras incluso cuando la sugerencia proviene del procesamiento del documento.
-- El formulario de modalidad presenta las opciones en un grupo de radio con su etiqueta al lado. Los desplegables reservan espacio para la flecha.
-
-## Verificación de esta versión
-
-- Pasaron las 73 pruebas de integración en PostgreSQL 17.9, incluidas las bajas parciales, las fechas futuras rechazadas y el regreso entre pantallas.
-- Se aplicó la actualización dos veces sobre una base con el esquema anterior. Conservó los registros y sus cantidades.
-- Pasaron 88 pruebas de lógica. Con la configuración de la instalación se probó Gemini con un PDF ficticio. Extrajo importe, fecha y sentido del movimiento en unos 6 segundos.
-- La espera en pantalla muestra mensajes orientativos y bloquea el doble envío. Los reintentos de Gemini comparten el tiempo configurado.
-
-## 1. Arranque rápido
-
-En Windows instale y abra Docker Desktop. Compose inicia PostgreSQL, Django y Nginx en contenedores. Extraiga el ZIP y abra PowerShell en la carpeta que contiene `docker-compose.yml`. Defina una contraseña de base de datos y una clave secreta de Django en `.env` antes de iniciar los contenedores.
-
-```powershell
-Copy-Item .env.example .env
-notepad .env                     # defina DB_PASSWORD y DJANGO_SECRET_KEY y guarde el archivo
-docker compose up -d --build
-docker compose exec backend python manage.py seed_demo  # opcional: genera datos de demostración
-```
-
-Abra <http://127.0.0.1:8080>. Con `seed_demo`: `propietario@swgi.test` (usuario `laura.mendoza`), `contador@swgi.test` (`carlos.vera`), `admin@swgi.test` (`admin`). Se puede iniciar sesión con el correo o con el nombre de usuario
-(contraseña en `SEED_PASSWORD`, por defecto `Swgi2026!` — **solo para demostración**).
-Para un usuario real: `docker compose exec backend python manage.py crear_usuario correo@dominio.com "Nombre" "Propietario" --password '...'`.
-**Registro desde la plataforma.** En «Crear una cuenta» elija Propietario o Contador/asistente. Para desactivar el registro público, configure `SWGI_REGISTRO_ABIERTO=0`.
-
-**Vincular un contador.** El propietario abre «Acceso de contadores», escribe el correo de una cuenta de contador ya registrada y pulsa «Autorizar acceso». El contador abre «Elegir propietario» y pulsa «Gestionar» para trabajar con ese propietario. Cada propietario autoriza o revoca su acceso. Las cuentas de demostración también siguen este flujo.
-
-**Actualizar perfil.** Cada cuenta puede cambiar su nombre, apellido, correo y contraseña desde la opción del menú. Para cambiar correo o contraseña, el formulario verifica la contraseña actual.
-
-Detener: `docker compose down` (los datos persisten en los volúmenes `pgdata` y `documentos`). Mantenga los mismos volúmenes para conservar los datos al pasar a esta estructura.
-
-### 1.1 Ejecución local sin Docker (Windows)
-1. **PostgreSQL:** cree el usuario y la base y cargue el esquema (`psql -U postgres -p <puerto> ...`, ver `db/`). El puerto de su instalación
-   puede no ser 5432: defina `DB_PORT`.
-2. **Python 3.12+** y, dentro de `backend`: `python -m venv venv`, `venv\Scripts\Activate.ps1`, `pip install -r requirements.txt`.
-3. **IA (lectura de facturas y comprobantes):** cree una clave gratuita de Google Gemini (ver §1.2) y defínala con
-   `$env:GEMINI_API_KEY="su-clave"`. Sin clave todo funciona, pero los datos se capturan a mano (el sistema lo avisa).
-4. Variables: `DB_HOST=localhost DB_PORT DB_NAME DB_USER DB_PASSWORD DJANGO_DEBUG=1 SWGI_INCREMENTO GEMINI_API_KEY` y luego
-   `python manage.py migrate`, `collectstatic --noinput`, `seed_demo`, `runserver`.
-
-### 1.2 Clave gratuita de la IA (Google Gemini)
-1. Entre a <https://aistudio.google.com/apikey> con una cuenta de Google y pulse **Create API key** (no pide tarjeta).
-2. Con Docker, pegue la clave en `.env` (`GEMINI_API_KEY=...`) y reinicie (`docker compose up -d`). Sin Docker, `$env:GEMINI_API_KEY="..."` antes de `runserver`.
-3. Suba una foto, captura o PDF en **Movimientos → + Registrar movimiento**: la IA identifica si es factura, comprobante de pago o recibo, si es gasto o ingreso, y sugiere importe, fecha, número, descripción y categoría; usted confirma.
-* **Límites:** el nivel gratuito tiene un tope de solicitudes por minuto y por día (se ve en Google AI Studio y puede cambiar). Si se agota, el sistema avisa
-  y se captura a mano.
-* **Modelo:** `GEMINI_MODEL` (por defecto `gemini-3.5-flash`). Google retira modelos con el tiempo: `gemini-2.5-flash` ya responde «no existe» a las cuentas nuevas.
-  Si aparece «el modelo ya no existe», cambie el nombre por uno vigente de <https://ai.google.dev/gemini-api/docs/pricing>
-  (con nivel gratuito figuran `gemini-3.5-flash` y `gemini-3.1-flash-lite`). Para ver los modelos que acepta su clave en PowerShell:
-  `(Invoke-RestMethod -Uri "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" -Headers @{"x-goog-api-key"=$env:GEMINI_API_KEY}).models | Where-Object { $_.supportedGenerationMethods -contains "generateContent" } | ForEach-Object name`.
-* **Privacidad:** según la página oficial de precios, en el nivel gratuito Google puede usar el contenido enviado para mejorar sus productos. No suba
-  documentos con datos que no deban salir de la empresa, o use un proyecto con facturación (nivel de pago, donde no se usan para mejorar productos).
-
-### 1.3 Qué módulos ve en cada paquete
-* **Paquete Incremento 1** (`SWGI_INCREMENTO=1`): Rentabilidad (inicio), Propiedades, Contratos (con la pestaña Inquilinos y administradores), Movimientos
-  (con la pestaña Categorías) e Inventario; el Administrador del sistema ve además Usuarios y roles. Es la entrega parcial (27 RF).
-* **Paquete Incremento 2** (`SWGI_INCREMENTO=2`): agrega Liquidaciones, Plataformas, Reportes y Cierre de períodos, y dentro de las fichas las
-  Visitas y la Terminación de contratos. Para ver el sistema completo hay que ejecutar ese paquete, no el del Incremento 1.
-
-### 1.4 Cómo se usa (flujo de trabajo)
-* **Contratos → pestaña «Inquilinos y administradores»** (no es un módulo del menú lateral): una sola pantalla para ambos tipos de persona. Se registra la persona una vez y se marca su tipo
-  (*Inquilino*, *Administrador externo* o ambos); el tipo se puede ampliar después. Un tipo no se puede quitar si ya tiene contratos.
-  Los contratos solo ofrecen a las personas con el tipo correspondiente.
-* **Movimientos → + Registrar movimiento** es la única entrada para registrar dinero:
-  1. *Con documento:* se carga la factura, comprobante o recibo; la IA lo identifica y se abre la pantalla de registro con el documento a la vista.
-     Desde ahí se confirma como **gasto o ingreso**, o se usa el mismo documento para el **cobro de un canon** o una **devolución de pago en exceso**.
-  2. *Sin documento:* se elige directamente gasto/ingreso, cobro de canon o devolución (en todos se puede adjuntar un documento opcional).
-  El documento queda guardado según su tipo (factura, comprobante, recibo u otro) y la lista de movimientos muestra una columna **Documento**.
-* **Movimientos → Categorías:** lista por tipo (Ingreso, Egreso, Inventario) con cuántos movimientos o ítems las usan; se crean, renombran y eliminan
-  (solo si nadie las usa). Las categorías que el sistema usa en sus cálculos (canon, devolución, comisión, renta temporal) están marcadas como **Sistema**,
-  no se editan y no aparecen en el formulario de gasto/ingreso, porque tienen su propio registro.
-
-### Servidor con Apache2 (RNF-11)
-Apache sigue en los puertos 80/443 y no se modifica el resto del sitio: solo agregue un VirtualHost que reenvíe a
-`127.0.0.1:8080` (ejemplo en `deploy/apache-swgi.conf.example`). Con HTTPS ponga `DJANGO_HTTPS=1` y
-`DJANGO_CSRF_TRUSTED_ORIGINS=https://su-dominio` en `.env`.
-
-## 2. Arquitectura (según DADS / DD-01)
+## 9. Arquitectura y estructura del proyecto
 
 | Contenedor | Imagen | Función | Memoria |
 |---|---|---|---|
 | `frontend` | nginx:1.27-alpine | Proxy inverso en `127.0.0.1:8080`, límite de carga 12 MB | 64 MB |
-| `backend` | python:3.12-slim | Django + Gunicorn (2 workers), ReportLab, OpenPyXL, pypdf, Requests | 300 MB |
+| `backend` | python:3.12-slim | Django + Gunicorn (2 workers), ReportLab, OpenPyXL, pypdf, Requests | 400 MB |
 | `db` | postgres:17-alpine | Base de datos; ejecuta el script SQL al crear el volumen | 300 MB |
 
-Los límites configurados en Compose suman 664 MB. Los documentos (contratos, informes, facturas, comprobantes) se guardan en el volumen `documentos`,
-**fuera de la base de datos**; en la tabla `documentos` solo se guarda la ruta y el tamaño. La descarga pasa siempre por una
-vista que exige sesión y permiso (RF-11, RNF-01).
+Los documentos (contratos, informes, facturas, comprobantes) se guardan en el volumen `documentos`, **fuera de la base de datos**; la tabla `documentos` solo guarda la ruta y el tamaño. La descarga pasa siempre por una vista que exige sesión y permiso.
+
+```
+backend/apps/<módulo>/   rutas, formularios, reglas de negocio, permisos y modelos
+                         (nucleo, propiedades, contratos, personas, movimientos, inventario)
+backend/tests/           pruebas de lógica (sin base de datos)
+backend/tests_django/    pruebas de integración (necesitan PostgreSQL)
+frontend/templates/      plantillas HTML que renderiza Django, por módulo
+frontend/static/         css y js, servidos por WhiteNoise a través de Nginx
+db/                      esquema físico (Modelo_Fisico_PostgreSQL_Inmobiliaria.sql),
+                         adaptación del esquema (adaptacion_modelo_respaldo.sql) y pruebas de integridad
+database/                modelo lógico y modelo entidad–relación (draw.io)
+deploy/                  imagen del backend, arranque, Nginx y ejemplo de Apache2
+docs/                    SRS, DAS, DADS, actas, RV, RVAL y evidencias de verificación
+modelos/                 diagramas UML y de proceso (casos de uso, dominio, componentes, etc.)
+```
+
+Archivos de apoyo en la raíz: `INCREMENTOS.md` (requisitos → código → ruta), `ACTUALIZAR_MODELO_RESPALDO.md`, `CAMBIOS_08-12-2026.md`, `CAMBIOS_10-12-2026.md`, `CAMBIOS_13-12-2026.md` y `CAMBIOS_ANTERIORES.md` (notas antiguas del README).
+
+**Rutas principales (Incremento 1):** `/acceso/`, `/registro/`, `/propiedades/`, `/contratos/`, `/contratos/personas/`, `/movimientos/`, `/movimientos/categorias/`, `/inventario/`, `/usuarios/`, `/catalogos/`, `/soporte/`, `/correo/`.
 
 ### Decisiones de implementación
-* **El script SQL es la fuente de verdad del esquema.** Los modelos Django son `managed = False` (se generaron desde la base),
-  así Django no crea ni altera las 32 tablas y se conservan sus restricciones (CHECK, UNIQUE, índice parcial de modalidad, etc.).
-  `migrate` solo crea las tablas internas de Django (`django_*`, `auth_*`) para sesiones y permisos. Si cambia el modelo, se
-  cambia el script SQL y `apps/nucleo/models.py` (el DADS menciona migraciones de Django: conviene aclarar allí que el esquema
-  lo gestiona el script versionado).
-* **Usuarios y personas:** modelo propio sobre la tabla `usuarios` (contraseña con hash de Django, columna `contrasena`). Desde el modelo lógico
-  corregido, la identidad (CI/RUC, correo, nombre, apellido) vive en `personas` y se relaciona 1:1 con `usuarios` y con `usuarios_externos`; los
-  teléfonos cuelgan de `personas`. El inicio de sesión sigue siendo por correo (`personas.email`) mediante `apps/nucleo/autenticacion.py`.
-  Sesiones y CSRF de Django.
-* **Roles y permisos:** matriz única en `apps/nucleo/permisos.py` (Propietario / Contador-Asistente / Administrador del sistema).
-  Un usuario sin permiso recibe 403; un anónimo es enviado a `/acceso/`.
-* **Importes:** `Decimal` con 2 decimales y redondeo half-up (`apps/nucleo/servicios/calculos.py`), columnas `NUMERIC(14,2)`.
-* **Lectura de documentos con IA (EXT-01):** el DADS dejó el proveedor sin definir; se usa la **API gratuita de Google Gemini**, que lee PDF, fotos y
-  capturas (PNG, JPG, JPEG, WEBP) y devuelve importe, fecha, número de comprobante y descripción. La respuesta se valida como dato no confiable
-  (tipos, rangos, longitudes; el tipo de documento, el sentido y la categoría solo se aceptan si están en las listas permitidas). En la pantalla de registro se ve el documento original junto al formulario. `IA_PROVEEDOR=ninguno` = captura manual;
-  `http` = servicio propio. **Nada se registra sin revisión y confirmación.** Si la IA falla (sin clave, sin internet, límite agotado), se captura a mano.
-* **Incrementos:** `SWGI_INCREMENTO` (1 o 2). Las apps del I2 solo se activan si la variable es 2 *y* su carpeta existe.
 
-### Organización del proyecto
+* **El script SQL es la fuente de verdad del esquema.** Los modelos Django son `managed = False` (40 tablas), así Django no crea ni altera las tablas del negocio y se conservan sus restricciones (CHECK, UNIQUE, índices parciales, etc.). `migrate` solo crea las tablas internas de Django (`django_*`, `auth_*`) para sesiones y permisos. Si cambia el modelo, se cambia el script SQL y `apps/nucleo/models.py`, y se comprueba con `cotejar_esquema`.
+* **Usuarios y personas.** Modelo propio sobre la tabla `usuarios` (contraseña con hash de Django). La identidad (cédula/RUC, correo, nombre, apellido) vive en `personas` y se relaciona 1:1 con `usuarios` y con `usuarios_externos`; los teléfonos de inquilinos y administradores cuelgan de `usuarios_externos` (`telefonos_usuarios_externos`). El inicio de sesión es por correo o por nombre de usuario (`apps/nucleo/autenticacion.py`), con sesiones y CSRF de Django.
+* **Roles y permisos.** Matriz única en `apps/nucleo/permisos.py` (Propietario, Contador/Asistente y Administrador del sistema). Un usuario sin permiso recibe 403; un anónimo es enviado a `/acceso/`.
+* **Importes.** `Decimal` con 2 decimales y redondeo half-up (`apps/nucleo/servicios/calculos.py`), columnas `NUMERIC(14,2)`; se muestran como `$ 1.234,50`.
+* **IA.** Proveedor, validación y modos: ver la [sección 5](#5-lectura-de-documentos-con-ia-gemini).
+* **Incrementos.** `SWGI_INCREMENTO` (1 o 2). Las apps del Incremento 2 solo se activan si la variable es 2 *y* su carpeta existe.
+* **Avisos en pantalla.** Los mensajes del sistema flotan con fondo translúcido y se desvanecen solos; el aviso de una acción bloqueada sale junto al botón pulsado.
 
-- `frontend/templates/<módulo>/`: plantillas HTML que renderiza Django.
-- `frontend/static/css/` y `frontend/static/js/`: estilos y JavaScript, servidos por WhiteNoise a través de Nginx.
-- `backend/apps/<módulo>/`: rutas, formularios, reglas de negocio, permisos y modelos Python. El adaptador de IA está en `backend/apps/nucleo/servicios/ia.py`.
-- `backend/tests/` y `backend/tests_django/`: pruebas existentes.
-- `deploy/`: imagen del backend, arranque, Nginx y configuración de ejemplo de Apache2.
-- `db/`: esquema e integridad de PostgreSQL.
-
-## 3. Mapa de módulos
-Ver `INCREMENTOS.md` (RF → incremento → archivos → ruta → prueba). Rutas principales: `/acceso/`, `/registro/`, `/propiedades/`, `/contratos/`,
-`/movimientos/`, `/movimientos/categorias/`, `/inventario/`, `/contratos/personas/`, `/usuarios/` (I1) y `/visitas/`, `/plataformas/`,
-`/terminaciones/`, `/liquidaciones/`, `/informes/`, `/reportes/`, `/periodos/` (I2).
-
-## 4. Pruebas
+## 10. Pruebas
 
 ```bash
 # Lógica pura (no necesita Django ni base de datos)
@@ -244,97 +395,42 @@ docker compose exec -T db psql -U swgi -d inmobiliaria -v ON_ERROR_STOP=1 < db/p
 docker compose exec backend python manage.py cotejar_esquema
 ```
 
-## 5. Supuestos y huecos del modelo (para validar con el cliente / docente)
-Se marcaron como **pendientes** en lugar de inventar reglas de negocio:
+En PowerShell, la tercera orden se escribe: `Get-Content db/pruebas_integridad.sql | docker compose exec -T db psql -U swgi -d inmobiliaria -v ON_ERROR_STOP=1`.
 
-1. **Devolución de pago en exceso (RF-20):** el modelo no tiene columnas para vincularla al inquilino y al pago original. Se registra como
-   egreso en la categoría «Devolución de pago en exceso» y la asociación queda en la descripción (`[devolucion_pago=ID]`).
-2. **Saldo a favor aplicado a un pago (RF-18):** no hay columna en `pago_arrendamiento`; se descuenta del saldo (`saldos_favor.importe_aplicado`)
-   y se anota en la descripción del movimiento (`[saldo_aplicado=…]`). `resumenes_mensuales.ingresos_saldos` queda en 0 (significado sin definir).
-3. **Motivo de salida (RF-16):** no tiene columna; se guarda en la auditoría. La clasificación sí está en `contratos.salida_justificada`.
-4. **Penalidad (RF-17 / RN-09):** la fórmula depende del contrato y está sin definir. Se aplica la penalización pactada (`contrato_administracion.penalizacion`)
-   solo si la salida es sin justificación; se muestran las comisiones registradas como referencia.
-5. **Comprobante del pago de comisión:** `pago_comision` no tiene `id_documento`; el comprobante se asocia al movimiento (`movimientos_financieros.id_documento`).
-6. **Acceso contable:** una autorización o revocación se registra en `auditorias` y `accion_auditorias`. El autor es el propietario y el evento contiene el identificador del contador. Rige el último evento de cada par. La sesión guarda solo la selección y se revalida al entrar en cada solicitud. Los contactos recién creados quedan asociados al titular mediante un evento. Los contactos antiguos comunes conservan el tratamiento de la versión anterior.
-7. **Cierre de período:** `periodos_mensuales` no tiene propietario; el cierre es global del sistema (pensado para un único propietario/portafolio).
-8. **Formatos y límites de informes, facturas y comprobantes (PD-05):** se propone PDF/PNG/JPG (facturas y comprobantes), PDF/XLSX/CSV (informes), 10 MB.
-9. **Alerta de vencimiento (PD-01):** sin valor por defecto: si el contrato no define `dias_alerta`, no hay alerta.
-10. **Contrato de arrendamiento ⇒ propiedad de renta tradicional; contrato de administración ⇒ renta temporal** (RF-24, RN-02). `contratos.renueva` no se usa (significado por confirmar).
-11. Un ítem **dado de baja** conserva su historial. En renta fija, al reponerlo se abre un egreso de la misma propiedad con la categoría Reposición de inventario y el valor calculado. El usuario puede corregirlos antes de guardar. En renta temporal la reposición la gestiona el administrador externo.
-    
-    **Acta de entrega valorizada (RF-35).** Se mantiene exclusiva de renta temporal porque HU-25 la describe como respaldo de la entrega al administrador externo. Habilitarla para renta fija requeriría retirar esa validación y ajustar la prueba de acta.
-12. El **período** de un pago de canon es el mes de su fecha de pago (no hay columna de «mes cubierto»).
-13. **Figma:** el enlace del prototipo no es accesible desde el entorno de desarrollo (bloquea lectores automáticos). El diseño (menú lateral azul petróleo,
-    tarjetas de indicadores, barras de ingresos/egresos por propiedad, acceso en pantalla dividida, colores y textos) se tomó de las **capturas de las
-    siete pantallas incluidas en el DADS**. No se pudo comparar la navegación interactiva ni pantallas que no estén en esas capturas. Se omitió la
-    etiqueta «PANT-0X ·» de los subtítulos (es una marca del prototipo) y se conservaron las alertas de vencimiento (RF-13) en el panel.
-14. **Registro de usuarios:** el registro público admite Propietario y Contador/asistente. El administrador del sistema se gestiona desde una cuenta administrativa. La autorización del propietario habilita el acceso contable a sus propiedades.
-15. **IA de lectura (EXT-01):** es una sugerencia provisional y puede equivocarse (fotos borrosas, documentos raros): siempre se compara con el original.
-    Propone el tipo de documento, si es gasto o ingreso y la categoría (solo entre las que existen), pero el usuario siempre confirma o corrige. HEIC (fotos de iPhone sin convertir) no está soportado. Depende de internet y de
-    un servicio de terceros gratuito (límites y modelos pueden cambiar; ver §1.2). Los informes CSV/XLSX del Incremento 2 se envían como texto.
-16. **Tabla `personas` (modelo lógico corregido):** el diagrama no define nulabilidad ni unicidad. Se propuso `ci_ruc` y `email` como UNIQUE
-    (el correo identifica al usuario al iniciar sesión) y **`ci_ruc` opcional** para que un usuario que se registra no deba tener cédula; para
-    inquilinos y administradores externos la aplicación sí la exige. Confirmar con el docente. Una misma persona puede ser a la vez usuario,
-    inquilino y administrador (el modelo no lo impide).
-17. **Tipo de documento sin columna:** `documentos` no tiene una columna de tipo. El tipo (factura, comprobante, recibo, otro) se conserva en la carpeta
-    donde se guarda el archivo (`movimientos/facturas/…`, `movimientos/comprobantes/…`) y la pantalla lo deduce de la ruta. Si el docente prefiere una columna
-    o una tabla de tipos, se agrega al modelo y se reemplaza `etiqueta_tipo` (`nucleo/servicios/archivos.py`).
-18. **Categorías reservadas:** `categorias` no distingue las que usa el sistema. Se reservan por nombre (`movimientos/servicios.CATEGORIAS_SISTEMA`); si se
-    renombraran, los cálculos dejarían de encontrarlas.
-19. **Saldo a favor del administrador (sin tablas nuevas):** `saldos_favor` solo se vincula a pagos de arrendamiento, así que el saldo del administrador no se
-    guarda: se **deriva** de sus pagos de comisión (`importe pagado − comisión`, `nucleo/servicios/saldos.py`). Positivo = se le pagó de más (se descuenta de la
-    próxima comisión, que se propone ya rebajada); negativo = se le pagó de menos (se suma a la próxima). Se ve en Contratos → Inquilinos y administradores y en
-    la pantalla de pago de la comisión. Límite: una comisión no puede quedar cubierta al 100 % por saldo, porque `pago_comision` exige un importe mayor que 0
-    (se propone un mínimo de 0,01). Si se prefiere que el saldo sea un dato propio con historial, habría que agregar una tabla.
-20. **Nombres de FK en el modelo lógico:** `usuarios_externos` tiene `id_externo` como clave primaria; `inquilinos` la referencia como `id_externo`,
-    pero `administradores_externos` la llama `id_usuario_externo`. Se respetaron ambos nombres tal como están en el diagrama; conviene unificarlos.
+## 11. Comandos útiles
 
-## 6. Comandos útiles
-`seed_demo` · `crear_usuario` · `actualizar_contratos` (marca Vencidos; programable a diario) · `limpiar_temporales` (borra cargas sin confirmar de más de 24 h).
+Todos se ejecutan con `docker compose exec backend python manage.py <comando>`.
 
+| Comando | Qué hace |
+|---|---|
+| `seed_demo` | Carga usuarios, propiedades, contratos, movimientos e inventario de ejemplo. Es idempotente y **no es para producción**. |
+| `crear_usuario` | Crea un usuario real (`correo "Nombre" "Rol" --password '...'`; opcionales `--apellido` y `--usuario`). Solo acepta los tres roles internos. |
+| `recuperar_admin <correo>` | Restablece el rol de administrador de una cuenta existente cuando ningún administrador puede ingresar. |
+| `sincronizar_esquema` | Adapta una base existente al esquema vigente (se ejecuta solo al arrancar; repetible). |
+| `importar_metadatos_anteriores` | Importa autorizaciones y metadatos de instalaciones anteriores (se ejecuta al arrancar; repetible). |
+| `cotejar_esquema` | Compara `models.py` con la base conectada. |
+| `actualizar_contratos` | Marca contratos vencidos (programable a diario). |
+| `enviar_alertas_contratos` | Revisa contratos y envía los avisos por vencer. |
+| `limpiar_temporales` | Borra cargas sin confirmar de más de 24 horas. |
 
-## Ubicación, catálogos y correo
+## 12. Supuestos y huecos del modelo
 
-- El catálogo territorial se carga localmente desde el Clasificador Geográfico Estadístico 2025 del INEC (corte al 31 de diciembre de 2024).
-  Fuente: https://aplicaciones2.ecuadorencifras.gob.ec/SIN/descargas/cge2025.pdf
-- El registro de propiedades requiere provincia, cantón, parroquia y al menos un identificador catastral. El control de duplicados compara
-  cada tipo de identificador dentro del cantón, sin distinguir espacios, guiones, puntos ni mayúsculas. Los inmuebles anteriores al cambio
-  pueden editarse conservando su ubicación original. Ingresa sus identificadores para incorporarlos al cotejo.
-- El número de predio, clave catastral y la fecha de adquisición se guardan en la auditoría existente, como los metadatos de incorporación.
-  Los bienes anteriores no reciben fechas de compra inferidas.
-- El administrador del sistema accede a Catálogos. Los propietarios y contadores consumen las opciones habilitadas.
-- **Correo (Gmail).** Configura en `.env` `SMTP_USUARIO` (la cuenta de Gmail) y `SMTP_CLAVE` (contraseña de aplicación de 16 letras; puede
-  llevar espacios), además de `SWGI_SOPORTE_CORREO`, `SWGI_SOPORTE_TELEFONO` y, para que los correos lleven botón, `SWGI_URL_BASE`. Reinicia con
-  `docker compose up -d --build`. El administrador comprueba el envío en **Correo y avisos** (menú lateral): estado, correo de prueba y revisión
-  de contratos al instante. Si Gmail rechaza la clave, esa página muestra el motivo.
-- **Qué avisos salen.** (1) Al propietario, por cada contrato vigente: un correo al entrar en su plazo de alerta, otro cuando faltan 3 días o menos
-  y otro el día del vencimiento; cada uno se envía una sola vez por vencimiento (si el contrato se renueva, vuelve a avisar). (2) Al contador, cuando
-  un propietario lo autoriza o le retira el acceso. (3) Al usuario, cuando el administrador activa o desactiva su cuenta. (4) Las solicitudes de
-  Soporte llegan a `SWGI_SOPORTE_CORREO` o, si está vacío, a los administradores activos; si el servidor no puede enviar, la pantalla ofrece
-  «Abrir en Gmail» con el texto ya escrito.
-- **Revisión automática.** El contenedor revisa los contratos cada `SWGI_ALERTAS_CADA_MINUTOS` (360 por defecto); `SWGI_AVISOS_AUTOMATICOS=0` la apaga.
-  No hace falta `crontab`. Para forzarla: `docker compose exec backend python manage.py enviar_alertas_contratos`.
-  Los fallos de SMTP no se marcan como enviados: se reintentan en la siguiente revisión.
-- **Cuentas.** El administrador activa o desactiva cuentas en *Usuarios y roles*. La decisión se guarda como evento de auditoría (la tabla
-  `usuarios` no tiene columna de estado) y una cuenta desactivada no inicia sesión ni conserva la sesión abierta. No puede desactivar su propia cuenta.
+Se marcaron como **pendientes** en lugar de inventar reglas de negocio. Para validar con el cliente o el docente.
 
+**Resueltos con el esquema de 40 tablas (v1.2.0).** Antes eran supuestos y ahora tienen tabla propia: la devolución de pago en exceso (`devoluciones`, vinculada al pago original), el saldo a favor aplicado a un pago (`aplicaciones_saldo`), el acceso contable de un contador (`accesos_usuario`), el cierre de período por propietario (`cierres_periodo`), la reposición de inventario (`reposiciones`) y los porcentajes de comisión habilitados (`porcentajes_comision`).
 
-## Ronda 4 · Catálogos, cobro de canon y correo
-
-- Catálogos protege las opciones que ya tienen referencias y señala las opciones
-  requeridas por un flujo automático como «en uso por el sistema». Las opciones
-  libres pueden agregarse, editarse o retirarse. El catálogo de porcentajes
-  conserva los cambios mediante los eventos de auditoría existentes.
-- Al escoger contrato y fecha, Cobro de canon consulta el saldo del mes. Un mes
-  cubierto impide otro cobro, incluso si se envía el formulario directamente o
-  el importe proviene de un comprobante leído por IA.
-- El servicio de IA mantiene la revisión humana, descarta marcas contables de
-  la descripción y evita seguir redirecciones. Gemini usa el servidor HTTPS
-  oficial. El proveedor HTTP propio acepta HTTPS o HTTP en loopback.
-- Las contraseñas de cuentas se guardan con el hash de Django. Las claves de
-  Gemini, SMTP y del proveedor propio deben permanecer en la configuración
-  privada. Si el despliegue monta archivos de secretos de solo lectura, se
-  pueden usar GEMINI_API_KEY_FILE, SMTP_CLAVE_FILE e IA_API_KEY_FILE con rutas
-  internas al contenedor. El almacén del despliegue protege esos archivos en
-  reposo. Para verificar el SMTP real, usa «Correo y avisos» y envía un correo
-  de prueba a una dirección autorizada.
+1. **Motivo de salida, penalidad y salida justificada:** el esquema tiene las columnas (`salida_justificada`, `fecha_salida`, `motivo_salida`, `penalidad_aplicada`), pero la terminación de contratos es del Incremento 2. La fórmula de la penalidad depende del contrato y está sin definir: se aplica la penalización pactada (`contrato_administracion.penalizacion`) solo si la salida es sin justificación.
+2. **Comprobante del pago de comisión:** `pago_comision` no tiene `id_documento`; el comprobante se asocia al movimiento (`movimientos_financieros.id_documento`).
+3. **Formatos y límites de documentos:** se propone PDF/PNG/JPG (facturas y comprobantes), PDF/XLSX/CSV (informes), 10 MB.
+4. **Alerta de vencimiento:** sin valor por defecto: si el contrato no define `dias_alerta`, no hay alerta.
+5. **Contrato de arrendamiento ⇒ propiedad de renta tradicional; contrato de administración ⇒ renta temporal**. `contratos.renueva` no se usa (significado por confirmar).
+6. **Ítem dado de baja:** conserva su historial. En renta fija, al reponerlo se abre un egreso de la misma propiedad con la categoría «Reposición de inventario» y el valor calculado; el usuario puede corregirlos antes de guardar. En renta temporal la reposición la gestiona el administrador externo. El **acta de entrega valorizada** se mantiene exclusiva de renta temporal porque se define como respaldo de la entrega al administrador externo; habilitarla para renta fija requeriría retirar esa validación y ajustar la prueba.
+7. **Período de un pago de canon:** es el mes de su fecha de pago (no hay columna de «mes cubierto»).
+8. **Figma:** el enlace del prototipo no es accesible desde el entorno de desarrollo. El diseño se tomó de las capturas de las siete pantallas incluidas en el DADS; no se pudo comparar la navegación interactiva ni pantallas que no estén en esas capturas. Se omitió la etiqueta «PANT-0X ·» de los subtítulos y se conservaron las alertas de vencimiento en el panel.
+9. **Registro de usuarios:** el registro público admite Propietario y Contador/asistente. El administrador del sistema se gestiona desde una cuenta administrativa. El administrador externo es un contacto sin cuenta (el SRS y el DAS lo definen así).
+10. **IA de lectura:** es una sugerencia provisional y puede equivocarse (fotos borrosas, documentos raros): siempre se compara con el original. Depende de internet y de un servicio de terceros gratuito (límites y modelos pueden cambiar; ver sección 5). Los informes CSV/XLSX del Incremento 2 se envían como texto.
+11. **Tabla `personas`:** el diagrama no define nulabilidad ni unicidad. Se propuso `ci_ruc` y `email` como UNIQUE (el correo identifica al usuario al iniciar sesión) y **`ci_ruc` opcional** para que quien se registra no deba tener cédula; para inquilinos y administradores externos la aplicación sí la exige. Confirmar con el docente. Una misma persona puede ser a la vez usuario, inquilino y administrador.
+12. **Tipo de documento sin columna:** `documentos` no tiene una columna de tipo. El tipo (factura, comprobante, recibo, otro) se conserva en la carpeta donde se guarda el archivo (`movimientos/facturas/…`, `movimientos/comprobantes/…`) y la pantalla lo deduce de la ruta. Si el docente prefiere una columna o una tabla de tipos, se agrega al modelo y se reemplaza `etiqueta_tipo` (`nucleo/servicios/archivos.py`).
+13. **Categorías reservadas:** `categorias` no distingue las que usa el sistema. Se reservan por nombre (`movimientos/servicios.CATEGORIAS_SISTEMA`); si se renombraran, los cálculos dejarían de encontrarlas.
+14. **Saldo a favor del administrador (sin tablas nuevas, Incremento 2):** `saldos_favor` solo se vincula a pagos de arrendamiento, así que el saldo del administrador no se guarda: se **deriva** de sus pagos de comisión (`importe pagado − comisión`, `nucleo/servicios/saldos.py`). Límite: una comisión no puede quedar cubierta al 100 % por saldo, porque `pago_comision` exige un importe mayor que 0 (se propone un mínimo de 0,01).
+15. **Nombres de FK en el modelo lógico:** `usuarios_externos` tiene `id_externo` como clave primaria; `inquilinos` la referencia como `id_externo`, pero `administradores_externos` la llama `id_usuario_externo`. Se respetaron ambos nombres tal como están en el diagrama; conviene unificarlos.
